@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Doğrulama — Dersium</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="ds-wrap">
+    <main class="ds-formside">
+      <header class="ds-header">
+        <a class="ds-brand" href="/login" aria-label="Dersium ana sayfa"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+        <span class="ds-header-aside"></span>
+      </header>
+
+      <div class="ds-main">
+        <div class="ds-content">
+          <div class="ds-heading">
+            <h1 class="ds-title">Doğrulama kodunu girin</h1>
+            <p class="ds-lead">Hesabınızın güvenliği için doğrulama uygulamanızda görünen 6 haneli kodu yazın.</p>
+          </div>
+
+          <form class="ds-form" id="code-form" novalidate>
+            <p class="ds-alert" data-form-alert role="alert" hidden></p>
+            <fieldset class="ds-code" id="code-fieldset" data-field>
+              <legend class="ds-sr-only">Doğrulama kodu</legend>
+              <div class="ds-code-grid">
+                <input class="ds-code-input" name="code" aria-label="1. hane" inputmode="numeric" maxlength="1" autocomplete="one-time-code" pattern="[0-9]*">
+                <input class="ds-code-input" aria-label="2. hane" inputmode="numeric" maxlength="1" autocomplete="off" pattern="[0-9]*">
+                <input class="ds-code-input" aria-label="3. hane" inputmode="numeric" maxlength="1" autocomplete="off" pattern="[0-9]*">
+                <input class="ds-code-input" aria-label="4. hane" inputmode="numeric" maxlength="1" autocomplete="off" pattern="[0-9]*">
+                <input class="ds-code-input" aria-label="5. hane" inputmode="numeric" maxlength="1" autocomplete="off" pattern="[0-9]*">
+                <input class="ds-code-input" aria-label="6. hane" inputmode="numeric" maxlength="1" autocomplete="off" pattern="[0-9]*">
+              </div>
+            </fieldset>
+            <div class="ds-field" id="recovery-field" data-field hidden>
+              <label class="ds-label" for="recovery-code">Kurtarma kodu</label>
+              <input class="ds-input" id="recovery-code" name="recoveryCode" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="xxxxx-xxxxx">
+            </div>
+            <button class="ds-btn ds-btn-primary" type="submit" id="submit-button">Doğrula</button>
+          </form>
+
+          <p class="ds-note">Çok sayıda hatalı denemede hesabınız güvenliğiniz için kısa süreliğine kilitlenir.</p>
+          <p class="ds-center-text">
+            <button class="ds-linkbtn" type="button" id="toggle-recovery" aria-controls="recovery-field" aria-expanded="false">Telefonuma erişemiyorum</button>
+            · <a href="/login" id="other-account">Farklı hesapla giriş yap</a>
+          </p>
+        </div>
+      </div>
+
+      <footer class="ds-footer">
+        <span>© 2026 Dersium</span>
+        <nav aria-label="Yasal bağlantılar"><a href="/kvkk">KVKK</a><a href="/kosullar">Koşullar</a><a href="/destek">Destek</a></nav>
+      </footer>
+    </main>
+
+    <aside class="ds-panel" aria-label="Dersium hakkında">
+      <div class="ds-panel-head">
+        <h2>Hesabınız güvende.</h2>
+        <p>Yönetici hesapları ek önlemlerle korunur.</p>
+      </div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Ek doğrulama</span><span class="ds-panel-text">Şifrenize ek olarak telefonunuzdaki kodla giriş yaparsınız.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Deneme koruması</span><span class="ds-panel-text">Art arda hatalı girişlerde hesap kısa süreliğine kilitlenir.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Okullar arası erişim</span><span class="ds-panel-text">Diğer okulların paneline yalnızca doğrulama sonrası girilir.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Giriş takibi</span><span class="ds-panel-text">Hesabınızdaki girişleri ve okul değişikliklerini izleyebilirsiniz.</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <script type="module" src="/js/pages/two-factor.js"></script>
+</body>
+</html>

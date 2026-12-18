@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>SchoolPlatform</RootNamespace>
+    <UserSecretsId>schoolplatform-dev</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <!-- Yalnızca tasarım zamanı (dotnet ef migrations); yayına dahil edilmez. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Yerel/örnek yapılandırma dosyaları derleme ve yayın çıktısına kopyalanmaz. -->
+    <Content Update="appsettings.Local.json;appsettings.Local.example.json"
+             CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+    <!-- Sunucu tarafından sunulan sayfalar (wwwroot dışında; erişim kuralları uç noktalarda). -->
+    <Content Include="Pages\**\*.html" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Referans veri: Türkiye il/ilçe listesi (81 il, 973 ilçe). -->
+    <EmbeddedResource Include="Modules\Schools\Data\turkiye-il-ilce.json" LogicalName="SchoolPlatform.Data.turkiye-il-ilce.json" />
+    <Content Remove="Modules\Schools\Data\turkiye-il-ilce.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SchoolPlatform.Tests" />
+  </ItemGroup>
+
+  <!--
+    Tailwind CSS (standalone CLI, Node.js gerektirmez).
+    Kaynak:  Styles/app.css           (git'te)
+    Çıktı:   wwwroot/css/app.css      (üretilir, git'e eklenmez)
+    CLI'yi kurmak için: .\scripts\install-tailwind.ps1
+    Derlemede CSS üretimini atlamak için: -p:SkipTailwind=true
+  -->
+  <PropertyGroup>
+    <TailwindVersion>v4.3.5</TailwindVersion>
+    <TailwindToolsDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'tools', 'bin'))</TailwindToolsDir>
+    <TailwindExe Condition="'$(OS)' == 'Windows_NT'">$(TailwindToolsDir)tailwindcss-$(TailwindVersion).exe</TailwindExe>
+    <TailwindExe Condition="'$(OS)' != 'Windows_NT'">$(TailwindToolsDir)tailwindcss-$(TailwindVersion)</TailwindExe>
+    <!-- Ters bölü: SDK'nın wwwroot Content öğeleriyle birebir eşleşmesi için (MSBuild her işletim sisteminde normalize eder). -->
+    <TailwindInput>Styles\app.css</TailwindInput>
+    <TailwindOutput>wwwroot\css\app.css</TailwindOutput>
+    <TailwindArgs>-i "$(TailwindInput)" -o "$(TailwindOutput)"</TailwindArgs>
+    <TailwindArgs Condition="'$(Configuration)' == 'Release'">$(TailwindArgs) --minify</TailwindArgs>
+  </PropertyGroup>
+
+  <Target Name="BuildTailwindCss" BeforeTargets="BeforeBuild" Condition="'$(SkipTailwind)' != 'true'">
+    <Error Condition="!Exists('$(TailwindExe)') And '$(Configuration)' == 'Release'"
+           Text="Tailwind CLI bulunamadı: $(TailwindExe). Çalıştırın: .\scripts\install-tailwind.ps1" />
+    <Warning Condition="!Exists('$(TailwindExe)') And '$(Configuration)' != 'Release'"
+             Text="Tailwind CLI bulunamadı: $(TailwindExe). CSS üretilmedi. Çalıştırın: .\scripts\install-tailwind.ps1" />
+    <Exec Condition="Exists('$(TailwindExe)')" Command="&quot;$(TailwindExe)&quot; $(TailwindArgs)"
+          WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <!-- İlk derlemede oluşan dosyanın da yayın çıktısına girmesini sağlar. -->
+    <ItemGroup Condition="Exists('$(TailwindOutput)')">
+      <Content Remove="$(TailwindOutput)" />
+      <Content Include="$(TailwindOutput)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

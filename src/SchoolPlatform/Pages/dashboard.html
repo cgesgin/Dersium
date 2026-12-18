@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Okul paneli — Dersium</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="ds-app">
+    <header class="ds-app-header">
+      <a class="ds-brand" href="/dashboard" aria-label="Dersium okul paneli"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+      <nav class="ds-header-aside" aria-label="Hesap">
+        <span id="user-label"></span>
+        <span id="switch-link" hidden> · <a href="/select-school">Okul değiştir</a></span>
+        <span id="admin-link" hidden> · <a href="/admin">Yönetici Paneli</a></span>
+        · <button class="ds-linkbtn" type="button" data-logout>Çıkış</button>
+      </nav>
+    </header>
+
+    <main class="ds-app-main">
+      <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+
+      <section class="ds-section" aria-labelledby="school-title">
+        <div class="ds-invite-school">
+          <span class="ds-initials" id="school-initials" aria-hidden="true"></span>
+          <span><strong id="school-title"></strong><span class="ds-card-sub" id="school-sub"></span></span>
+        </div>
+        <p class="ds-lead" id="role-line"></p>
+      </section>
+
+      <!-- Members (okul.uyeler.goruntule) -->
+      <section class="ds-section" id="members-section" aria-labelledby="members-title" hidden>
+        <div class="ds-section-head"><h2 id="members-title">Kullanıcılar</h2></div>
+        <p class="ds-alert" id="members-alert" role="alert" hidden></p>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th scope="col">Ad soyad</th><th scope="col">Kullanıcı adı</th><th scope="col" data-manage-col>E-posta</th><th scope="col">Roller</th><th scope="col">Durum</th><th scope="col" data-manage-col><span class="ds-sr-only">İşlemler</span></th></tr></thead>
+            <tbody id="members-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Invitations (okul.davetler.yonet) -->
+      <section class="ds-section" id="invitations-section" aria-labelledby="invitations-title" hidden>
+        <div class="ds-section-head"><h2 id="invitations-title">Davetler</h2></div>
+        <form class="ds-inline-form" id="invite-form" novalidate>
+          <p class="ds-alert" data-form-alert role="alert" hidden></p>
+          <div class="ds-field" data-field>
+            <label class="ds-label" for="invite-email">E-posta</label>
+            <input class="ds-input" id="invite-email" name="email" type="email" autocomplete="off" maxlength="256" required>
+          </div>
+          <div class="ds-field" data-field>
+            <label class="ds-label" for="invite-role">Rol</label>
+            <select class="ds-select" id="invite-role" name="roleId" required></select>
+          </div>
+          <button class="ds-small-btn ds-small-btn--primary" type="submit">Davet gönder</button>
+        </form>
+        <p class="ds-success" id="invite-success" role="status" hidden></p>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th scope="col">E-posta</th><th scope="col">Rol</th><th scope="col">Durum</th><th scope="col">Son geçerlilik</th><th scope="col"><span class="ds-sr-only">İşlemler</span></th></tr></thead>
+            <tbody id="invitations-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Roles and permissions -->
+      <section class="ds-section" id="roles-section" aria-labelledby="roles-title" hidden>
+        <div class="ds-section-head"><h2 id="roles-title">Roller ve yetkiler</h2></div>
+        <p class="ds-alert" id="roles-alert" role="alert" hidden></p>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th scope="col">Rol</th><th scope="col">Yetkiler</th><th scope="col">Kullanıcı</th><th scope="col" data-roles-manage><span class="ds-sr-only">İşlemler</span></th></tr></thead>
+            <tbody id="roles-body"></tbody>
+          </table>
+        </div>
+        <form class="ds-form" id="role-form" novalidate hidden>
+          <h3 class="ds-label" id="role-form-title">Yeni rol</h3>
+          <p class="ds-alert" data-form-alert role="alert" hidden></p>
+          <div class="ds-field" data-field>
+            <label class="ds-label" for="role-name">Rol adı</label>
+            <input class="ds-input" id="role-name" name="name" type="text" maxlength="60" autocomplete="off" required>
+          </div>
+          <fieldset class="ds-perm-list" data-field>
+            <legend class="ds-label">Yetkiler</legend>
+            <div id="role-permissions" class="ds-perm-list"></div>
+            <input type="hidden" name="permissions">
+          </fieldset>
+          <div class="ds-inline-form">
+            <button class="ds-small-btn ds-small-btn--primary" type="submit" id="role-submit">Rolü kaydet</button>
+            <button class="ds-small-btn" type="button" id="role-cancel" hidden>Vazgeç</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/dashboard.js"></script>
+</body>
+</html>

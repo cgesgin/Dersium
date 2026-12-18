@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Okul başvurusu — Dersium</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="ds-wrap">
+    <main class="ds-formside">
+      <header class="ds-header">
+        <a class="ds-brand" href="/login" aria-label="Dersium ana sayfa"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+        <span class="ds-header-aside">
+          <span class="ds-long">Hesabınız var mı? <a href="/login">Giriş yapın</a></span>
+          <span class="ds-short"><a href="/login">Giriş</a></span>
+        </span>
+      </header>
+
+      <div class="ds-main">
+        <div class="ds-content ds-content--480" id="steps-content">
+          <noscript><p class="ds-alert">Başvuru formu için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
+
+          <!-- Step indicator: desktop (labels) and mobile ("Adım 2 / 4 · Adres") -->
+          <div id="step-indicator">
+            <ol class="ds-steps ds-steps-desktop" aria-label="Başvuru adımları">
+              <li class="ds-step" data-step-label="1">1. Okul</li>
+              <li class="ds-step" data-step-label="2">2. Adres</li>
+              <li class="ds-step" data-step-label="3">3. Yetkili</li>
+              <li class="ds-step" data-step-label="4">4. Onay</li>
+            </ol>
+            <div class="ds-steps-mobile">
+              <div class="ds-mobile-bars" aria-hidden="true"><span data-bar="1"></span><span data-bar="2"></span><span data-bar="3"></span><span data-bar="4"></span></div>
+              <p class="ds-step-mobile" id="step-mobile-text"></p>
+            </div>
+          </div>
+
+          <!-- 1. Register: school information -->
+          <section data-step="1" aria-labelledby="h-step1" hidden>
+            <div class="ds-content ds-content--480">
+              <div class="ds-heading">
+                <h1 class="ds-title" id="h-step1" tabindex="-1">Okul bilgileri</h1>
+                <p class="ds-lead">Okulunuzun resmi bilgileriyle başlayalım.</p>
+              </div>
+              <form class="ds-form" data-step-form="1" novalidate>
+                <p class="ds-alert" data-form-alert role="alert" hidden></p>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="schoolName">Okulun resmi adı</label>
+                  <input class="ds-input" id="schoolName" name="schoolName" type="text" placeholder="Örn. Bilgi Koleji" autocomplete="organization" maxlength="200" required>
+                </div>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="level">Kademe</label>
+                  <select class="ds-select" id="level" name="level" required>
+                    <option value="">Seçiniz</option>
+                    <option value="okul-oncesi">Okul öncesi</option>
+                    <option value="ilkokul">İlkokul</option>
+                    <option value="ortaokul">Ortaokul</option>
+                    <option value="lise">Lise</option>
+                    <option value="birden-fazla">Birden fazla kademe</option>
+                  </select>
+                </div>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="kurumKodu">Kurum kodu</label>
+                  <input class="ds-input" id="kurumKodu" name="kurumKodu" type="text" placeholder="Örn. 123456" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" required>
+                </div>
+                <button class="ds-btn ds-btn-primary" type="submit">Devam et</button>
+              </form>
+            </div>
+          </section>
+
+          <!-- 2. RegisterAddress -->
+          <section data-step="2" aria-labelledby="h-step2" hidden>
+            <div class="ds-content ds-content--480">
+              <div class="ds-heading">
+                <h1 class="ds-title" id="h-step2" tabindex="-1">Adres bilgileri</h1>
+                <p class="ds-lead">Okulunuzun bulunduğu yeri girin.</p>
+              </div>
+              <form class="ds-form" data-step-form="2" novalidate>
+                <p class="ds-alert" data-form-alert role="alert" hidden></p>
+                <div class="ds-grid-2 ds-grid-2--stack">
+                  <div class="ds-field" data-field>
+                    <label class="ds-label" for="il">İl</label>
+                    <select class="ds-select" id="il" name="il" autocomplete="address-level1" required>
+                      <option value="">Seçiniz</option>
+                    </select>
+                  </div>
+                  <div class="ds-field" data-field>
+                    <label class="ds-label" for="ilce">İlçe</label>
+                    <select class="ds-select" id="ilce" name="ilce" autocomplete="address-level2" required disabled>
+                      <option value="">Önce il seçin</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="address">Açık adres</label>
+                  <textarea class="ds-textarea" id="address" name="address" rows="4" autocomplete="street-address" maxlength="500" required></textarea>
+                </div>
+                <div class="ds-btn-row">
+                  <button class="ds-btn ds-btn-secondary" type="button" data-back>Geri</button>
+                  <button class="ds-btn ds-btn-primary" type="submit">Devam et</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- 3. RegisterContact -->
+          <section data-step="3" aria-labelledby="h-step3" hidden>
+            <div class="ds-content ds-content--480">
+              <div class="ds-heading">
+                <h1 class="ds-title" id="h-step3" tabindex="-1">Yetkili kişi</h1>
+                <p class="ds-lead">Başvuru onaylandığında bu kişi okulun ana yöneticisi olur.</p>
+              </div>
+              <form class="ds-form" data-step-form="3" novalidate>
+                <p class="ds-alert" data-form-alert role="alert" hidden></p>
+                <div class="ds-grid-2 ds-grid-2--stack">
+                  <div class="ds-field" data-field>
+                    <label class="ds-label" for="contactFullName">Ad soyad</label>
+                    <input class="ds-input" id="contactFullName" name="contactFullName" type="text" autocomplete="name" maxlength="100" required>
+                  </div>
+                  <div class="ds-field" data-field>
+                    <label class="ds-label" for="contactTitle">Unvan</label>
+                    <input class="ds-input" id="contactTitle" name="contactTitle" type="text" placeholder="Örn. Okul müdürü" autocomplete="organization-title" maxlength="100" required>
+                  </div>
+                </div>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="contactEmail">E-posta</label>
+                  <input class="ds-input" id="contactEmail" name="contactEmail" type="email" placeholder="ornek@okul.k12.tr" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="256" required>
+                </div>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="contactPhone">Telefon</label>
+                  <input class="ds-input" id="contactPhone" name="contactPhone" type="tel" placeholder="05XX XXX XX XX" autocomplete="tel" inputmode="tel" maxlength="20" required>
+                </div>
+                <div class="ds-btn-row">
+                  <button class="ds-btn ds-btn-secondary" type="button" data-back>Geri</button>
+                  <button class="ds-btn ds-btn-primary" type="submit">Devam et</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- 4. RegisterReview -->
+          <section data-step="4" aria-labelledby="h-step4" hidden>
+            <div class="ds-content ds-content--480">
+              <div class="ds-heading">
+                <h1 class="ds-title" id="h-step4" tabindex="-1">Bilgilerinizi kontrol edin</h1>
+                <p class="ds-lead">Göndermeden önce her şeyin doğru olduğundan emin olun.</p>
+              </div>
+              <div class="ds-review">
+                <section class="ds-review-section" aria-labelledby="r-school">
+                  <div class="ds-review-head"><h2 id="r-school">Okul</h2><button class="ds-linkbtn" type="button" data-edit="1" aria-label="Okul bilgilerini düzenle">Düzenle</button></div>
+                  <dl>
+                    <div class="ds-review-row"><dt>Okul adı</dt><dd data-review="schoolName"></dd></div>
+                    <div class="ds-review-row"><dt>Kademe</dt><dd data-review="level"></dd></div>
+                    <div class="ds-review-row"><dt>Kurum kodu</dt><dd data-review="kurumKodu"></dd></div>
+                  </dl>
+                </section>
+                <section class="ds-review-section" aria-labelledby="r-address">
+                  <div class="ds-review-head"><h2 id="r-address">Adres</h2><button class="ds-linkbtn" type="button" data-edit="2" aria-label="Adres bilgilerini düzenle">Düzenle</button></div>
+                  <dl>
+                    <div class="ds-review-row"><dt>İl / İlçe</dt><dd data-review="place"></dd></div>
+                    <div class="ds-review-row"><dt>Açık adres</dt><dd data-review="address"></dd></div>
+                  </dl>
+                </section>
+                <section class="ds-review-section" aria-labelledby="r-contact">
+                  <div class="ds-review-head"><h2 id="r-contact">Yetkili kişi</h2><button class="ds-linkbtn" type="button" data-edit="3" aria-label="Yetkili kişi bilgilerini düzenle">Düzenle</button></div>
+                  <dl>
+                    <div class="ds-review-row"><dt>Ad soyad</dt><dd data-review="contactFullName"></dd></div>
+                    <div class="ds-review-row"><dt>Unvan</dt><dd data-review="contactTitle"></dd></div>
+                    <div class="ds-review-row"><dt>E-posta</dt><dd data-review="contactEmail"></dd></div>
+                    <div class="ds-review-row"><dt>Telefon</dt><dd data-review="contactPhone"></dd></div>
+                  </dl>
+                </section>
+              </div>
+              <form class="ds-form" data-step-form="4" novalidate>
+                <p class="ds-alert" data-form-alert role="alert" hidden></p>
+                <div data-field>
+                  <label class="ds-check"><input type="checkbox" id="kvkkAccepted" name="kvkkAccepted" required><span><a href="/kvkk" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>’ni okudum ve kabul ediyorum.</span></label>
+                </div>
+                <div class="ds-btn-row">
+                  <button class="ds-btn ds-btn-secondary" type="button" data-back>Geri</button>
+                  <button class="ds-btn ds-btn-primary" type="submit">Başvuruyu gönder</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <!-- 5. RegisterDone -->
+        <div class="ds-content ds-content--460" data-step="5" hidden>
+          <div class="ds-heading">
+            <h1 class="ds-title" id="h-step5" tabindex="-1">Teşekkürler, başvurunuz alındı</h1>
+            <p class="ds-lead">Başvurunuzu inceleyip sonucu yetkili kişinin e-posta adresine bildireceğiz.</p>
+          </div>
+          <ul class="ds-status-list">
+            <li class="ds-status-number"><span class="ds-status-label">Başvuru numarası</span><span class="ds-status-value" id="application-number"></span></li>
+            <li data-timeline="received"><span class="ds-status-label"><span class="ds-dot" aria-hidden="true"></span>Başvuru alındı</span><span class="ds-status-value"></span></li>
+            <li data-timeline="review"><span class="ds-status-label"><span class="ds-dot" aria-hidden="true"></span>İnceleniyor</span><span class="ds-status-value"></span></li>
+            <li data-timeline="open"><span class="ds-status-label"><span class="ds-dot" aria-hidden="true"></span>Okulunuzun açılması</span><span class="ds-status-value"></span></li>
+            <li data-timeline="setup"><span class="ds-status-label"><span class="ds-dot" aria-hidden="true"></span>Kurulum</span><span class="ds-status-value"></span></li>
+          </ul>
+          <a class="ds-btn ds-btn-secondary" href="/login">Giriş ekranına dön</a>
+        </div>
+      </div>
+
+      <footer class="ds-footer">
+        <span>© 2026 Dersium</span>
+        <nav aria-label="Yasal bağlantılar"><a href="/kvkk">KVKK</a><a href="/kosullar">Koşullar</a><a href="/destek">Destek</a></nav>
+      </footer>
+    </main>
+
+    <aside class="ds-panel" data-panel="1" aria-label="Dersium hakkında">
+      <div class="ds-panel-head"><h2>Okulunuza özel bir alan.</h2><p>Başvurunuz onaylandığında okulunuz için ayrı bir çalışma alanı açılır.</p></div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Size ait alan</span><span class="ds-panel-text">Okulunuzun bilgileri ve kullanıcıları yalnızca sizin alanınızda.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Her kademe için</span><span class="ds-panel-text">Okul öncesinden liseye kadar tüm kademeler desteklenir.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">İhtiyaca göre modüller</span><span class="ds-panel-text">Kullanacağınız modüller okulunuza göre açılır.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Kolay başlangıç</span><span class="ds-panel-text">Kurulum adımlarıyla okulunuzu hızla hazır hâle getirin.</span></li>
+      </ul>
+    </aside>
+    <aside class="ds-panel" data-panel="2" aria-label="Dersium hakkında" hidden>
+      <div class="ds-panel-head"><h2>Sınıflarınızı ve şubelerinizi kurun.</h2><p>Okulunuz açıldığında yapınızı dakikalar içinde oluşturabilirsiniz.</p></div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Sınıf ve şube tanımları</span><span class="ds-panel-text">Okulunuzun sınıf ve şube yapısını kurun.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Öğrenci atama</span><span class="ds-panel-text">Öğrencileri şubelerine kolayca yerleştirin.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Ders programı</span><span class="ds-panel-text">Her şube için haftalık programı hazırlayın.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Şube takibi</span><span class="ds-panel-text">Şubelerin durumunu tek ekrandan izleyin.</span></li>
+      </ul>
+    </aside>
+    <aside class="ds-panel" data-panel="3" aria-label="Dersium hakkında" hidden>
+      <div class="ds-panel-head"><h2>Ana yönetici neler yapar?</h2><p>Yetkili kişi, okulun tüm ayarlarından sorumlu ana yönetici olur.</p></div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Rolleri belirler</span><span class="ds-panel-text">Müdür, müdür yardımcısı gibi rolleri oluşturur.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Yetki verir</span><span class="ds-panel-text">Her rolün neleri görüp düzenleyebileceğini seçer.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Kullanıcı ekler</span><span class="ds-panel-text">Öğretmen, öğrenci ve personel hesaplarını açar.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Davet gönderir</span><span class="ds-panel-text">Öğretmen ve personeli e-postayla okula davet eder.</span></li>
+      </ul>
+    </aside>
+    <aside class="ds-panel" data-panel="4" aria-label="Dersium hakkında" hidden>
+      <div class="ds-panel-head"><h2>Onaydan sonra sizi neler bekliyor?</h2><p>Başvurunuz onaylandığında şu adımlarla devam edersiniz.</p></div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Okulunuz açılır</span><span class="ds-panel-text">Okulunuza özel alan kullanıma hazır olur.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">İlk giriş</span><span class="ds-panel-text">Yetkili kişiye giriş bilgileri iletilir.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Roller ve yetkiler</span><span class="ds-panel-text">Okulunuzun yönetim yapısını ayarlayın.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Kullanıcılar</span><span class="ds-panel-text">Öğretmenleri, öğrencileri ve personeli ekleyin.</span></li>
+      </ul>
+    </aside>
+    <aside class="ds-panel" data-panel="5" aria-label="Dersium hakkında" hidden>
+      <div class="ds-panel-head"><h2>Beklerken hazırlanın.</h2><p>Onay geldiğinde hızlıca başlamak için bunları hazırlayabilirsiniz.</p></div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Öğretmen listesi</span><span class="ds-panel-text">Öğretmenlerinizin ad ve e-posta bilgilerini toplayın.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Sınıf ve şube yapısı</span><span class="ds-panel-text">Bu dönemki sınıf ve şubelerinizi belirleyin.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Ders programı</span><span class="ds-panel-text">Haftalık ders dağılımınızı gözden geçirin.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Yönetim rolleri</span><span class="ds-panel-text">Hangi rollerin hangi işleri yapacağına karar verin.</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <script type="module" src="/js/pages/apply.js"></script>
+</body>
+</html>

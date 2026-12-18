@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Yönetici Paneli — Dersium</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="ds-app">
+    <header class="ds-app-header">
+      <a class="ds-brand" href="/admin" aria-label="Dersium Yönetici Paneli"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+      <nav class="ds-header-aside" aria-label="Hesap">
+        <span>Yönetici Paneli</span> · <a href="/select-school">Okullarım</a> · <button class="ds-linkbtn" type="button" data-logout>Çıkış</button>
+      </nav>
+    </header>
+
+    <main class="ds-app-main">
+      <section class="ds-section" aria-labelledby="applications-title">
+        <div class="ds-section-head">
+          <h2 id="applications-title">Okul başvuruları</h2>
+          <div class="ds-tabs" role="group" aria-label="Duruma göre filtrele">
+            <button class="ds-tab" type="button" data-filter="" aria-pressed="false">Tümü</button>
+            <button class="ds-tab" type="button" data-filter="received" aria-pressed="true">Yeni</button>
+            <button class="ds-tab" type="button" data-filter="under_review" aria-pressed="false">İnceleniyor</button>
+            <button class="ds-tab" type="button" data-filter="approved" aria-pressed="false">Onaylandı</button>
+            <button class="ds-tab" type="button" data-filter="active" aria-pressed="false">Aktif</button>
+            <button class="ds-tab" type="button" data-filter="rejected" aria-pressed="false">Reddedildi</button>
+          </div>
+        </div>
+        <p class="ds-alert" id="list-alert" role="alert" hidden></p>
+        <p class="ds-hint" id="list-empty" hidden>Bu durumda başvuru yok.</p>
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead><tr><th scope="col">Başvuru no</th><th scope="col">Okul</th><th scope="col">Kurum kodu</th><th scope="col">İl / İlçe</th><th scope="col">Durum</th><th scope="col">Tarih</th><th scope="col"><span class="ds-sr-only">İşlemler</span></th></tr></thead>
+            <tbody id="applications-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ds-section" id="detail" aria-labelledby="detail-title" hidden>
+        <div class="ds-section-head">
+          <h2 id="detail-title" tabindex="-1"></h2>
+          <button class="ds-small-btn" type="button" id="detail-close">Kapat</button>
+        </div>
+        <div class="ds-review">
+          <section class="ds-review-section" aria-label="Başvuru bilgileri">
+            <dl id="detail-fields"></dl>
+          </section>
+          <section class="ds-review-section" aria-labelledby="history-title">
+            <div class="ds-review-head"><h2 id="history-title">Durum geçmişi</h2></div>
+            <ol class="ds-status-list" id="detail-history"></ol>
+          </section>
+        </div>
+        <form class="ds-form" id="decision-form" novalidate>
+          <p class="ds-alert" data-form-alert role="alert" hidden></p>
+          <p class="ds-success" id="decision-success" role="status" hidden></p>
+          <div class="ds-field" data-field id="note-field">
+            <label class="ds-label" for="decision-note">Açıklama (isteğe bağlı; ret durumunda yetkili kişiye iletilir)</label>
+            <textarea class="ds-textarea" id="decision-note" name="note" rows="3" maxlength="1000"></textarea>
+          </div>
+          <div class="ds-inline-form">
+            <button class="ds-small-btn" type="button" data-action="review">İncelemeye al</button>
+            <button class="ds-small-btn ds-small-btn--primary" type="button" data-action="approve">Onayla ve okulu aç</button>
+            <button class="ds-small-btn ds-small-btn--danger" type="button" data-action="reject">Reddet</button>
+            <button class="ds-small-btn ds-small-btn--primary" type="button" data-action="provision">Kurulumu tamamla</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/js/pages/admin.js"></script>
+</body>
+</html>

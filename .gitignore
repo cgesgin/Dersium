@@ -1,0 +1,34 @@
+# --- .NET derleme çıktıları ---
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+publish/
+
+# --- IDE ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# Claude Code yerel (kullanıcıya özel) ayarları
+.claude/settings.local.json
+
+# --- Kimlik bilgisi içerebilen yerel yapılandırma ---
+appsettings.Local.json
+*.local.json
+.env
+.env.*
+!.env.example
+
+# --- Üretilen CSS ve yerel araçlar ---
+src/SchoolPlatform/wwwroot/css/app.css
+tools/bin/
+
+# --- İşletim sistemi ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Geliştirme e-posta çıktısı (PickupDirectory) ve diğer yerel uygulama verileri
+App_Data/

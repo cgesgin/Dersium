@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okul Yönetim Sistemi — Veritabanı Şeması</title>
+<style>
+:root{
+  --bg:#f5f4ef; --ink:#1b1c20; --muted:#666a75; --faint:#9a9da6; --line:#e3e1da;
+  --side:#fbfaf7; --accent:#2f5bea;
+  --mono: ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:13px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:304px 1fr;height:100%}
+
+/* ---------- sidebar ---------- */
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{padding:20px 20px 16px;border-bottom:1px solid var(--line)}
+.eyebrow{font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.brand h1{margin:9px 0 4px;font-size:18px;line-height:1.2;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:12.5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.stats div{padding:11px 0 11px 20px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stats span{color:var(--faint);font-size:11px}
+.search{padding:12px 14px 6px;position:relative}
+.search svg{position:absolute;left:25px;top:21px;color:var(--faint)}
+.search input{width:100%;padding:8px 34px 8px 32px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,91,234,.12)}
+.search kbd{position:absolute;right:24px;top:19px;font:11px var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:0 5px;background:#fafafa}
+.tree{flex:1;overflow:auto;padding:2px 8px 14px}
+.group-h{display:flex;align-items:center;gap:8px;padding:9px 10px 5px;font-weight:600;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;user-select:none}
+.group-h .dot{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.group-h .cnt{font:500 11px var(--mono);color:var(--faint)}
+.eye{margin-left:auto;border:0;background:none;padding:2px 4px;border-radius:4px;cursor:pointer;color:var(--faint);display:flex}
+.eye:hover{background:#ecebe5;color:var(--ink)}
+.group.off .group-h .dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c)}
+.group.off .item{opacity:.4}
+.item{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 26px;border-radius:6px;cursor:pointer;font:12px/1.6 var(--mono)}
+.item:hover{background:#efede7}
+.item.sel{background:#e7ecfe;color:var(--accent)}
+.item small{margin-left:auto;color:var(--faint);font-size:11px}
+.item.gone{display:none}
+.detail{border-top:1px solid var(--line);padding:14px 18px 16px;max-height:44%;overflow:auto;background:#fff}
+.detail .empty{color:var(--muted);font-size:12.5px}
+.detail .empty b{color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--c)}
+.chip:before{content:"";width:7px;height:7px;border-radius:2px;background:var(--c)}
+.detail h3{margin:6px 0 4px;font:600 15px var(--mono)}
+.detail p{margin:0 0 10px;color:var(--muted);font-size:12.5px}
+.dsec{margin:12px 0 4px;font-size:10.5px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.rel{display:flex;align-items:center;gap:6px;padding:3px 0;font:12px var(--mono)}
+.rel a{color:var(--ink);text-decoration:none;cursor:pointer;border-bottom:1px dotted #bbb}
+.rel a:hover{color:var(--accent);border-color:var(--accent)}
+.rel code{color:var(--muted)}
+.rel .card-n{margin-left:auto;color:var(--faint);font-size:11px}
+.uq{font:12px var(--mono);color:var(--muted);padding:2px 0}
+
+/* ---------- canvas ---------- */
+main{position:relative;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(#d6d3ca 1px,transparent 1.2px);background-size:22px 22px;cursor:grab;touch-action:none}
+main.panning{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+g.edge{color:#b3afa5}
+g.edge path{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round}
+g.edge circle{fill:var(--bg);stroke:currentColor;stroke-width:1.25}
+g.edge.on{color:var(--ec)}
+g.edge.on path.ln{stroke-width:2}
+g.edge.dim{opacity:.1}
+g.edge.hide{display:none}
+
+.card{position:absolute;width:260px;background:#fff;border:1px solid #dcd9d0;border-radius:10px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(20,20,30,.04),0 6px 18px -6px rgba(20,20,30,.08);transition:opacity .18s,box-shadow .18s;cursor:default;user-select:none}
+.card .hd{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-top:3px solid var(--c);border-bottom:1px solid #ecebe5;cursor:move;background:linear-gradient(#fff,#fcfbf9)}
+.card .hd .nm{font:600 13px var(--mono);letter-spacing:-.01em}
+.card .hd .dm{margin-left:auto;font-size:9.5px;color:var(--c);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.row{height:24px;display:flex;align-items:center;gap:7px;padding:0 12px 0 10px;font:12px var(--mono)}
+.row:hover{background:#f6f5f1}
+.row .k{width:22px;flex:none;display:flex}
+.row .k b{font:700 8.5px/1 var(--mono);padding:3px 3px 2px;border-radius:3px;letter-spacing:.02em}
+.b-pk{background:#fdf0d2;color:#9a6400}
+.b-fk{background:#e5ecfd;color:#2f5bea}
+.b-uq{background:#ecebe6;color:#6b6e77}
+.row .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.pk .n{font-weight:600}
+.row.pkfk .n{color:#2f5bea}
+.row .t{color:var(--faint);font-size:11px;white-space:nowrap}
+.row .t i{font-style:normal;color:#c9a24a;margin-left:1px}
+.row.hit{background:#fff6cf}
+.card.sel{box-shadow:0 0 0 2px var(--c),0 10px 30px -8px rgba(20,20,30,.22)}
+.card.rel{box-shadow:0 0 0 1px var(--c),0 6px 18px -6px rgba(20,20,30,.12)}
+.card.dim{opacity:.26}
+.card.hide{display:none}
+.card.dragging{box-shadow:0 18px 40px -10px rgba(20,20,30,.3);z-index:5}
+
+/* ---------- HUD ---------- */
+.hud{position:absolute;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px -6px rgba(20,20,30,.12);cursor:default}
+.toolbar{top:14px;right:14px;display:flex;align-items:center;padding:4px;gap:2px}
+.toolbar button{border:0;background:none;height:30px;min-width:30px;padding:0 10px;border-radius:7px;cursor:pointer;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.toolbar button:hover{background:#f0eee8}
+.toolbar .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.toolbar #zoomv{font:12px var(--mono);min-width:52px;color:var(--muted)}
+.toolbar .primary{background:var(--ink);color:#fff}
+.toolbar .primary:hover{background:#33353d}
+.crumb{top:14px;left:14px;padding:8px 12px;font:12px var(--mono);color:var(--muted);display:flex;gap:8px;align-items:center}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .live{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+.legend{left:14px;bottom:14px;padding:12px 14px;display:grid;grid-template-columns:auto auto;gap:6px 22px;font-size:11.5px;color:var(--muted)}
+.legend .li{display:flex;align-items:center;gap:8px}
+.legend svg{color:#6f6c64}
+.legend .hint{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;margin-top:2px;font-size:11px;color:var(--faint)}
+#tip{position:absolute;pointer-events:none;z-index:20;background:#1b1c20;color:#e9e9ec;border-radius:8px;padding:9px 11px;font-size:12px;max-width:300px;box-shadow:0 10px 30px -8px rgba(0,0,0,.4);opacity:0;transition:opacity .1s}
+#tip .tn{font:600 12.5px var(--mono);color:#fff}
+#tip .tt{font:11.5px var(--mono);color:#a7abb6;margin-top:2px}
+#tip .tr{font:11.5px var(--mono);color:#9db6ff;margin-top:6px}
+#tip .tnote{margin-top:6px;color:#d0d2d8}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(20,21,26,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:32px}
+.overlay.open{display:flex}
+.modal{width:min(980px,100%);height:min(780px,100%);background:#15161a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.modal header{display:flex;align-items:center;gap:10px;padding:12px 14px 12px 18px;border-bottom:1px solid #2a2c33;color:#e6e6ea}
+.modal header .dots{display:flex;gap:6px;margin-right:6px}
+.modal header .dots i{width:11px;height:11px;border-radius:50%;background:#3a3c44}
+.modal header .fname{font:600 12.5px var(--mono)}
+.modal header .meta{font:12px var(--mono);color:#80838d}
+.modal header .sp{flex:1}
+.modal header button{background:#24262d;border:1px solid #33353d;color:#e6e6ea;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:12.5px}
+.modal header button:hover{background:#2e3038}
+.modal pre{margin:0;flex:1;overflow:auto;padding:18px 22px;font:12.5px/1.65 var(--mono);color:#d7d9df;tab-size:2}
+.kw{color:#ff8fb1}.ty{color:#7fd1ff}.cm{color:#6c7080;font-style:italic}.str{color:#b6e38c}
+
+@media (max-width:820px){.app{grid-template-columns:1fr}aside{display:none}.legend{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="eyebrow">ER Diyagramı · PostgreSQL 16</div>
+      <h1>Okul Yönetim Sistemi</h1>
+      <p>Öğrenci, akademik yapı, ders programı, ölçme, devamsızlık, finans ve iletişim modüllerinin ilişkisel şeması.</p>
+    </div>
+    <div class="stats">
+      <div><b id="sTables">0</b><span>tablo</span></div>
+      <div><b id="sEdges">0</b><span>ilişki</span></div>
+      <div><b id="sCols">0</b><span>sütun</span></div>
+    </div>
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Tablo veya sütun ara…" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </div>
+    <div class="tree" id="tree"></div>
+    <div class="detail" id="detail"></div>
+  </aside>
+
+  <main id="main">
+    <div id="world"><svg id="edges"></svg></div>
+
+    <div class="hud crumb"><span class="live"></span>okul_db <span>/</span> <b>public</b></div>
+
+    <div class="hud toolbar">
+      <button id="zOut" title="Uzaklaştır">−</button>
+      <button id="zoomv" title="%100'e dön">100%</button>
+      <button id="zIn" title="Yakınlaştır">+</button>
+      <span class="sep"></span>
+      <button id="fit" title="Ekrana sığdır (F)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Sığdır</button>
+      <button id="reset" title="Varsayılan yerleşim">Düzeni sıfırla</button>
+      <span class="sep"></span>
+      <button id="sql" class="primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg>SQL DDL</button>
+    </div>
+
+    <div class="hud legend">
+      <div class="li"><svg width="34" height="14"><path d="M2 7H32M8 2V12M13 2V12" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>bir ve yalnız bir</div>
+      <div class="li"><b class="b-pk" style="font:700 8.5px var(--mono);padding:3px;border-radius:3px">PK</b>birincil anahtar</div>
+      <div class="li"><svg width="34" height="14"><path d="M2 7H32M8 2V12" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="16" cy="7" r="3.5" fill="#fff" stroke="currentColor" stroke-width="1.4"/></svg>sıfır veya bir</div>
+      <div class="li"><b class="b-fk" style="font:700 8.5px var(--mono);padding:3px;border-radius:3px">FK</b>yabancı anahtar</div>
+      <div class="li"><svg width="34" height="14"><path d="M32 7H2M32 1L20 7M32 13L20 7" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="15" cy="7" r="3.5" fill="#fff" stroke="currentColor" stroke-width="1.4"/></svg>sıfır veya çok</div>
+      <div class="li"><span style="font:11px var(--mono);color:#c9a24a;width:22px;text-align:center">?</span>NULL olabilir</div>
+      <div class="hint">Sürükle: tabloyu/tuvali taşı · Tekerlek: yakınlaştır · Tıkla: ilişkileri vurgula</div>
+    </div>
+
+    <div id="tip"></div>
+  </main>
+</div>
+
+<div class="overlay" id="ddl">
+  <div class="modal">
+    <header>
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="fname">schema.sql</span><span class="meta" id="ddlMeta"></span>
+      <span class="sp"></span>
+      <button id="copy">Kopyala</button>
+      <button id="dl">İndir</button>
+      <button id="close">Kapat</button>
+    </header>
+    <pre id="ddlCode"></pre>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   ŞEMA TANIMI
+   sütun söz dizimi:  "ad tip [pk] [uq] [null] [fk:tablo.sütun] | not"
+   (varsayılan NOT NULL; "null" bayrağı sütunu opsiyonel yapar)
+   ===================================================================== */
+const DOMAINS = {
+  kimlik:   {name:'Kimlik & Kişiler',       short:'Kimlik',   c:'#2f6fed'},
+  akademik: {name:'Akademik Yapı',          short:'Akademik', c:'#0f9a6a'},
+  program:  {name:'Ders Programı',          short:'Program',  c:'#7c4dde'},
+  olcme:    {name:'Ölçme & Değerlendirme',  short:'Ölçme',    c:'#d98300'},
+  devam:    {name:'Devam & İzin',           short:'Devam',    c:'#dc4338'},
+  finans:   {name:'Finans',                 short:'Finans',   c:'#0e93a3'},
+  iletisim: {name:'İletişim',               short:'İletişim', c:'#cf3f87'}
+};
+
+const tables = {}, order = [];
+function def(name, domain, desc, cols, uniques = []) {
+  const c = cols.map(s => {
+    const [spec, note] = s.split('|').map(x => x && x.trim());
+    const tk = spec.split(/\s+/);
+    const o = {n:tk[0], t:tk[1], pk:false, uq:false, nul:false, fk:null, note:note || ''};
+    tk.slice(2).forEach(f => {
+      if (f === 'pk') o.pk = true;
+      else if (f === 'uq') o.uq = true;
+      else if (f === 'null') o.nul = true;
+      else if (f.startsWith('fk:')) { const [t, cc] = f.slice(3).split('.'); o.fk = {t, c:cc}; }
+    });
+    return o;
+  });
+  tables[name] = {name, domain, desc, cols:c, uniques, idx:Object.fromEntries(c.map((x, i) => [x.n, i]))};
+  order.push(name);
+}
+
+/* ---- Kimlik & Kişiler ---- */
+def('users','kimlik','Sisteme giriş yapan tüm hesaplar. Rol alanı yetkiyi belirler; öğrenci, öğretmen ve veli kayıtları bu hesaba isteğe bağlı olarak bağlanır.',[
+  'id bigserial pk','email varchar(255) uq','password_hash varchar(255) | bcrypt / argon2 özeti',
+  'role varchar(16) | admin, teacher, student, guardian, staff','is_active boolean',
+  'last_login_at timestamptz null','created_at timestamptz']);
+def('students','kimlik','Öğrenci kimlik ve kayıt bilgileri. Öğrenci numarası okul içinde benzersizdir; T.C. kimlik numarası sistem genelinde benzersizdir.',[
+  'id bigserial pk','user_id bigint uq null fk:users.id','school_id int fk:schools.id','student_no varchar(20) | okul numarası',
+  'national_id char(11) uq | T.C. kimlik no','first_name varchar(60)','last_name varchar(60)','birth_date date',
+  'gender char(1) | E / K','enrolled_on date','status varchar(12) | active, graduated, transferred, withdrawn'],
+  [['school_id','student_no']]);
+def('teachers','kimlik','Öğretmen ve idari kadro. Branşı ders kataloğundaki bir derse bağlanır.',[
+  'id bigserial pk','user_id bigint uq null fk:users.id','school_id int fk:schools.id','staff_no varchar(20) | sicil no',
+  'national_id char(11) uq','first_name varchar(60)','last_name varchar(60)',
+  'branch_subject_id int null fk:subjects.id | branş','phone varchar(20) null','hired_on date'],
+  [['school_id','staff_no']]);
+def('guardians','kimlik','Veli / vasi kayıtları. Bir veli birden fazla öğrenciye bağlanabilir (kardeşler).',[
+  'id bigserial pk','user_id bigint uq null fk:users.id','national_id char(11) uq','first_name varchar(60)',
+  'last_name varchar(60)','phone varchar(20)','email varchar(255) null','occupation varchar(80) null']);
+def('student_guardians','kimlik','Öğrenci ↔ veli çoktan-çoğa ilişki tablosu. Yakınlık derecesi, birincil veli ve öğrenciyi teslim alma yetkisi burada tutulur.',[
+  'student_id bigint pk fk:students.id','guardian_id bigint pk fk:guardians.id',
+  'relationship varchar(16) | anne, baba, vasi, diğer','is_primary boolean','can_pickup boolean | okuldan teslim alabilir']);
+
+/* ---- Akademik Yapı ---- */
+def('schools','akademik','Kurum kaydı. Çok okullu / kampüslü yapıyı destekler; neredeyse tüm tablolar okul kapsamındadır.',[
+  'id serial pk','code varchar(12) uq | MEB kurum kodu','name varchar(200)','city varchar(60)',
+  'address text null','phone varchar(20) null','principal_id bigint null fk:teachers.id | okul müdürü']);
+def('academic_years','akademik','Eğitim-öğretim yılı. Her okulda aynı anda yalnızca bir yıl is_current olmalıdır.',[
+  'id serial pk','school_id int fk:schools.id','name varchar(9) | örn. 2026-2027','start_date date','end_date date','is_current boolean'],
+  [['school_id','name']]);
+def('terms','akademik','Dönemler. Ders atamaları ve karneler döneme bağlanır.',[
+  'id serial pk','academic_year_id int fk:academic_years.id','name varchar(30) | 1. Dönem, 2. Dönem','start_date date','end_date date'],
+  [['academic_year_id','name']]);
+def('grade_levels','akademik','Sınıf seviyeleri (hazırlık, 1–12).',[
+  'id serial pk','school_id int fk:schools.id','level smallint | 0 = hazırlık, 1–12','name varchar(30) | örn. 9. Sınıf'],
+  [['school_id','level']]);
+def('class_sections','akademik','Şubeler (9-A, 10-B…). Yıla ve seviyeye bağlıdır; sınıf öğretmeni ve sabit derslik atanır.',[
+  'id serial pk','academic_year_id int fk:academic_years.id','grade_level_id int fk:grade_levels.id','name varchar(10) | örn. 9-A',
+  'homeroom_teacher_id bigint null fk:teachers.id | sınıf öğretmeni','room_id int null fk:rooms.id','capacity smallint'],
+  [['academic_year_id','name']]);
+def('subjects','akademik','Ders kataloğu: kod, ad, haftalık ders saati, seçmeli olup olmadığı.',[
+  'id serial pk','school_id int fk:schools.id','code varchar(12) | örn. MAT9','name varchar(100)','weekly_hours smallint','is_elective boolean'],
+  [['school_id','code']]);
+def('enrollments','akademik','Öğrencinin bir eğitim yılındaki şube kaydı. Nakil geçmişi left_at ile korunur, kayıt silinmez.',[
+  'id bigserial pk','student_id bigint fk:students.id','class_section_id int fk:class_sections.id','enrolled_at date',
+  'left_at date null','status varchar(12) | active, transferred, completed'],
+  [['student_id','class_section_id']]);
+def('course_assignments','akademik','Hangi öğretmenin hangi şubede hangi dersi hangi dönemde verdiği. Ders programı, sınavlar ve yoklama bu tabloya bağlanır.',[
+  'id serial pk','class_section_id int fk:class_sections.id','subject_id int fk:subjects.id','teacher_id bigint fk:teachers.id','term_id int fk:terms.id'],
+  [['class_section_id','subject_id','term_id']]);
+
+/* ---- Ders Programı ---- */
+def('rooms','program','Derslik, laboratuvar, spor salonu gibi fiziksel mekanlar.',[
+  'id serial pk','school_id int fk:schools.id','code varchar(12) | örn. B-204','name varchar(60)',
+  'type varchar(16) | classroom, lab, gym, library, hall','capacity smallint'],
+  [['school_id','code']]);
+def('periods','program','Günlük ders saatleri (1. ders 08:30–09:10 …).',[
+  'id serial pk','school_id int fk:schools.id','period_no smallint','start_time time','end_time time'],
+  [['school_id','period_no']]);
+def('timetable_entries','program','Haftalık ders programının bir hücresi: ders ataması × gün × ders saati × derslik.',[
+  'id serial pk','course_assignment_id int fk:course_assignments.id','period_id int fk:periods.id',
+  'room_id int null fk:rooms.id','day_of_week smallint | 1 = Pzt … 5 = Cum'],
+  [['course_assignment_id','day_of_week','period_id']]);
+
+/* ---- Ölçme & Değerlendirme ---- */
+def('assessments','olcme','Yazılı, sözlü, proje ve performans değerlendirmeleri. Ağırlık, dönem ortalamasına katkıyı belirler.',[
+  'id bigserial pk','course_assignment_id int fk:course_assignments.id','type varchar(12) | written, oral, project, performance',
+  'title varchar(120) | örn. 1. Yazılı','held_on date','weight numeric(5,2) | ortalamadaki ağırlık (%)','max_score numeric(5,2)']);
+def('scores','olcme','Öğrencinin bir değerlendirmeden aldığı puan. Sınava girmeyen öğrenci is_absent ile işaretlenir.',[
+  'id bigserial pk','assessment_id bigint fk:assessments.id','student_id bigint fk:students.id','score numeric(5,2) null',
+  'is_absent boolean','graded_by bigint fk:teachers.id','graded_at timestamptz'],
+  [['assessment_id','student_id']]);
+def('report_cards','olcme','Dönem sonu karne özeti: genel ortalama, davranış notu, devamsızlık, teşekkür / takdir.',[
+  'id bigserial pk','student_id bigint fk:students.id','term_id int fk:terms.id','average numeric(5,2)',
+  'conduct varchar(12) | davranış notu','absent_days numeric(4,1) | özürlü + özürsüz','award varchar(20) null | teşekkür, takdir','issued_at timestamptz'],
+  [['student_id','term_id']]);
+
+/* ---- Devam & İzin ---- */
+def('attendance','devam','Ders bazlı yoklama. Gün bazlı devamsızlık ve karne toplamları bu tablodan türetilir.',[
+  'id bigserial pk','student_id bigint fk:students.id','timetable_entry_id int fk:timetable_entries.id','date date',
+  'status varchar(10) | present, absent, late, excused','note varchar(255) null','recorded_by bigint fk:teachers.id'],
+  [['student_id','timetable_entry_id','date']]);
+def('leave_requests','devam','Velinin açtığı izin / mazeret talepleri ve idarenin onay akışı.',[
+  'id bigserial pk','student_id bigint fk:students.id','guardian_id bigint fk:guardians.id','start_date date','end_date date',
+  'reason text','status varchar(10) | pending, approved, rejected','reviewed_by bigint null fk:users.id']);
+
+/* ---- Finans ---- */
+def('fee_types','finans','Ücret kalemleri: kayıt, yemek, servis, etkinlik…',[
+  'id serial pk','school_id int fk:schools.id','name varchar(80)','amount numeric(10,2)','period varchar(10) | once, monthly, termly, yearly']);
+def('invoices','finans','Öğrenciye kesilen tahakkuk. İndirim (kardeş, burs) ve vade takibi yapılır.',[
+  'id bigserial pk','student_id bigint fk:students.id','fee_type_id int fk:fee_types.id','academic_year_id int fk:academic_years.id',
+  'amount numeric(10,2)','discount numeric(10,2) | kardeş / burs indirimi','due_date date','status varchar(10) | open, partial, paid, void']);
+def('payments','finans','Tahsilatlar. Bir tahakkuk birden fazla taksitle kapatılabilir.',[
+  'id bigserial pk','invoice_id bigint fk:invoices.id','amount numeric(10,2)','paid_at timestamptz',
+  'method varchar(12) | cash, card, transfer','reference_no varchar(40) uq null | banka / POS referansı','received_by bigint null fk:users.id']);
+
+/* ---- İletişim ---- */
+def('announcements','iletisim','Okul geneline veya tek bir şubeye yönelik duyurular.',[
+  'id bigserial pk','school_id int fk:schools.id','author_id bigint fk:users.id','title varchar(200)','body text',
+  'audience varchar(12) | all, students, guardians, staff','class_section_id int null fk:class_sections.id | boşsa tüm okul','published_at timestamptz null | boşsa taslak']);
+def('messages','iletisim','Kullanıcılar arası birebir mesajlaşma (öğretmen ↔ veli, idare ↔ öğretmen).',[
+  'id bigserial pk','sender_id bigint fk:users.id','recipient_id bigint fk:users.id','subject varchar(200)','body text',
+  'sent_at timestamptz','read_at timestamptz null']);
+
+const LAYOUT = [
+  ['messages','users','guardians','student_guardians','payments'],
+  ['announcements','students','leave_requests','invoices','fee_types'],
+  ['teachers','enrollments','class_sections','report_cards'],
+  ['schools','academic_years','terms','grade_levels'],
+  ['course_assignments','subjects','rooms','periods'],
+  ['assessments','scores','timetable_entries','attendance']
+];
+
+/* ===================================================================== */
+const W = 260, HD = 38, RH = 24, NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const main = $('#main'), world = $('#world'), svg = $('#edges'), tip = $('#tip');
+
+const edges = [];
+order.forEach(name => tables[name].cols.forEach(c => {
+  if (c.fk) edges.push({from:name, fc:c.n, to:c.fk.t, tc:c.fk.c, nul:c.nul, uniq:c.uq || (c.pk && tables[name].cols.filter(x => x.pk).length === 1)});
+}));
+
+function defaultPos() {
+  const p = {};
+  LAYOUT.forEach((col, ci) => {
+    let y = 40;
+    col.forEach(n => { p[n] = {x:40 + ci * 340, y}; y += 2 + HD + tables[n].cols.length * RH + 46; });
+  });
+  return p;
+}
+const KEY = 'okul-db-sema-yerlesim-v1';
+let pos = defaultPos();
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) order.forEach(n => { if (s[n]) pos[n] = s[n]; }); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {} };
+
+let view = {x:0, y:0, s:1}, sel = null, hoverCol = null, q = '';
+const hidden = new Set(), cardEl = {};
+
+/* ---------- kartlar ---------- */
+const esc = s => s.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+order.forEach(name => {
+  const t = tables[name], d = DOMAINS[t.domain];
+  const el = document.createElement('div');
+  el.className = 'card'; el.dataset.t = name; el.style.setProperty('--c', d.c);
+  el.innerHTML = `<div class="hd"><span class="nm">${name}</span><span class="dm">${d.short}</span></div>` +
+    t.cols.map(c => {
+      const b = c.pk ? '<b class="b-pk">PK</b>' : c.fk ? '<b class="b-fk">FK</b>' : c.uq ? '<b class="b-uq">UQ</b>' : '';
+      const cls = 'row' + (c.pk ? ' pk' : '') + (c.pk && c.fk ? ' pkfk' : '');
+      return `<div class="${cls}" data-c="${c.n}"><span class="k">${b}</span><span class="n">${c.n}</span><span class="t">${esc(c.t)}${c.nul ? '<i>?</i>' : ''}</span></div>`;
+    }).join('');
+  world.appendChild(el); cardEl[name] = el; place(name);
+});
+function place(n) { cardEl[n].style.left = pos[n].x + 'px'; cardEl[n].style.top = pos[n].y + 'px'; }
+
+/* ---------- ilişki çizgileri ---------- */
+edges.forEach(e => {
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'edge'); g.style.setProperty('--ec', DOMAINS[tables[e.from].domain].c);
+  e.ln = document.createElementNS(NS, 'path'); e.ln.setAttribute('class', 'ln');
+  e.mk = document.createElementNS(NS, 'path');
+  e.c1 = document.createElementNS(NS, 'circle'); e.c1.setAttribute('r', 3.5);
+  e.c2 = document.createElementNS(NS, 'circle'); e.c2.setAttribute('r', e.nul ? 3.5 : 0);
+  g.append(e.ln, e.mk, e.c1, e.c2); svg.appendChild(g); e.g = g;
+});
+const rowY = (n, c) => pos[n].y + 1 + HD + tables[n].idx[c] * RH + RH / 2;
+function draw(e) {
+  const A = pos[e.from], B = pos[e.to];
+  const ay = rowY(e.from, e.fc), by = rowY(e.to, e.tc);
+  const acx = A.x + W / 2, bcx = B.x + W / 2;
+  let sa, sb;
+  if (Math.abs(acx - bcx) < W * 0.8) sa = sb = 1; else if (acx < bcx) { sa = 1; sb = -1; } else { sa = -1; sb = 1; }
+  const sx = A.x + (sa > 0 ? W : 0), ex = B.x + (sb > 0 ? W : 0);
+  const L = 24, sx1 = sx + sa * L, ex1 = ex + sb * L;
+  const k = sa === sb ? 36 + Math.abs(by - ay) * 0.1 + Math.abs(sx1 - ex1) * 0.5 : Math.max(30, Math.abs(ex1 - sx1) * 0.45);
+  e.ln.setAttribute('d', `M${sx} ${ay}H${sx1}C${sx1 + sa * k} ${ay} ${ex1 + sb * k} ${by} ${ex1} ${by}H${ex}`);
+  // çocuk ucu: çok (crow's foot) veya bir (unique FK) + sıfır
+  let m = e.uniq ? `M${sx + sa * 8} ${ay - 6}V${ay + 6}`
+                 : `M${sx} ${ay - 6}L${sx + sa * 12} ${ay}M${sx} ${ay + 6}L${sx + sa * 12} ${ay}`;
+  e.c1.setAttribute('cx', sx + sa * 17); e.c1.setAttribute('cy', ay);
+  // ebeveyn ucu: bir ve yalnız bir / sıfır veya bir
+  m += `M${ex + sb * 7} ${by - 6}V${by + 6}`;
+  if (e.nul) { e.c2.setAttribute('cx', ex + sb * 15); e.c2.setAttribute('cy', by); }
+  else m += `M${ex + sb * 12} ${by - 6}V${by + 6}`;
+  e.mk.setAttribute('d', m);
+}
+const drawAll = () => edges.forEach(draw);
+const drawFor = n => edges.forEach(e => { if (e.from === n || e.to === n) draw(e); });
+drawAll();
+
+/* ---------- durum / vurgulama ---------- */
+function matches(n) {
+  if (!q) return true;
+  const t = tables[n];
+  return n.includes(q) || t.desc.toLowerCase().includes(q) || t.cols.some(c => c.n.includes(q));
+}
+function applyState() {
+  const related = new Set();
+  if (sel) { related.add(sel); edges.forEach(e => { if (e.from === sel) related.add(e.to); if (e.to === sel) related.add(e.from); }); }
+  order.forEach(n => {
+    const el = cardEl[n], hide = hidden.has(tables[n].domain);
+    el.classList.toggle('hide', hide);
+    el.classList.toggle('sel', n === sel);
+    el.classList.toggle('rel', !!sel && n !== sel && related.has(n));
+    el.classList.toggle('dim', (!!sel && !related.has(n)) || (!sel && !matches(n)));
+    el.querySelectorAll('.row').forEach(r => r.classList.toggle('hit', !!q && r.dataset.c.includes(q)));
+  });
+  const active = [];
+  edges.forEach(e => {
+    const hide = hidden.has(tables[e.from].domain) || hidden.has(tables[e.to].domain);
+    let on = !!sel && (e.from === sel || e.to === sel);
+    if (hoverCol) on = (e.from === hoverCol.t && e.fc === hoverCol.c) || (e.to === hoverCol.t && e.tc === hoverCol.c);
+    e.g.classList.toggle('hide', hide);
+    e.g.classList.toggle('on', on);
+    e.g.classList.toggle('dim', !on && (!!sel || !!hoverCol || (!!q && !(matches(e.from) && matches(e.to)))));
+    if (on) active.push(e.g);
+  });
+  active.forEach(g => svg.appendChild(g));
+  document.querySelectorAll('.item').forEach(it => {
+    it.classList.toggle('sel', it.dataset.t === sel);
+    it.classList.toggle('gone', !matches(it.dataset.t));
+  });
+}
+
+/* ---------- kenar çubuğu ---------- */
+$('#sTables').textContent = order.length;
+$('#sEdges').textContent = edges.length;
+$('#sCols').textContent = order.reduce((a, n) => a + tables[n].cols.length, 0);
+
+const eyeOn = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeOff = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>';
+const tree = $('#tree');
+Object.entries(DOMAINS).forEach(([key, d]) => {
+  const names = order.filter(n => tables[n].domain === key);
+  const g = document.createElement('div');
+  g.className = 'group'; g.style.setProperty('--c', d.c);
+  g.innerHTML = `<div class="group-h"><span class="dot"></span>${d.name}<span class="cnt">${names.length}</span><button class="eye" title="Göster / gizle">${eyeOn}</button></div>` +
+    names.map(n => `<div class="item" data-t="${n}"><span>${n}</span><small>${tables[n].cols.length}</small></div>`).join('');
+  g.querySelector('.eye').onclick = ev => {
+    if (hidden.has(key)) hidden.delete(key); else { hidden.add(key); if (sel && tables[sel].domain === key) select(null); }
+    g.classList.toggle('off', hidden.has(key));
+    ev.currentTarget.innerHTML = hidden.has(key) ? eyeOff : eyeOn;
+    applyState();
+  };
+  tree.appendChild(g);
+});
+tree.addEventListener('click', ev => {
+  const it = ev.target.closest('.item'); if (!it) return;
+  const n = it.dataset.t;
+  if (hidden.has(tables[n].domain)) return;
+  select(n); focusOn(n);
+});
+
+function select(n) { sel = n; detail(n); applyState(); }
+function detail(n) {
+  const box = $('#detail');
+  if (!n) {
+    box.innerHTML = `<div class="dsec" style="margin-top:0">Ayrıntı</div><div class="empty">Bir tabloya <b>tıklayın</b>: bağlı olduğu tablolar ve ilişkiler vurgulanır. Bir sütunun üzerine gelince tipini, kısıtlarını ve açıklamasını görürsünüz.</div>`;
+    return;
+  }
+  const t = tables[n], d = DOMAINS[t.domain];
+  const out = edges.filter(e => e.from === n), inc = edges.filter(e => e.to === n);
+  const pks = t.cols.filter(c => c.pk).map(c => c.n);
+  box.innerHTML = `<span class="chip" style="--c:${d.c}">${d.name}</span><h3>${n}</h3><p>${esc(t.desc)}</p>
+    <div class="rel"><code>PRIMARY KEY (${pks.join(', ')})</code></div>
+    ${t.uniques.map(u => `<div class="uq">UNIQUE (${u.join(', ')})</div>`).join('')}
+    <div class="dsec">Referans verdiği · ${out.length}</div>
+    ${out.map(e => `<div class="rel">→ <a data-go="${e.to}">${e.to}</a><code>.${e.fc}</code><span class="card-n">${e.uniq ? '1 : 1' : 'N : 1'}</span></div>`).join('') || '<div class="uq">—</div>'}
+    <div class="dsec">Referans alan · ${inc.length}</div>
+    ${inc.map(e => `<div class="rel">← <a data-go="${e.from}">${e.from}</a><code>.${e.fc}</code><span class="card-n">${e.uniq ? '1 : 1' : '1 : N'}</span></div>`).join('') || '<div class="uq">—</div>'}`;
+}
+$('#detail').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-go]'); if (!a) return;
+  const n = a.dataset.go; if (hidden.has(tables[n].domain)) return;
+  select(n); focusOn(n);
+});
+detail(null);
+
+$('#q').addEventListener('input', ev => { q = ev.target.value.trim().toLowerCase(); applyState(); });
+
+/* ---------- görünüm: kaydırma, yakınlaştırma ---------- */
+function setView() {
+  world.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+  $('#zoomv').textContent = Math.round(view.s * 100) + '%';
+  main.style.backgroundSize = `${22 * view.s}px ${22 * view.s}px`;
+  main.style.backgroundPosition = `${view.x}px ${view.y}px`;
+}
+function zoomAt(px, py, ns) {
+  ns = Math.min(2, Math.max(0.2, ns));
+  const wx = (px - view.x) / view.s, wy = (py - view.y) / view.s;
+  view.s = ns; view.x = px - wx * ns; view.y = py - wy * ns; setView();
+}
+function animateTo(target, ms = 320) {
+  const from = {...view}, t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / ms), k = 1 - Math.pow(1 - p, 3);
+    view.x = from.x + (target.x - from.x) * k; view.y = from.y + (target.y - from.y) * k; view.s = from.s + (target.s - from.s) * k;
+    setView(); if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function cardH(n) { return 2 + HD + tables[n].cols.length * RH; }
+function fit(animate = true) {
+  const vis = order.filter(n => !hidden.has(tables[n].domain)); if (!vis.length) return;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  vis.forEach(n => { x0 = Math.min(x0, pos[n].x); y0 = Math.min(y0, pos[n].y); x1 = Math.max(x1, pos[n].x + W); y1 = Math.max(y1, pos[n].y + cardH(n)); });
+  const r = main.getBoundingClientRect(), pad = 70;
+  const s = Math.min(1, (r.width - pad * 2) / (x1 - x0), (r.height - pad * 2 - 40) / (y1 - y0));
+  const t = {s, x: (r.width - (x1 - x0) * s) / 2 - x0 * s, y: (r.height - (y1 - y0) * s) / 2 - y0 * s + 20};
+  animate ? animateTo(t) : (view = t, setView());
+}
+function focusOn(n) {
+  const r = main.getBoundingClientRect(), s = Math.max(view.s, 0.85);
+  animateTo({s, x: r.width / 2 - (pos[n].x + W / 2) * s, y: r.height / 2 - (pos[n].y + cardH(n) / 2) * s});
+}
+
+main.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const r = main.getBoundingClientRect();
+  zoomAt(ev.clientX - r.left, ev.clientY - r.top, view.s * Math.exp(-ev.deltaY * 0.0015));
+}, {passive:false});
+
+main.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0 || ev.target.closest('.hud')) return;
+  const card = ev.target.closest('.card');
+  const sx = ev.clientX, sy = ev.clientY; let moved = false;
+  let move, up;
+  if (card) {
+    const n = card.dataset.t, p = pos[n], ox = p.x, oy = p.y;
+    move = e => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (!moved) { moved = true; card.classList.add('dragging'); hideTip(); }
+      p.x = Math.round((ox + dx / view.s) / 2) * 2; p.y = Math.round((oy + dy / view.s) / 2) * 2;
+      place(n); drawFor(n);
+    };
+    up = () => { card.classList.remove('dragging'); if (moved) save(); else select(sel === n ? null : n); };
+  } else {
+    const ox = view.x, oy = view.y;
+    move = e => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      moved = true; main.classList.add('panning');
+      view.x = ox + dx; view.y = oy + dy; setView();
+    };
+    up = () => { main.classList.remove('panning'); if (!moved && sel) select(null); };
+  }
+  const end = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); up(); };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+});
+
+/* ---------- sütun ipucu ---------- */
+function hideTip() { tip.style.opacity = 0; if (hoverCol) { hoverCol = null; applyState(); } }
+main.addEventListener('pointerover', ev => {
+  const row = ev.target.closest('.row');
+  if (!row || main.classList.contains('panning') || document.querySelector('.card.dragging')) return;
+  const n = row.closest('.card').dataset.t, c = tables[n].cols[tables[n].idx[row.dataset.c]];
+  const cons = [c.pk && 'PRIMARY KEY', c.uq && 'UNIQUE', c.nul ? 'NULL' : 'NOT NULL'].filter(Boolean).join(' · ');
+  const refs = c.pk ? edges.filter(e => e.to === n && e.tc === c.n).map(e => `← ${e.from}.${e.fc}`) : [];
+  tip.innerHTML = `<div class="tn">${n}.${c.n}</div><div class="tt">${esc(c.t)} · ${cons}</div>` +
+    (c.fk ? `<div class="tr">→ ${c.fk.t}.${c.fk.c}</div>` : '') +
+    (refs.length ? `<div class="tr">${refs.join('<br>')}</div>` : '') +
+    (c.note ? `<div class="tnote">${esc(c.note)}</div>` : '');
+  tip.style.opacity = 1;
+  if (c.fk || (c.pk && refs.length)) { hoverCol = {t:n, c:c.n}; applyState(); }
+});
+main.addEventListener('pointermove', ev => {
+  if (tip.style.opacity !== '1') return;
+  const r = main.getBoundingClientRect();
+  let x = ev.clientX - r.left + 16, y = ev.clientY - r.top + 16;
+  if (x + 300 > r.width) x = ev.clientX - r.left - tip.offsetWidth - 12;
+  if (y + tip.offsetHeight > r.height) y = ev.clientY - r.top - tip.offsetHeight - 12;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+main.addEventListener('pointerout', ev => {
+  const row = ev.target.closest('.row');
+  if (row && !(ev.relatedTarget && row.contains(ev.relatedTarget))) hideTip();
+});
+
+/* ---------- araç çubuğu ---------- */
+const center = () => { const r = main.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+$('#zIn').onclick = () => zoomAt(...center(), view.s * 1.2);
+$('#zOut').onclick = () => zoomAt(...center(), view.s / 1.2);
+$('#zoomv').onclick = () => zoomAt(...center(), 1);
+$('#fit').onclick = () => fit();
+$('#reset').onclick = () => { pos = defaultPos(); order.forEach(place); drawAll(); try { localStorage.removeItem(KEY); } catch (e) {} fit(); };
+
+/* ---------- SQL DDL ---------- */
+const CASCADE = new Set(['student_guardians', 'enrollments', 'scores', 'attendance', 'timetable_entries']);
+function buildDDL() {
+  const L = [
+    '-- ============================================================',
+    '--  Okul Yönetim Sistemi — ilişkisel veritabanı şeması',
+    `--  Hedef: PostgreSQL 16 · ${order.length} tablo · ${edges.length} yabancı anahtar`,
+    '-- ============================================================', ''];
+  let cur = null;
+  order.forEach(n => {
+    const t = tables[n];
+    if (t.domain !== cur) { cur = t.domain; L.push(`-- ---------- ${DOMAINS[cur].name} ----------`, ''); }
+    const pks = t.cols.filter(c => c.pk);
+    const w = Math.max(...t.cols.map(c => c.n.length)) + 2, tw = Math.max(...t.cols.map(c => c.t.length)) + 1;
+    const rows = t.cols.map(c => {
+      const cons = [];
+      if (c.pk && pks.length === 1) cons.push('PRIMARY KEY'); else if (!c.nul) cons.push('NOT NULL');
+      if (c.uq) cons.push('UNIQUE');
+      return {s: ('  ' + c.n.padEnd(w) + c.t.padEnd(tw) + cons.join(' ')).trimEnd(), note: c.note};
+    });
+    if (pks.length > 1) rows.push({s: `  CONSTRAINT ${n}_pkey PRIMARY KEY (${pks.map(c => c.n).join(', ')})`, note: ''});
+    t.uniques.forEach(u => rows.push({s: `  CONSTRAINT ${n}_${u.join('_')}_key UNIQUE (${u.join(', ')})`, note: ''}));
+    const mw = Math.max(...rows.map(r => r.s.length)) + 2;
+    L.push(`CREATE TABLE ${n} (`);
+    rows.forEach((r, i) => { let s = r.s + (i < rows.length - 1 ? ',' : ''); if (r.note) s = s.padEnd(mw) + '-- ' + r.note; L.push(s); });
+    L.push(');', '');
+  });
+  L.push('-- ---------- Yabancı anahtarlar ----------', '-- (schools ↔ teachers döngüsü nedeniyle tablolardan sonra eklenir)', '');
+  edges.forEach(e => {
+    const od = e.nul ? ' ON DELETE SET NULL' : CASCADE.has(e.from) ? ' ON DELETE CASCADE' : '';
+    L.push(`ALTER TABLE ${e.from} ADD CONSTRAINT ${e.from}_${e.fc}_fkey`, `  FOREIGN KEY (${e.fc}) REFERENCES ${e.to} (${e.tc})${od};`);
+  });
+  L.push('', '-- ---------- İndeksler ----------', '');
+  edges.forEach(e => {
+    const t = tables[e.from], c = t.cols[t.idx[e.fc]];
+    if (c.uq || (c.pk && t.cols.findIndex(x => x.pk) === t.idx[e.fc]) || t.uniques.some(u => u[0] === e.fc)) return;
+    L.push(`CREATE INDEX ${e.from}_${e.fc}_idx ON ${e.from} (${e.fc});`);
+  });
+  L.push(`CREATE UNIQUE INDEX academic_years_one_current ON academic_years (school_id) WHERE is_current;`);
+  return L.join('\n');
+}
+const KW = /\b(CREATE|UNIQUE|INDEX|TABLE|PRIMARY|KEY|NOT|NULL|REFERENCES|ALTER|ADD|CONSTRAINT|FOREIGN|ON|DELETE|CASCADE|SET|WHERE)\b/g;
+const TY = /\b(bigserial|serial|bigint|int|smallint|varchar\(\d+\)|char\(\d+\)|text|boolean|date|timestamptz|time|numeric\(\d+,\d+\))(?=\s|,|$)/g;
+function highlight(src) {
+  return src.split('\n').map(line => {
+    const i = line.indexOf('--');
+    const code = i < 0 ? line : line.slice(0, i), cm = i < 0 ? '' : line.slice(i);
+    return esc(code).replace(TY, '<span class="ty">$1</span>').replace(KW, '<span class="kw">$1</span>') + (cm ? `<span class="cm">${esc(cm)}</span>` : '');
+  }).join('\n');
+}
+let ddlText = '';
+$('#sql').onclick = () => {
+  ddlText = buildDDL();
+  $('#ddlCode').innerHTML = highlight(ddlText);
+  $('#ddlMeta').textContent = `· ${ddlText.split('\n').length} satır`;
+  $('#ddl').classList.add('open');
+};
+$('#close').onclick = () => $('#ddl').classList.remove('open');
+$('#ddl').addEventListener('click', ev => { if (ev.target.id === 'ddl') $('#ddl').classList.remove('open'); });
+$('#copy').onclick = async ev => {
+  const b = ev.currentTarget;
+  try { await navigator.clipboard.writeText(ddlText); b.textContent = 'Kopyalandı ✓'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('#ddlCode')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Seçildi — Ctrl+C'; }
+  setTimeout(() => b.textContent = 'Kopyala', 1600);
+};
+$('#dl').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ddlText], {type:'text/sql'}));
+  a.download = 'okul_db_schema.sql'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/* ---------- klavye ---------- */
+document.addEventListener('keydown', ev => {
+  const typing = ev.target.matches('input');
+  if (ev.key === 'Escape') {
+    if ($('#ddl').classList.contains('open')) $('#ddl').classList.remove('open');
+    else if (typing) { ev.target.value = ''; q = ''; ev.target.blur(); applyState(); }
+    else select(null);
+  } else if (!typing && ev.key === '/') { ev.preventDefault(); $('#q').focus(); }
+  else if (!typing && (ev.key === 'f' || ev.key === 'F')) fit();
+  else if (!typing && (ev.key === '+' || ev.key === '=')) zoomAt(...center(), view.s * 1.2);
+  else if (!typing && ev.key === '-') zoomAt(...center(), view.s / 1.2);
+});
+
+window.addEventListener('resize', () => fit(false));
+applyState();
+fit(false);
+</script>
+</body>
+</html>

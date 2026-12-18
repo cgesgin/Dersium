@@ -1,1 +1,40 @@
-# Dersium
+# SchoolPlatform – Okul Yönetim Platformu (SaaS)
+
+Birden fazla bağımsız okula tek bir merkezi altyapı üzerinden hizmet verecek okul yönetim platformu.
+
+> **Durum:** Faz 1 – Kimlik doğrulama (ASP.NET Core Identity, çerez tabanlı giriş/çıkış, giriş sayfası ve geçici panel). Okul, öğrenci, rol/izin gibi iş modülleri henüz yoktur.
+
+## Hızlı başlangıç
+
+```powershell
+.\scripts\install-tailwind.ps1   # bir kez: Tailwind CLI'yi tools/bin altına indirir
+dotnet tool restore              # bir kez: dotnet-ef
+dotnet ef database update --project src/SchoolPlatform --context AuthDbContext   # kimlik tabloları
+dotnet run --project src/SchoolPlatform -- users create --username admin --email admin@ornek.com   # ilk kullanıcı
+.\scripts\run.ps1                # derler, CSS'i üretir ve uygulamayı başlatır
+dotnet test                      # otomatik testler (SQL Server gerekir)
+```
+
+Tarayıcıda: <http://localhost:5041/login> · Panel: <http://localhost:5041/dashboard> · Sağlık: <http://localhost:5041/health/live>, <http://localhost:5041/health/ready>
+
+## Teknoloji yığını
+
+| Katman | Teknoloji |
+|---|---|
+| Uygulama | ASP.NET Core (.NET 10 LTS), C# |
+| Veritabanı | Microsoft SQL Server + EF Core 10 (`Microsoft.EntityFrameworkCore.SqlServer`) |
+| Kimlik doğrulama | ASP.NET Core Identity (çerez tabanlı, sunucu tarafı oturumlar) |
+| Testler | xUnit v3 + `Microsoft.AspNetCore.Mvc.Testing` (Microsoft.Testing.Platform) |
+| Arayüz | HTML, düz JavaScript (ES modülleri), Tailwind CSS v4 (standalone CLI) |
+| Sürüm kontrolü | Git (`main`, `develop`) |
+
+Tek bir ASP.NET Core projesinden oluşan **modüler monolit**: sunucu kodu ve statik arayüz dosyaları aynı uygulamada yer alır ve birlikte dağıtılır.
+
+## Dokümantasyon
+
+1. [Geliştirme ortamı gereksinimleri](docs/01-gelistirme-ortami.md)
+2. [Mimari genel bakış](docs/02-mimari.md)
+3. [Yerel kurulum ve çalıştırma](docs/03-yerel-kurulum.md)
+4. [MSSQL yapılandırması](docs/04-mssql-yapilandirma.md)
+5. [Git dal (branch) iş akışı](docs/05-git-is-akisi.md)
+6. [Kimlik doğrulama](docs/06-kimlik-dogrulama.md)

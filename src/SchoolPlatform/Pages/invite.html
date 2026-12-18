@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Davet — Dersium</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="ds-wrap">
+    <main class="ds-formside">
+      <header class="ds-header">
+        <a class="ds-brand" href="/login" aria-label="Dersium ana sayfa"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+        <span class="ds-header-aside" id="header-login">
+          <span class="ds-long">Hesabınız var mı? <a href="/login" data-login-link>Giriş yapın</a></span>
+          <span class="ds-short"><a href="/login" data-login-link>Giriş</a></span>
+        </span>
+      </header>
+
+      <div class="ds-main">
+        <div class="ds-content" data-view="checking">
+          <p class="ds-hint" role="status">Davetiniz kontrol ediliyor…</p>
+        </div>
+
+        <!-- Invalid / missing invitation -->
+        <div class="ds-content ds-content--460" data-view="invalid" hidden>
+          <div class="ds-heading">
+            <h1 class="ds-title" id="invalid-title" tabindex="-1">Davet bağlantısı açılamadı</h1>
+            <p class="ds-lead" id="invalid-text"></p>
+          </div>
+          <a class="ds-btn ds-btn-primary" href="/login">Giriş ekranına dön</a>
+        </div>
+
+        <!-- Invite + InvitePassword -->
+        <div class="ds-content ds-content--460" data-view="invite" hidden>
+          <div>
+            <ol class="ds-steps ds-steps--2 ds-steps-desktop" aria-label="Davet adımları" id="invite-steps">
+              <li class="ds-step" data-step-label="1">1. Bilgileriniz</li>
+              <li class="ds-step" data-step-label="2">2. Şifre</li>
+            </ol>
+            <div class="ds-steps-mobile" id="invite-steps-mobile">
+              <div class="ds-mobile-bars ds-mobile-bars--2" aria-hidden="true"><span data-bar="1"></span><span data-bar="2"></span></div>
+              <p class="ds-step-mobile" id="step-mobile-text"></p>
+            </div>
+          </div>
+
+          <div class="ds-invite-school">
+            <span class="ds-initials" id="school-initials" aria-hidden="true"></span>
+            <span><strong id="school-name"></strong><span class="ds-card-sub" id="invite-line"></span></span>
+          </div>
+
+          <!-- Step 1: personal information (new account) -->
+          <section data-step="1" aria-labelledby="h-invite1">
+            <div class="ds-content ds-content--460">
+              <div class="ds-heading">
+                <h1 class="ds-title" id="h-invite1" tabindex="-1">Bilgilerinizi girin</h1>
+                <p class="ds-lead">Zaten bir Dersium hesabınız varsa onunla giriş yapın; okul hesabınıza eklenir.</p>
+              </div>
+              <form class="ds-form" id="details-form" novalidate>
+                <p class="ds-alert" data-form-alert role="alert" hidden></p>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="email">E-posta</label>
+                  <input class="ds-input" id="email" name="email" type="email" readonly aria-describedby="email-hint" autocomplete="email">
+                  <p class="ds-hint" id="email-hint">Davet bu adrese gönderildi.</p>
+                </div>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="fullName">Ad soyad</label>
+                  <input class="ds-input" id="fullName" name="fullName" type="text" autocomplete="name" maxlength="100" required>
+                </div>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="userName">Kullanıcı adı</label>
+                  <input class="ds-input" id="userName" name="userName" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+                </div>
+                <button class="ds-btn ds-btn-primary" type="submit">Devam et</button>
+              </form>
+              <div class="ds-divider">veya</div>
+              <a class="ds-btn ds-btn-secondary" href="/login" data-login-link>Mevcut hesabımla giriş yap</a>
+            </div>
+          </section>
+
+          <!-- Step 2: password -->
+          <section data-step="2" aria-labelledby="h-invite2" hidden>
+            <div class="ds-content ds-content--460">
+              <div class="ds-heading">
+                <h1 class="ds-title" id="h-invite2" tabindex="-1">Şifrenizi belirleyin</h1>
+                <p class="ds-lead">Son adım; şifrenizi oluşturun ve okulunuza katılın.</p>
+              </div>
+              <form class="ds-form" id="password-form" novalidate>
+                <p class="ds-alert" data-form-alert role="alert" hidden></p>
+                <input type="text" name="username-autofill" id="username-autofill" autocomplete="username" hidden>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="password">Şifre</label>
+                  <div class="ds-password">
+                    <input class="ds-input" id="password" name="password" type="password" autocomplete="new-password" maxlength="128" aria-describedby="password-hint" required>
+                    <button class="ds-reveal" type="button" data-reveal="password" aria-label="Şifreyi göster">Göster</button>
+                  </div>
+                  <p class="ds-hint" id="password-hint">En az 8 karakter; harf ve rakam içermeli.</p>
+                </div>
+                <div class="ds-field" data-field>
+                  <label class="ds-label" for="passwordConfirm">Şifre tekrar</label>
+                  <input class="ds-input" id="passwordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" maxlength="128" required>
+                </div>
+                <div data-field>
+                  <label class="ds-check"><input type="checkbox" id="termsAccepted" name="termsAccepted" required><span><a href="/kosullar" target="_blank" rel="noopener">Kullanım Koşulları</a>’nı ve <a href="/kvkk" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>’ni kabul ediyorum.</span></label>
+                </div>
+                <div class="ds-btn-row">
+                  <button class="ds-btn ds-btn-secondary" type="button" id="back-button">Geri</button>
+                  <button class="ds-btn ds-btn-primary" type="submit">Hesabı oluştur</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Existing account: signed in with the invited address -->
+          <section data-step="existing" aria-labelledby="h-existing" hidden>
+            <div class="ds-content ds-content--460">
+              <div class="ds-heading">
+                <h1 class="ds-title" id="h-existing" tabindex="-1">Daveti kabul edin</h1>
+                <p class="ds-lead" id="existing-text"></p>
+              </div>
+              <form class="ds-form" id="accept-form" novalidate>
+                <p class="ds-alert" data-form-alert role="alert" hidden></p>
+                <button class="ds-btn ds-btn-primary" type="submit" id="accept-button">Okula katıl</button>
+              </form>
+              <button class="ds-btn ds-btn-secondary" type="button" id="switch-account" hidden>Farklı hesapla giriş yap</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="ds-footer">
+        <span>© 2026 Dersium</span>
+        <nav aria-label="Yasal bağlantılar"><a href="/kvkk">KVKK</a><a href="/kosullar">Koşullar</a><a href="/destek">Destek</a></nav>
+      </footer>
+    </main>
+
+    <aside class="ds-panel" data-panel="teacher" aria-label="Dersium hakkında" hidden>
+      <div class="ds-panel-head"><h2>Öğretmen olarak neler yapacaksınız?</h2><p>Okulunuza katıldığınızda bu araçlar hazır olacak.</p></div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Dersleriniz</span><span class="ds-panel-text">Girdiğiniz dersleri ve sınıfları tek ekranda görün.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Yoklama</span><span class="ds-panel-text">Ders bazında devamsızlığı hızlıca girin.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Not girişi</span><span class="ds-panel-text">Sınav ve ders notlarını kolayca kaydedin.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Sınav takvimi</span><span class="ds-panel-text">Sınıflarınızın sınav tarihlerini takip edin.</span></li>
+      </ul>
+    </aside>
+    <aside class="ds-panel" data-panel="account" aria-label="Dersium hakkında">
+      <div class="ds-panel-head"><h2>Tek hesapla her okulda.</h2><p>Oluşturduğunuz hesap sizinle birlikte gelir.</p></div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Yeni davetler</span><span class="ds-panel-text">Başka bir okul sizi davet ederse aynı hesabınıza eklenir.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Kolay geçiş</span><span class="ds-panel-text">Görev aldığınız okullar arasında tek tıkla geçin.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Her okulda farklı rol</span><span class="ds-panel-text">Rolünüzü her okul kendisi belirler.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Güvenli hesap</span><span class="ds-panel-text">Şifreniz yalnızca sizin bilginizdedir.</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <script type="module" src="/js/pages/invite.js"></script>
+</body>
+</html>

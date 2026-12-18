@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Giriş — Dersium</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="ds-wrap">
+    <main class="ds-formside">
+      <header class="ds-header">
+        <a class="ds-brand" href="/login" aria-label="Dersium ana sayfa"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+        <span class="ds-header-aside"></span>
+      </header>
+
+      <div class="ds-main">
+        <div class="ds-content">
+          <div class="ds-heading">
+            <h1 class="ds-title">Tekrar hoş geldiniz</h1>
+            <p class="ds-lead">Okul hesabınıza giriş yapın.</p>
+          </div>
+
+          <noscript><p class="ds-alert">Giriş yapabilmek için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
+          <p class="ds-success" id="notice" role="status" hidden></p>
+
+          <form class="ds-form" id="login-form" novalidate>
+            <p class="ds-alert" data-form-alert role="alert" hidden></p>
+            <div class="ds-field" data-field>
+              <label class="ds-label" for="identifier">E-posta veya kullanıcı adı</label>
+              <input class="ds-input" id="identifier" name="identifier" type="text" placeholder="ornek@okul.k12.tr"
+                     autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="256" required>
+            </div>
+            <div class="ds-field" data-field>
+              <div class="ds-field-row">
+                <label class="ds-label" for="password">Şifre</label>
+                <a href="/forgot-password">Şifremi unuttum</a>
+              </div>
+              <div class="ds-password">
+                <input class="ds-input" id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+                <button class="ds-reveal" type="button" data-reveal="password" aria-label="Şifreyi göster">Göster</button>
+              </div>
+            </div>
+            <label class="ds-check"><input type="checkbox" id="remember-me" name="rememberMe"><span>Beni hatırla</span></label>
+            <button class="ds-btn ds-btn-primary" type="submit" id="submit-button">Giriş yap</button>
+          </form>
+
+          <div class="ds-divider">veya</div>
+          <a class="ds-btn ds-btn-secondary" href="/invite">Davet bağlantımla hesap oluştur</a>
+          <p class="ds-center-text">Okulunuz Dersium’da değil mi? <a href="/apply">Başvuru yapın</a></p>
+        </div>
+      </div>
+
+      <footer class="ds-footer">
+        <span>© 2026 Dersium</span>
+        <nav aria-label="Yasal bağlantılar"><a href="/kvkk">KVKK</a><a href="/kosullar">Koşullar</a><a href="/destek">Destek</a></nav>
+      </footer>
+    </main>
+
+    <aside class="ds-panel" aria-label="Dersium hakkında">
+      <div class="ds-panel-head">
+        <h2>Her rol için ayrı bir çalışma alanı.</h2>
+        <p>Girişten sonra rolünüze uygun ekranlar açılır.</p>
+      </div>
+      <ul class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Yöneticiler</span><span class="ds-panel-text">Okulun tamamını tek panelden yönetir; kullanıcıları ve yetkileri düzenler.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Öğretmenler</span><span class="ds-panel-text">Derslerini ve sınıflarını görür, yoklama alır, not girer.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Personel</span><span class="ds-panel-text">Öğrenci işleri ve idari işlemleri yürütür.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Öğrenciler</span><span class="ds-panel-text">Ders programına, sınav takvimine, notlarına ve devamsızlığına ulaşır.</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>
