@@ -33,8 +33,18 @@ public sealed class PlatformApiFactory : WebApplicationFactory<Program>, IAsyncL
     private const string DatabasePrefix = "SchoolPlatform_Test_";
 
     private readonly string connectionString;
+    private readonly bool realServer;
 
     public PlatformApiFactory()
+        : this(realServer: false)
+    {
+    }
+
+    /// <param name="realServer">
+    /// True: listen on a free localhost port (Kestrel) so a real browser can open the pages
+    /// (see <see cref="UiServer"/>). False: the in-memory test server.
+    /// </param>
+    internal PlatformApiFactory(bool realServer)
     {
         var server = Environment.GetEnvironmentVariable("SCHOOLPLATFORM_TEST_SQLSERVER")
                      ?? @"Server=.\SQLEXPRESS;Trusted_Connection=True;TrustServerCertificate=True";
@@ -42,7 +52,16 @@ public sealed class PlatformApiFactory : WebApplicationFactory<Program>, IAsyncL
         {
             InitialCatalog = DatabasePrefix + Guid.NewGuid().ToString("N"),
         }.ConnectionString;
+
+        this.realServer = realServer;
+        if (realServer)
+        {
+            UseKestrel(0);
+        }
     }
+
+    /// <summary>Base address of the real server (only when created with realServer: true).</summary>
+    public Uri ServerAddress => realServer ? ClientOptions.BaseAddress : throw new InvalidOperationException("Not a real server.");
 
     public CapturingEmailSender Mail { get; } = new();
 
@@ -66,6 +85,11 @@ public sealed class PlatformApiFactory : WebApplicationFactory<Program>, IAsyncL
 
     public async ValueTask InitializeAsync()
     {
+        if (realServer)
+        {
+            StartServer();
+        }
+
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.MigrateAsync();
         await scope.ServiceProvider.GetRequiredService<SchoolsDbContext>().Database.MigrateAsync();

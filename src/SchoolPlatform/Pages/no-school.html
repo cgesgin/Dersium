@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Okul bağlantısı yok — Dersium</title>
+  <script src="/js/theme-init.js"></script>
   <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/lib/theme.js"></script>
 </head>
 <body>
   <div class="ds-wrap">
     <main class="ds-formside">
       <header class="ds-header">
-        <a class="ds-brand" href="/no-school" aria-label="Dersium"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+        <a class="ds-wordmark" href="/no-school" aria-label="Dersium">dersium</a>
         <span class="ds-header-aside">
-          <span class="ds-long"><span id="user-email"></span> · <button class="ds-linkbtn" type="button" data-logout>Çıkış</button></span>
+          <span class="ds-long"><span id="user-email"><button type="button" class="ds-theme-btn" data-theme-toggle>Açık tema</button></span> · <button class="ds-linkbtn" type="button" data-logout>Çıkış</button></span>
           <span class="ds-short"><button class="ds-linkbtn" type="button" data-logout>Çıkış</button></span>
         </span>
       </header>
@@ -31,7 +33,7 @@
             <li><span class="ds-olist-num">03</span><span><span class="ds-olist-title">Okulunuz Dersium’da değilse</span><span class="ds-olist-text">Okul adına yetkili kişi başvuru yapabilir.</span></span></li>
           </ol>
 
-          <a class="ds-btn ds-btn-secondary" href="/apply">Okul başvurusu yap</a>
+          <a class="ds-btn ds-btn--block ds-btn-secondary" href="/apply">Okul başvurusu yap</a>
         </div>
       </div>
 
@@ -41,16 +43,18 @@
       </footer>
     </main>
 
-    <aside class="ds-panel" aria-label="Dersium hakkında">
+    <aside class="ds-panel ds-dots" aria-label="Dersium hakkında">
+      <span class="ds-corner ds-corner--tl" aria-hidden="true">+</span><span class="ds-corner ds-corner--tr" aria-hidden="true">+</span><span class="ds-corner ds-corner--bl" aria-hidden="true">+</span><span class="ds-corner ds-corner--br" aria-hidden="true">+</span>
       <div class="ds-panel-head">
+        <span class="ds-eyebrow">DERSIUM</span>
         <h2>Okulunuza katıldığınızda…</h2>
         <p>Hesabınız bir okula bağlandığında bu ekranlar sizi bekliyor.</p>
       </div>
       <ul class="ds-panel-grid">
-        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Ders programı</span><span class="ds-panel-text">Haftalık programınızı her an görün.</span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Sınav takvimi</span><span class="ds-panel-text">Yaklaşan sınavları önceden takip edin.</span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Notlar ve devamsızlık</span><span class="ds-panel-text">Sonuçlarınıza ve devam durumunuza ulaşın.</span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Okul duyuruları</span><span class="ds-panel-text">Okulunuzdan gelen duyuruları kaçırmayın.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-body"><span class="ds-panel-title">Ders programı</span><span class="ds-panel-text">Haftalık programınızı her an görün.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-body"><span class="ds-panel-title">Sınav takvimi</span><span class="ds-panel-text">Yaklaşan sınavları önceden takip edin.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-body"><span class="ds-panel-title">Notlar ve devamsızlık</span><span class="ds-panel-text">Sonuçlarınıza ve devam durumunuza ulaşın.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-body"><span class="ds-panel-title">Okul duyuruları</span><span class="ds-panel-text">Okulunuzdan gelen duyuruları kaçırmayın.</span></span></li>
       </ul>
     </aside>
   </div>

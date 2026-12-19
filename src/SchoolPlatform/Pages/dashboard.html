@@ -5,27 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Okul paneli — Dersium</title>
+  <script src="/js/theme-init.js"></script>
   <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/lib/theme.js"></script>
 </head>
 <body>
   <div class="ds-app">
     <header class="ds-app-header">
-      <a class="ds-brand" href="/dashboard" aria-label="Dersium okul paneli"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+      <a class="ds-wordmark" href="/dashboard" aria-label="Dersium okul paneli">dersium</a>
       <nav class="ds-header-aside" aria-label="Hesap">
         <span id="user-label"></span>
         <span id="switch-link" hidden> · <a href="/select-school">Okul değiştir</a></span>
         <span id="admin-link" hidden> · <a href="/admin">Yönetici Paneli</a></span>
         · <button class="ds-linkbtn" type="button" data-logout>Çıkış</button>
-      </nav>
+      <button type="button" class="ds-theme-btn" data-theme-toggle>Açık tema</button></nav>
     </header>
 
     <main class="ds-app-main">
       <p class="ds-alert" id="page-alert" role="alert" hidden></p>
 
       <section class="ds-section" aria-labelledby="school-title">
-        <div class="ds-invite-school">
+        <div class="ds-row">
           <span class="ds-initials" id="school-initials" aria-hidden="true"></span>
-          <span><strong id="school-title"></strong><span class="ds-card-sub" id="school-sub"></span></span>
+          <span class="ds-row-main"><span class="ds-row-title" id="school-title"></span><span class="ds-row-sub" id="school-sub"></span></span>
         </div>
         <p class="ds-lead" id="role-line"></p>
       </section>
@@ -55,7 +57,7 @@
             <label class="ds-label" for="invite-role">Rol</label>
             <select class="ds-select" id="invite-role" name="roleId" required></select>
           </div>
-          <button class="ds-small-btn ds-small-btn--primary" type="submit">Davet gönder</button>
+          <button class="ds-btn ds-btn--sm ds-btn-primary" type="submit">Davet gönder</button>
         </form>
         <p class="ds-success" id="invite-success" role="status" hidden></p>
         <div class="ds-table-wrap">
@@ -89,8 +91,8 @@
             <input type="hidden" name="permissions">
           </fieldset>
           <div class="ds-inline-form">
-            <button class="ds-small-btn ds-small-btn--primary" type="submit" id="role-submit">Rolü kaydet</button>
-            <button class="ds-small-btn" type="button" id="role-cancel" hidden>Vazgeç</button>
+            <button class="ds-btn ds-btn--sm ds-btn-primary" type="submit" id="role-submit">Rolü kaydet</button>
+            <button class="ds-btn ds-btn--sm ds-btn-ghost" type="button" id="role-cancel" hidden>Vazgeç</button>
           </div>
         </form>
       </section>

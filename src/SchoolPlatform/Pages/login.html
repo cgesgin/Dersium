@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Giriş — Dersium</title>
+  <script src="/js/theme-init.js"></script>
   <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/lib/theme.js"></script>
 </head>
 <body>
   <div class="ds-wrap">
     <main class="ds-formside">
       <header class="ds-header">
-        <a class="ds-brand" href="/login" aria-label="Dersium ana sayfa"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
-        <span class="ds-header-aside"></span>
+        <a class="ds-wordmark" href="/" aria-label="Dersium ana sayfa">dersium</a>
+        <span class="ds-header-aside"><button type="button" class="ds-theme-btn" data-theme-toggle>Açık tema</button></span>
       </header>
 
       <div class="ds-main">
@@ -43,11 +45,11 @@
               </div>
             </div>
             <label class="ds-check"><input type="checkbox" id="remember-me" name="rememberMe"><span>Beni hatırla</span></label>
-            <button class="ds-btn ds-btn-primary" type="submit" id="submit-button">Giriş yap</button>
+            <button class="ds-btn ds-btn--block ds-btn-primary" type="submit" id="submit-button">Giriş yap</button>
           </form>
 
           <div class="ds-divider">veya</div>
-          <a class="ds-btn ds-btn-secondary" href="/invite">Davet bağlantımla hesap oluştur</a>
+          <a class="ds-btn ds-btn--block ds-btn-secondary" href="/invite">Davet bağlantımla hesap oluştur</a>
           <p class="ds-center-text">Okulunuz Dersium’da değil mi? <a href="/apply">Başvuru yapın</a></p>
         </div>
       </div>
@@ -58,16 +60,18 @@
       </footer>
     </main>
 
-    <aside class="ds-panel" aria-label="Dersium hakkında">
+    <aside class="ds-panel ds-dots" aria-label="Dersium hakkında">
+      <span class="ds-corner ds-corner--tl" aria-hidden="true">+</span><span class="ds-corner ds-corner--tr" aria-hidden="true">+</span><span class="ds-corner ds-corner--bl" aria-hidden="true">+</span><span class="ds-corner ds-corner--br" aria-hidden="true">+</span>
       <div class="ds-panel-head">
+        <span class="ds-eyebrow">DERSIUM</span>
         <h2>Her rol için ayrı bir çalışma alanı.</h2>
         <p>Girişten sonra rolünüze uygun ekranlar açılır.</p>
       </div>
       <ul class="ds-panel-grid">
-        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-title">Yöneticiler</span><span class="ds-panel-text">Okulun tamamını tek panelden yönetir; kullanıcıları ve yetkileri düzenler.</span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-title">Öğretmenler</span><span class="ds-panel-text">Derslerini ve sınıflarını görür, yoklama alır, not girer.</span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-title">Personel</span><span class="ds-panel-text">Öğrenci işleri ve idari işlemleri yürütür.</span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-title">Öğrenciler</span><span class="ds-panel-text">Ders programına, sınav takvimine, notlarına ve devamsızlığına ulaşır.</span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-body"><span class="ds-panel-title">Yöneticiler</span><span class="ds-panel-text">Okulun tamamını tek panelden yönetir; kullanıcıları ve yetkileri düzenler.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-body"><span class="ds-panel-title">Öğretmenler</span><span class="ds-panel-text">Derslerini ve sınıflarını görür, yoklama alır, not girer.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-body"><span class="ds-panel-title">Personel</span><span class="ds-panel-text">Öğrenci işleri ve idari işlemleri yürütür.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-body"><span class="ds-panel-title">Öğrenciler</span><span class="ds-panel-text">Ders programına, sınav takvimine, notlarına ve devamsızlığına ulaşır.</span></span></li>
       </ul>
     </aside>
   </div>

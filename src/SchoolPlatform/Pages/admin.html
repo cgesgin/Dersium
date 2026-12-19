@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Yönetici Paneli — Dersium</title>
+  <script src="/js/theme-init.js"></script>
   <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/lib/theme.js"></script>
 </head>
 <body>
   <div class="ds-app">
     <header class="ds-app-header">
-      <a class="ds-brand" href="/admin" aria-label="Dersium Yönetici Paneli"><span class="ds-logo" aria-hidden="true">D</span><span class="ds-wordmark">Dersium</span></a>
+      <a class="ds-wordmark" href="/admin" aria-label="Dersium Yönetici Paneli">dersium</a>
       <nav class="ds-header-aside" aria-label="Hesap">
         <span>Yönetici Paneli</span> · <a href="/select-school">Okullarım</a> · <button class="ds-linkbtn" type="button" data-logout>Çıkış</button>
-      </nav>
+      <button type="button" class="ds-theme-btn" data-theme-toggle>Açık tema</button></nav>
     </header>
 
     <main class="ds-app-main">
@@ -42,7 +44,7 @@
       <section class="ds-section" id="detail" aria-labelledby="detail-title" hidden>
         <div class="ds-section-head">
           <h2 id="detail-title" tabindex="-1"></h2>
-          <button class="ds-small-btn" type="button" id="detail-close">Kapat</button>
+          <button class="ds-btn ds-btn--sm ds-btn-ghost" type="button" id="detail-close">Kapat</button>
         </div>
         <div class="ds-review">
           <section class="ds-review-section" aria-label="Başvuru bilgileri">
@@ -61,10 +63,10 @@
             <textarea class="ds-textarea" id="decision-note" name="note" rows="3" maxlength="1000"></textarea>
           </div>
           <div class="ds-inline-form">
-            <button class="ds-small-btn" type="button" data-action="review">İncelemeye al</button>
-            <button class="ds-small-btn ds-small-btn--primary" type="button" data-action="approve">Onayla ve okulu aç</button>
-            <button class="ds-small-btn ds-small-btn--danger" type="button" data-action="reject">Reddet</button>
-            <button class="ds-small-btn ds-small-btn--primary" type="button" data-action="provision">Kurulumu tamamla</button>
+            <button class="ds-btn ds-btn--sm ds-btn-ghost" type="button" data-action="review">İncelemeye al</button>
+            <button class="ds-btn ds-btn--sm ds-btn-primary" type="button" data-action="approve">Onayla ve okulu aç</button>
+            <button class="ds-btn ds-btn--sm ds-btn-ghost ds-btn--danger" type="button" data-action="reject">Reddet</button>
+            <button class="ds-btn ds-btn--sm ds-btn-primary" type="button" data-action="provision">Kurulumu tamamla</button>
           </div>
         </form>
       </section>

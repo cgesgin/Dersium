@@ -99,7 +99,7 @@ function memberActions(member) {
     label.append(box, el('span', null, role.name));
     fieldset.append(label);
   }
-  const save = el('button', 'ds-small-btn ds-small-btn--primary', 'Kaydet');
+  const save = el('button', 'ds-btn ds-btn--sm ds-btn-primary', 'Kaydet');
   save.type = 'submit';
   form.append(alert, fieldset, save);
   form.addEventListener('submit', async (event) => {
@@ -120,7 +120,7 @@ function memberActions(member) {
   });
   details.append(form);
 
-  const toggle = el('button', `ds-small-btn${member.status === 'active' ? ' ds-small-btn--danger' : ''}`, member.status === 'active' ? 'Askıya al' : 'Yeniden etkinleştir');
+  const toggle = el('button', `ds-btn ds-btn--sm ds-btn-ghost${member.status === 'active' ? ' ds-btn--danger' : ''}`, member.status === 'active' ? 'Askıya al' : 'Yeniden etkinleştir');
   toggle.type = 'button';
   toggle.addEventListener('click', async () => {
     const activate = member.status !== 'active';
@@ -159,7 +159,7 @@ async function loadInvitations() {
       el('td', null, STATUS[invitation.status] || invitation.status), el('td', null, formatDate(invitation.expiresAtUtc)));
     const cell = el('td');
     if (invitation.status === 'sent') {
-      const cancel = el('button', 'ds-small-btn ds-small-btn--danger', 'İptal et');
+      const cancel = el('button', 'ds-btn ds-btn--sm ds-btn-ghost ds-btn--danger', 'İptal et');
       cancel.type = 'button';
       cancel.setAttribute('aria-label', `${invitation.email} davetini iptal et`);
       cancel.addEventListener('click', async () => {
@@ -233,11 +233,11 @@ async function loadRoles() {
     if (manage) {
       const cell = el('td');
       if (role.editable) {
-        const edit = el('button', 'ds-small-btn', 'Düzenle');
+        const edit = el('button', 'ds-btn ds-btn--sm ds-btn-ghost', 'Düzenle');
         edit.type = 'button';
         edit.setAttribute('aria-label', `${role.name} rolünü düzenle`);
         edit.addEventListener('click', () => startEdit(role));
-        const remove = el('button', 'ds-small-btn ds-small-btn--danger', 'Sil');
+        const remove = el('button', 'ds-btn ds-btn--sm ds-btn-ghost ds-btn--danger', 'Sil');
         remove.type = 'button';
         remove.setAttribute('aria-label', `${role.name} rolünü sil`);
         remove.addEventListener('click', () => deleteRole(role, remove));

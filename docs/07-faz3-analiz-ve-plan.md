@@ -89,6 +89,15 @@ Tasarımda olup arka uçta karşılığı olmayan öğeler. Görev "desteklenmey
 4. **Tarayıcı testleri:** depoda tarayıcı testi altyapısı yok. Öneri: yalnızca test projesine `Microsoft.Playwright` eklemek ve kurulu Edge'i kullanmak.
 5. **Alt bilgi bağlantıları:** "Hakkımızda" ve "Çerez Politikası" için içerik ya da adres yok. Varsayılan: KVKK/Koşullar/Destek gibi yapılandırmadan okunur; adresi tanımlanmamış bağlantı gösterilmez.
 
+### Verilen kararlar (2026-12-19)
+
+| Konu | Karar |
+|---|---|
+| İletişim ve bildirimler | Tek e-posta (giriş adresi, salt okunur) + tek telefon + bildirim tercihleri. Ek adres/telefon listesi ekranda yer almaz. |
+| Profil ek özellikleri | Fotoğraf yükleme, hesabı kapatma ve dil seçimi **sonraya bırakıldı**; bu fazda ekranda gösterilmez (baş harfli daire kalır). |
+| İki aşamalı doğrulama | Tüm kullanıcılar hesaptan isteğe bağlı açabilir (kurulum anahtarı + QR), geçerli kodla kapatabilir. Platform yöneticileri için zorunlu kalır, kapatılamaz. |
+| Tarayıcı testleri | Yalnızca test projesine `Microsoft.Playwright`; kurulu Edge kullanılır. |
+
 ## 7. Riskler
 
 - **Görsel tutarlılık:** `/dashboard` ve `/admin` tasarımda yok; eski görünümde kalırsa giriş sonrası okul paneline geçişte stil değişir.

@@ -48,7 +48,7 @@ async function loadList() {
       row.append(el('td', null, a.number), el('td', null, a.schoolName), el('td', null, a.kurumKodu),
         el('td', null, `${a.il} / ${a.ilce}`), el('td', null, STATUS[a.status] || a.status), el('td', null, formatDate(a.submittedAtUtc)));
       const cell = el('td');
-      const open = el('button', 'ds-small-btn', 'İncele');
+      const open = el('button', 'ds-btn ds-btn--sm ds-btn-ghost', 'İncele');
       open.type = 'button';
       open.setAttribute('aria-label', `${a.number} numaralı başvuruyu incele`);
       open.addEventListener('click', () => openDetail(a.id));
