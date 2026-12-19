@@ -91,6 +91,8 @@ Invoke-RestMethod http://localhost:5041/health/ready
 dotnet tool restore
 dotnet ef database update --project src/SchoolPlatform --context PlatformDbContext   # veritabanı + platform şeması
 dotnet ef database update --project src/SchoolPlatform --context AuthDbContext       # auth şeması (kimlik tabloları)
+dotnet ef database update --project src/SchoolPlatform --context SchoolsDbContext    # schools şeması (okullar, üyelikler, başvurular)
+dotnet ef database update --project src/SchoolPlatform --context SiteDbContext       # site şeması (iletişim mesajları)
 ```
 
 > Projede birden fazla DbContext olduğundan `dotnet ef` komutlarında **`--context` zorunludur.**

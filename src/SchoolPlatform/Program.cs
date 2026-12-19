@@ -8,6 +8,7 @@ using SchoolPlatform.Infrastructure.Web;
 using SchoolPlatform.Modules.Authentication;
 using SchoolPlatform.Modules.Authentication.Accounts;
 using SchoolPlatform.Modules.Schools;
+using SchoolPlatform.Modules.Site;
 using SchoolPlatform.SharedKernel.Modules;
 
 // "users ..." runs the account maintenance CLI instead of the web server;
@@ -36,7 +37,8 @@ builder.Services.AddSingleton<PublicLinkBuilder>();
 // Business modules are registered here as they are introduced.
 builder.Services.AddModules(builder.Configuration,
     new AuthenticationModule(),
-    new SchoolsModule());
+    new SchoolsModule(),
+    new SiteModule());
 
 var app = builder.Build();
 
@@ -62,7 +64,6 @@ app.UseStatusCodePages();
 
 // Public frontend assets (HTML, JS, generated Tailwind CSS) are served from wwwroot.
 // Pages with access rules (e.g. /dashboard) are served by module endpoints instead.
-app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseAuthentication();

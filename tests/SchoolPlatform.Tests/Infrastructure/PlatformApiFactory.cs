@@ -12,6 +12,7 @@ using SchoolPlatform.Modules.Authentication.Domain;
 using SchoolPlatform.Modules.Authentication.Persistence;
 using SchoolPlatform.Modules.Authentication.TwoFactor;
 using SchoolPlatform.Modules.Schools.Persistence;
+using SchoolPlatform.Modules.Site.Persistence;
 
 [assembly: AssemblyFixture(typeof(SchoolPlatform.Tests.Infrastructure.PlatformApiFactory))]
 
@@ -30,6 +31,8 @@ public sealed class PlatformApiFactory : WebApplicationFactory<Program>, IAsyncL
 {
     public const string TestPassword = "Test-Password-123";
     public const string PublicBaseUrl = "https://dersium.test";
+    public const string ContactEmail = "iletisim@dersium.test";
+    public const string ContactInbox = "gelen-kutusu@dersium.test";
     private const string DatabasePrefix = "SchoolPlatform_Test_";
 
     private readonly string connectionString;
@@ -77,6 +80,19 @@ public sealed class PlatformApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("Security:PublicFormRateLimitPermits", "10000");
         builder.UseSetting("Authentication:PasswordResetCooldownSeconds", "0");
         builder.UseSetting("App:PublicBaseUrl", PublicBaseUrl);
+        if (realServer)
+        {
+            // The browser tests talk to Kestrel over plain http://127.0.0.1, where Secure cookies
+            // (and the antiforgery cookie with SecurePolicy=Always) cannot work. The in-memory
+            // tests keep the production setting and verify the Secure/__Host- cookies.
+            builder.UseSetting("Security:RequireSecureCookies", "false");
+        }
+
+        // Contact page details: the address is left empty on purpose (an empty value must not be shown).
+        builder.UseSetting("Site:Contact:Email", ContactEmail);
+        builder.UseSetting("Site:Contact:Phone", "0212 555 00 00");
+        builder.UseSetting("Site:Contact:Hours", "09.00–18.00");
+        builder.UseSetting("Site:Contact:InboxEmail", ContactInbox);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailSender>(Mail);
@@ -93,6 +109,7 @@ public sealed class PlatformApiFactory : WebApplicationFactory<Program>, IAsyncL
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.MigrateAsync();
         await scope.ServiceProvider.GetRequiredService<SchoolsDbContext>().Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<SiteDbContext>().Database.MigrateAsync();
     }
 
     public override async ValueTask DisposeAsync()

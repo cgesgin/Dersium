@@ -36,15 +36,18 @@ Monolit içinde iş alanları **modüllere** ayrılır. Her modül kendi klasör
         │   ├── Health/            # Sağlık kontrolü uç noktaları
         │   └── Logging/           # Kaynak üretimli log mesajları
         ├── SharedKernel/
-        │   └── Modules/           # Modül sözleşmesi (IModule) ve kayıt yardımcıları
+        │   ├── Modules/           # Modül sözleşmesi (IModule) ve kayıt yardımcıları
+        │   └── Validation/        # Ortak e-posta / telefon biçim kontrolleri (ContactFormats)
         ├── Modules/
-        │   └── Authentication/    # Faz 1: Identity, giriş/çıkış, oturumlar ("auth" şeması)
-        ├── Pages/                 # Sunucunun erişim kuralıyla sunduğu HTML sayfaları (login, dashboard)
+        │   ├── Authentication/    # Identity, giriş/çıkış, oturumlar, 2FA ("auth" şeması)
+        │   ├── Schools/           # Okullar, üyelikler, roller, davetler, başvurular ("schools" şeması)
+        │   └── Site/              # Tanıtım sitesi ve iletişim mesajları ("site" şeması) – bkz. docs/08-tanitim-sitesi.md
+        ├── Pages/                 # Sunucunun sunduğu HTML sayfaları; Pages/_partials/ ortak parçalar (üst menü, alt bilgi)
         ├── Styles/
         │   └── app.css            # Tailwind CSS kaynak dosyası
         └── wwwroot/               # Herkese açık statik dosyalar
-            ├── index.html         # Geliştirme giriş noktası (araç zinciri doğrulaması)
-            ├── js/                # Düz JavaScript (lib/api.js, pages/*.js)
+            ├── js/                # Düz JavaScript (theme-init.js, site.js, lib/*.js, pages/*.js)
+            ├── fonts/             # Inter (woff2, OFL lisansı)
             └── css/app.css        # ÜRETİLİR (Tailwind çıktısı, git'e eklenmez)
 ```
 

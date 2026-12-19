@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+<!--#include site-head -->
+  <title>İletişim – Dersium</title>
+  <meta name="description" content="Okul başvurusu, tanıtım ya da hesabınızla ilgili sorularınız için Dersium’a yazın.">
+  <script type="module" src="/js/pages/contact.js"></script>
+</head>
+<body>
+<!--#include site-header -->
+<main id="main">
+  <section class="ds-contact">
+    <div class="ds-contact-grid">
+      <div class="ds-contact-intro">
+        <span class="ds-eyebrow">İLETİŞİM</span>
+        <h1 class="ds-contact-title">Bir sonraki adımı birlikte planlayalım.</h1>
+        <p class="ds-contact-lead">Okul başvurusu, tanıtım ya da hesabınızla ilgili sorularınız için yazın; en kısa sürede dönüş yapalım.</p>
+        <!--#slot contact-info -->
+        <p class="ds-contact-note">Okulunuzu eklemek mi istiyorsunuz? <a href="/apply">Doğrudan başvuru yapın</a>.</p>
+      </div>
+
+      <form class="ds-contact-form" id="contact-form" novalidate aria-labelledby="contact-form-title">
+        <h2 id="contact-form-title">Mesaj gönderin</h2>
+        <p class="ds-alert" role="alert" data-form-alert hidden></p>
+        <div class="ds-pair">
+          <div class="ds-field" data-field>
+            <label class="ds-label--soft" for="ad">Ad soyad</label>
+            <input class="ds-input" id="ad" name="fullName" type="text" autocomplete="name" maxlength="100" required aria-required="true">
+          </div>
+          <div class="ds-field" data-field>
+            <label class="ds-label--soft" for="eposta">E-posta</label>
+            <input class="ds-input" id="eposta" name="email" type="email" inputmode="email" autocomplete="email" maxlength="256" placeholder="ornek@okul.k12.tr" required aria-required="true">
+          </div>
+        </div>
+        <div class="ds-pair">
+          <div class="ds-field" data-field>
+            <label class="ds-label--soft" for="okul">Okul adı</label>
+            <input class="ds-input" id="okul" name="schoolName" type="text" autocomplete="organization" maxlength="200" placeholder="Varsa okulunuzun adı">
+          </div>
+          <div class="ds-field" data-field>
+            <label class="ds-label--soft" for="tel">Telefon</label>
+            <input class="ds-input" id="tel" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05XX XXX XX XX">
+          </div>
+        </div>
+        <div class="ds-field" data-field>
+          <label class="ds-label--soft" for="konu">Konu</label>
+          <select class="ds-select" id="konu" name="topic" required aria-required="true">
+            <option value="">Seçiniz</option>
+            <option value="application">Okul başvurusu</option>
+            <option value="intro">Tanıtım ve bilgi</option>
+            <option value="account">Hesap ve giriş sorunu</option>
+            <option value="other">Diğer</option>
+          </select>
+        </div>
+        <div class="ds-field" data-field>
+          <label class="ds-label--soft" for="mesaj">Mesajınız</label>
+          <textarea class="ds-textarea" id="mesaj" name="message" rows="5" maxlength="2000" required aria-required="true"></textarea>
+        </div>
+        <div class="ds-field" data-field>
+          <label class="ds-check ds-check--soft">
+            <input type="checkbox" id="kvkk" name="kvkkAccepted" required aria-required="true">
+            <span><!--#slot kvkk-consent --></span>
+          </label>
+        </div>
+        <button type="submit" class="ds-btn ds-btn-primary ds-btn--block">Gönder</button>
+      </form>
+
+      <div class="ds-contact-form ds-contact-done" data-contact-done tabindex="-1" hidden>
+        <h2>Mesajınız bize ulaştı.</h2>
+        <p>En kısa sürede <strong data-done-email></strong> adresine dönüş yapacağız.</p>
+        <button type="button" class="ds-btn ds-btn--md ds-btn-secondary" data-contact-again>Yeni mesaj yazın</button>
+      </div>
+    </div>
+  </section>
+</main>
+<!--#include site-footer -->
+</body>
+</html>

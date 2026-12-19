@@ -12,6 +12,8 @@ using SchoolPlatform.SharedKernel.Identity;
 using SchoolPlatform.SharedKernel.Security;
 using SchoolPlatform.SharedKernel.Tenancy;
 
+using SchoolPlatform.SharedKernel.Validation;
+
 namespace SchoolPlatform.Modules.Schools.Invitations;
 
 public enum InvitationError
@@ -88,7 +90,7 @@ internal sealed partial class InvitationService(
     {
         ArgumentNullException.ThrowIfNull(actor);
         var address = email?.Trim() ?? string.Empty;
-        if (address.Length == 0 || !ApplicationValidator.IsEmail(address))
+        if (address.Length == 0 || !ContactFormats.IsEmail(address))
         {
             return Validation("email", address.Length == 0 ? "E-posta adresini girin." : "Geçerli bir e-posta adresi girin.");
         }

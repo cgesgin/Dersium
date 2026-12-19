@@ -101,7 +101,7 @@ public sealed class ThemeTests(UiServer ui)
         };
         page.PageError += (_, error) => errors.Add(error);
 
-        foreach (var path in new[] { "/login", "/forgot-password", "/apply", "/invite" })
+        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/invite" })
         {
             await page.GotoAsync(path);
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);

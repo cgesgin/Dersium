@@ -19,8 +19,10 @@ dotnet tool restore            # dotnet-ef (EF Core migration aracı)
 
 # 4) Veritabanı bağlantısını gerekirse ayarlayın → docs/04-mssql-yapilandirma.md
 
-# 5) Kimlik doğrulama tablolarını oluşturun (auth şeması)
+# 5) Tabloları oluşturun (her modülün kendi şeması vardır)
 dotnet ef database update --project src/SchoolPlatform --context AuthDbContext
+dotnet ef database update --project src/SchoolPlatform --context SchoolsDbContext
+dotnet ef database update --project src/SchoolPlatform --context SiteDbContext
 
 # 6) İlk kullanıcıyı oluşturun (parola gizli olarak sorulur) → docs/06-kimlik-dogrulama.md
 dotnet run --project src/SchoolPlatform -- users create --username admin --email admin@ornek.com --display-name "Yönetici"

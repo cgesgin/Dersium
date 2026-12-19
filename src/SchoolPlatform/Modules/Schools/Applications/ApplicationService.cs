@@ -6,6 +6,8 @@ using SchoolPlatform.Modules.Schools.Domain;
 using SchoolPlatform.Modules.Schools.Persistence;
 using SchoolPlatform.SharedKernel.Identity;
 
+using SchoolPlatform.SharedKernel.Validation;
+
 namespace SchoolPlatform.Modules.Schools.Applications;
 
 public sealed record SubmittedApplication(string Number, string Status, DateTimeOffset SubmittedAtUtc);
@@ -74,7 +76,7 @@ internal sealed partial class ApplicationService(
             ContactFullName = form.ContactFullName!.Trim(),
             ContactTitle = form.ContactTitle!.Trim(),
             ContactEmail = form.ContactEmail!.Trim(),
-            ContactPhone = ApplicationValidator.NormalizePhone(form.ContactPhone)!,
+            ContactPhone = ContactFormats.NormalizePhone(form.ContactPhone)!,
             KvkkAcceptedAtUtc = now,
             SubmissionKey = key,
             Status = ApplicationStatus.Received,

@@ -58,7 +58,7 @@ Modül kuralı korunur: her modül kendi şemasına yazar, başka modülün tabl
 | Değişiklik | Modül / şema | Not |
 |---|---|---|
 | `ContactMessage` tablosu (ad, e-posta, okul, telefon, konu, mesaj, KVKK onay zamanı, gönderim anahtarı) | Yeni küçük modül `Site`, şema `site` | Tekrar gönderim: istemcinin ürettiği `SubmissionKey` benzersiz indeksle; ayrıca aynı e-posta + aynı mesaj kısa sürede ikinci kez gelirse yeni kayıt açılmaz. |
-| İletişim bilgileri ayarı `Site:Contact:{Email,Phone,Address,Hours}` | `appsettings` | `GET /api/site/contact-info`; boş değer ekranda hiç gösterilmez. |
+| İletişim bilgileri ayarı `Site:Contact:{Email,Phone,Address,Hours}` | `appsettings` | Sunucu tarafında sayfaya yazılır (Faz C’de ayrı bir API yerine; bkz. docs/08-tanitim-sitesi.md); boş değer ekranda hiç gösterilmez. |
 | `ApplicationUser`: `GivenName`, `FamilyName`, `Title` (unvan) | `auth` | Mevcut `DisplayName` korunur ve bu iki alandan güncellenir; migration mevcut `DisplayName`'i son boşluktan bölerek doldurur (veri kaybı yok). |
 | `UserSession`: `DeviceLabel` (ör. "Chrome, Windows") | `auth` | Ham User-Agent veya IP saklanmaz. Konum (şehir) bilgisi **gösterilmez**: altyapı yok, uydurulmaz. |
 | Şifre değiştirme, oturum listeleme/kapatma, kurtarma kodlarını yenileme uç noktaları | `auth` | Mevcut `UserManager`, `SessionManager`, `TwoFactorService` kullanılır. Kurtarma kodları hash'li saklandığı için "göster" değil "yeni kod üret" yapılır. |

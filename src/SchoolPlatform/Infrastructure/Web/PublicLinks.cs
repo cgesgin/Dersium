@@ -17,6 +17,8 @@ public sealed class AppOptions
 
     public string TermsUrl { get; set; } = string.Empty;
 
+    public string CookiePolicyUrl { get; set; } = string.Empty;
+
     public string SupportUrl { get; set; } = string.Empty;
 }
 
