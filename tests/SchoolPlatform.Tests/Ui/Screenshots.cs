@@ -80,10 +80,12 @@ public sealed class Screenshots(UiServer ui)
             }
         }
 
+        await ui.SubmitApplicationAsync(SchoolTestData.Form(user.Email));
+
         foreach (var (width, scheme) in new[] { (1440, ColorScheme.Dark), (1440, ColorScheme.Light), (390, ColorScheme.Dark) })
         {
             await CaptureAsync(empty, "empty", ["/hesap"]);
-            await CaptureAsync(user, "account", ["/hesap", "/hesap/okullar", "/hesap/basvurular", "/hesap/profil", "/hesap/iletisim", "/hesap/guvenlik"]);
+            await CaptureAsync(user, "account", ["/hesap", "/hesap/okullar", "/hesap/basvurular", "/hesap/profil", "/hesap/iletisim", "/hesap/guvenlik", "/hesap/guvenlik#iki-asamali", "/hesap/guvenlik#oturumlar"]);
 
             async Task CaptureAsync(TestUser who, string prefix, string[] paths)
             {
@@ -92,16 +94,17 @@ public sealed class Screenshots(UiServer ui)
                 await page.ExpectPathAsync(ui, "/hesap");
                 foreach (var path in paths)
                 {
+                    await page.GotoAsync("about:blank"); // a changed #fragment alone would not load the page again
                     await page.GotoAsync(path);
                     await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-                    if (path == "/hesap/guvenlik")
+                    if (path == "/hesap/guvenlik#iki-asamali")
                     {
                         await page.Locator("#two-factor-password").FillAsync(PlatformApiFactory.TestPassword);
                         await page.Locator("#two-factor-start [type=submit]").ClickAsync();
                         await page.Locator("#two-factor-qr svg").WaitForAsync();
                     }
 
-                    var file = $"{prefix}{path.Replace('/', '_')}-{width}-{scheme.ToString().ToLowerInvariant()}.png";
+                    var file = $"{prefix}{path.Replace('/', '_').Replace('#', '_')}-{width}-{scheme.ToString().ToLowerInvariant()}.png";
                     await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(folder!, file), FullPage = true });
                 }
 

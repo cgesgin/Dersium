@@ -102,7 +102,7 @@ public sealed class AccountTests(UiServer ui)
         await page.AssertFitsAsync();
 
         // The owner's panel is the widest one: every section and every management column is shown.
-        await page.GetByRole(AriaRole.Button, new() { Name = $"{owned.Name} okulunu seç" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = $"Panele git: {owned.Name}" }).ClickAsync();
         await page.ExpectPathAsync(ui, "/dashboard");
         await Expect(page.Locator("#members-body tr").First).ToBeVisibleAsync();
         await Expect(page.Locator("#invitations-section")).ToBeVisibleAsync();

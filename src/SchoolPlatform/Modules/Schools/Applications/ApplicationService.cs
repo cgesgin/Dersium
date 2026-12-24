@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SchoolPlatform.Infrastructure.Email;
 using SchoolPlatform.Modules.Schools.Domain;
+using SchoolPlatform.Modules.Schools.Invitations;
 using SchoolPlatform.Modules.Schools.Persistence;
 using SchoolPlatform.SharedKernel.Identity;
 
@@ -13,7 +14,7 @@ namespace SchoolPlatform.Modules.Schools.Applications;
 public sealed record SubmittedApplication(string Number, string Status, DateTimeOffset SubmittedAtUtc);
 
 public sealed record OwnApplication(
-    string Number, string SchoolName, string Il, string Ilce, string Status, DateTimeOffset SubmittedAtUtc, DateTimeOffset StatusChangedAtUtc, string? Note);
+    string Number, string SchoolName, string SchoolInitials, string Il, string Ilce, string Status, DateTimeOffset SubmittedAtUtc, DateTimeOffset StatusChangedAtUtc, string? Note);
 
 internal sealed record SubmitOutcome(SubmittedApplication? Application, IReadOnlyDictionary<string, string[]>? Errors);
 
@@ -150,7 +151,7 @@ internal sealed partial class ApplicationService(
             .Where(a => a.SubmittedByUserId == user.Id || (email != null && a.ContactEmail == email))
             .OrderByDescending(a => a.SubmittedAtUtc).Take(100).ToListAsync().ConfigureAwait(false);
         return rows.Select(a => new OwnApplication(
-            a.Number, a.SchoolName, a.Il, a.Ilce, StatusKey(a.Status), a.SubmittedAtUtc, a.StatusChangedAtUtc,
+            a.Number, a.SchoolName, InvitationService.Initials(a.SchoolName), a.Il, a.Ilce, StatusKey(a.Status), a.SubmittedAtUtc, a.StatusChangedAtUtc,
             // The note is written for the applicant only when the application is rejected (it is in that email).
             a.Status == ApplicationStatus.Rejected ? a.DecisionNote : null)).ToList();
     }

@@ -1,6 +1,7 @@
 // "Güvenlik": password, two-factor authentication and open sessions.
 import { call, initAccountPage, load, pageError } from '../lib/account.js';
-import { clearErrors, el, formatDate, setBusy, showAlert, showFieldErrors, showOnly, showProblem, NETWORK_ERROR, GENERIC_ERROR } from '../lib/ui.js';
+import { createPager } from '../lib/pager.js';
+import { clearErrors, el, formatAgo, formatDate, formatDay, setBusy, showAlert, showFieldErrors, showOnly, showProblem, NETWORK_ERROR, GENERIC_ERROR } from '../lib/ui.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -63,7 +64,8 @@ async function loadTwoFactor() {
   const state = await load('/api/account/two-factor');
   if (!state) return;
   byId('two-factor-state').textContent = state.enabled ? 'Açık' : 'Kapalı';
-  byId('recovery-left').textContent = `Kullanılmamış ${state.recoveryCodesLeft} kurtarma kodunuz var.`;
+  byId('two-factor-since').textContent = state.enabledAtUtc ? `${formatDay(state.enabledAtUtc)} tarihinde açıldı` : 'Google Authenticator gibi bir uygulama gerekir';
+  byId('recovery-left').textContent = `Telefonunuza erişemezseniz kullanabileceğiniz tek kullanımlık kodlar · ${state.recoveryCodesLeft} kod kaldı`;
   byId('two-factor-disable').hidden = state.required;
   byId('two-factor-mandatory').hidden = !state.required;
   showStep(state.enabled ? 'on' : 'off');
@@ -150,25 +152,27 @@ function renderSession(session) {
   const item = el('li', 'ds-row ds-row--wrap');
   const device = session.device || 'Bilinmeyen cihaz';
   const main = el('span', 'ds-row-main');
-  main.append(el('span', 'ds-row-title', device),
-    el('span', 'ds-row-sub', `Son kullanım: ${formatDate(session.lastSeenAtUtc)} · Giriş: ${formatDate(session.createdAtUtc)}`));
+  const lastSeen = session.isCurrent ? 'Şu an etkin' : `Son kullanım: ${formatAgo(session.lastSeenAtUtc)}`;
+  main.append(el('span', 'ds-row-title', device), el('span', 'ds-row-sub', `${lastSeen} · Giriş: ${formatDate(session.createdAtUtc)}`));
   item.append(main);
   if (session.isCurrent) {
     item.append(el('span', 'ds-status', 'Bu cihaz'));
   } else {
-    const end = el('button', 'ds-btn ds-btn--sm ds-btn-ghost', 'Kapat');
+    const end = el('button', 'ds-btn ds-btn--sm ds-btn-ghost', 'Oturumu kapat');
     end.type = 'button';
-    end.setAttribute('aria-label', `Kapat: ${device}`);
+    end.setAttribute('aria-label', `Oturumu kapat: ${device}`);
     end.addEventListener('click', () => endSession(end, `/api/account/sessions/${session.id}`, 'DELETE'));
     item.append(end);
   }
   return item;
 }
 
+const showSessions = createPager(byId('session-list'), byId('session-pager'), 'oturumdan');
+
 async function loadSessions() {
   const sessions = await load('/api/account/sessions');
   if (!sessions) return;
-  byId('session-list').replaceChildren(...sessions.map(renderSession));
+  showSessions(sessions.map(renderSession));
   byId('end-others').hidden = sessions.length < 2;
 }
 

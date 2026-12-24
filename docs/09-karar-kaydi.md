@@ -20,13 +20,27 @@ Kapsam [Faz 3 planında](07-faz3-analiz-ve-plan.md) kararlaştırılmıştı. A�
 | Uyarıları kapatmak | Kapatma işleminin kendisi her zaman e-postayla bildirilir | Ele geçirilmiş bir oturum uyarıları sessizce susturamasın |
 | QR kod | Sunucuda `QRCoder` (MIT) ile üretilir, sayfada SVG olarak çizilir. Testte `ZXing.Net` ile geri okunur | Kendi QR kodlayıcımızı yazmamak; CSP gevşemez, anahtar bir resim adresine girmez |
 
+### Tasarımla karşılaştırma
+
+Artboard'lara sonradan erişildi ve ekranlar `Account*` artboard'larına göre yeniden düzenlendi: gruplu kenar menüsü, sekmeler, iki sütunlu genel bakış, başvuru adımları, sayfalama ve telefonda alt çubuk. Açık sekme adreste tutulur (`/hesap/guvenlik#oturumlar`). Bilinçli farklar:
+
+| Tasarımda | Uygulamada | Neden |
+|---|---|---|
+| Birden çok e-posta ve telefon | Tek e-posta (salt okunur) ve tek telefon | [Faz 3 kararı](07-faz3-analiz-ve-plan.md) |
+| Fotoğraf, dil seçimi, hesabı kapatma | Yok | Faz 3 kararı: sonraya bırakıldı |
+| Beş bildirim seçeneği | Yalnızca "Güvenlik uyarıları" | Diğer seçeneklerin arkasında bir gönderim tercihi yok |
+| "Kodları göster" | Yeni kurtarma kodu üretme | Kodlar yalnızca özet olarak saklanır |
+| Oturumda şehir | Giriş tarihi | Konum bilgisi tutulmuyor |
+| Düzenlenebilir kullanıcı adı | Salt okunur | Değiştirme işlevi yok |
+| Başvuruda "Geri çekildi" | Yok | Geri çekme işlevi yok |
+| Sayfalama her zaman görünür | Yalnızca 5 kayıttan fazlasında | Tek sayfada işlevsiz |
+
 ### Veritabanı
 
 İki migration yalnızca sütun, indeks ve yabancı anahtar ekler: `AccountPortal` (`auth`) ve `AccountPortalApplications` (`schools`). İlki mevcut görünen adları son boşluktan ad ve soyada böler. Dolu veritabanında yükseltme `AccountMigrationTests` ile sınanır.
 
 ### Açık kalanlar
 
-- Tasarım artboard'larına erişilemedi; ekranlar mevcut `ds-*` bileşenleriyle yapıldı ve artboard'larla karşılaştırılmadı.
 - E-postayı doğrulamak için ayrı bir ekran yok.
 - QR kod gerçek bir telefon uygulamasıyla denenmedi.
 

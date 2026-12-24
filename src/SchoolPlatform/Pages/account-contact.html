@@ -8,23 +8,47 @@
   <div class="ds-app">
 <!--#include account-header -->
     <div class="ds-account">
-      <nav class="ds-account-nav" aria-label="Hesap bölümleri"><!--#slot account-nav --></nav>
+      <nav class="ds-account-nav" aria-label="Hesap menüsü"><!--#slot account-nav --></nav>
       <main class="ds-account-main" id="content" tabindex="-1">
         <div class="ds-heading">
+          <span class="ds-eyebrow">AYARLAR</span>
           <h1 class="ds-title" id="page-title">İletişim ve bildirimler</h1>
-          <p class="ds-lead">Size nasıl ulaşacağımızı belirleyin.</p>
+          <p class="ds-lead" id="page-lead">E-posta adresinizi, telefonunuzu ve bildirim tercihlerinizi yönetin.</p>
         </div>
         <p class="ds-alert" id="page-alert" role="alert" hidden></p>
-        <section class="ds-section" aria-label="İletişim bilgileri">
-          <form class="ds-form" id="contact-form" novalidate>
-            <p class="ds-alert" data-form-alert role="alert" hidden></p>
-            <p class="ds-success" id="saved" role="status" hidden>Bilgileriniz güncellendi.</p>
-            <div class="ds-field" data-field><label class="ds-label" for="email">E-posta</label><input class="ds-input" id="email" type="email" autocomplete="email" aria-describedby="email-hint" readonly><p class="ds-hint" id="email-hint">Giriş adresinizdir; buradan değiştirilemez.</p></div>
-            <div class="ds-field" data-field><label class="ds-label" for="phone">Telefon (isteğe bağlı)</label><input class="ds-input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="05XX XXX XX XX"></div>
-            <label class="ds-check"><input type="checkbox" id="security-alerts" name="securityAlerts"><span>Güvenlik uyarıları<br><span class="ds-hint">Şifreniz veya iki aşamalı doğrulama ayarınız değiştiğinde e-posta gönderelim.</span></span></label>
-            <div><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Kaydet</button></div>
-          </form>
-        </section>
+        <div class="ds-tablist" role="tablist" aria-label="İletişim ve bildirimler">
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-e-posta" aria-controls="e-posta" aria-selected="true">E-posta</button>
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-telefon" aria-controls="telefon" aria-selected="false" tabindex="-1">Telefon</button>
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-bildirimler" aria-controls="bildirimler" aria-selected="false" tabindex="-1">Bildirimler</button>
+        </div>
+        <div class="ds-tabpanel" role="tabpanel" id="e-posta" aria-labelledby="tab-e-posta">
+          <section class="ds-section" aria-labelledby="email-title">
+            <div class="ds-card-titles"><h2 id="email-title">E-posta adresi</h2><p class="ds-card-text">Giriş ve bildirimler için kullanılır; buradan değiştirilemez.</p></div>
+            <div class="ds-row ds-row--wrap"><span class="ds-row-main"><span class="ds-row-title" id="email"></span></span><span class="ds-status" id="email-state"></span></div>
+          </section>
+        </div>
+        <div class="ds-tabpanel" role="tabpanel" id="telefon" aria-labelledby="tab-telefon" data-off>
+          <section class="ds-section" aria-labelledby="phone-title">
+            <div class="ds-card-titles"><h2 id="phone-title">Telefon numarası</h2><p class="ds-card-text">Okulunuzun size ulaşabilmesi için telefon ekleyin.</p></div>
+            <form class="ds-form" id="phone-form" novalidate>
+              <p class="ds-alert" data-form-alert role="alert" hidden></p>
+              <p class="ds-success" id="phone-saved" data-saved role="status" hidden>Telefon numaranız güncellendi.</p>
+              <div class="ds-field" data-field><label class="ds-label" for="phone">Telefon numarası (isteğe bağlı)</label><input class="ds-input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="05XX XXX XX XX"></div>
+              <div><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Kaydet</button></div>
+            </form>
+          </section>
+        </div>
+        <div class="ds-tabpanel" role="tabpanel" id="bildirimler" aria-labelledby="tab-bildirimler" data-off>
+          <section class="ds-section" aria-labelledby="alerts-title">
+            <div class="ds-card-titles"><h2 id="alerts-title">E-posta bildirimleri</h2><p class="ds-card-text">Hangi konularda e-posta almak istediğinizi seçin.</p></div>
+            <form class="ds-form" id="alerts-form" novalidate>
+              <p class="ds-alert" data-form-alert role="alert" hidden></p>
+              <p class="ds-success" id="alerts-saved" data-saved role="status" hidden>Tercihleriniz güncellendi.</p>
+              <label class="ds-check"><input type="checkbox" id="security-alerts" name="securityAlerts"><span><span class="ds-row-title">Güvenlik uyarıları</span><span class="ds-row-sub">Şifreniz veya iki aşamalı doğrulama ayarınız değiştiğinde haber verelim.</span></span></label>
+              <div><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Tercihleri kaydet</button></div>
+            </form>
+          </section>
+        </div>
       </main>
     </div>
 <!--#include account-footer -->

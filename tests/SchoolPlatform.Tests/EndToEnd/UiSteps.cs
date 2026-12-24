@@ -67,6 +67,9 @@ internal static class UiSteps
     public static ILocator Button(this ILocator scope, string name) =>
         scope.GetByRole(AriaRole.Button, new() { Name = name });
 
+    public static ILocator Tab(this IPage page, string name) =>
+        page.GetByRole(AriaRole.Tab, new() { Name = name, Exact = true });
+
     /// <summary>Answers every confirm() on the page.</summary>
     public static void AnswerDialogs(this IPage page, bool accept) =>
         page.Dialog += (_, dialog) => _ = accept ? dialog.AcceptAsync() : dialog.DismissAsync();

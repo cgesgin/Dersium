@@ -6,12 +6,22 @@ const form = document.getElementById('profile-form');
 const saved = document.getElementById('saved');
 const submit = form.querySelector('[type=submit]');
 
+let current; // last saved values, restored by "Vazgeç"
+
 function fill(profile) {
+  current = profile;
   form.givenName.value = profile.givenName || '';
   form.familyName.value = profile.familyName || '';
   form.elements.title.value = profile.title || '';
   document.getElementById('user-name-field').value = profile.userName;
 }
+
+document.getElementById('profile-cancel').addEventListener('click', () => {
+  if (!current) return;
+  clearErrors(form);
+  saved.hidden = true;
+  fill(current);
+});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

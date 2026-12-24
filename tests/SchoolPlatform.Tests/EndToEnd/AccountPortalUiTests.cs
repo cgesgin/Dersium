@@ -45,6 +45,11 @@ public sealed class AccountPortalUiTests(UiServer ui)
             await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
             await page.AssertFitsAsync();
             Assert.Equal(1, await page.Locator("h1").CountAsync());
+            foreach (var tab in await page.Locator("[role=tab]:visible").AllAsync())
+            {
+                await tab.ClickAsync();
+                await page.AssertFitsAsync();
+            }
         }
 
         Assert.Empty(errors);
@@ -61,6 +66,7 @@ public sealed class AccountPortalUiTests(UiServer ui)
         page.AnswerDialogs(accept: true);
 
         await page.GotoAsync("/hesap/okullar");
+        await page.Tab("Davetler (2)").ClickAsync();
         await Expect(page.Locator("#invitation-list li")).ToHaveCountAsync(2);
         await page.Locator("#invitation-list li").Filter(new() { HasText = unwanted.Name }).Button("Reddet").ClickAsync();
         await Expect(page.Locator("#invitation-list li")).ToHaveCountAsync(1);
@@ -82,6 +88,12 @@ public sealed class AccountPortalUiTests(UiServer ui)
 
         await Expect(page.Locator("#application-list")).ToContainTextAsync(number);
         await Expect(page.Locator("#application-list")).ToContainTextAsync("Alındı");
+        await Expect(page.Locator("#application-list [data-state=done]")).ToHaveCountAsync(1);
+        await Expect(page.Tab("Devam eden (1)")).ToHaveAttributeAsync("aria-selected", "true");
+        await page.Tab("Geçmiş").ClickAsync();
+        await Expect(page.Locator("#past-empty")).ToBeVisibleAsync();
+        await page.GotoAsync("/hesap");
+        await Expect(page.Locator("#application-progress")).ToContainTextAsync("Adım 1 / 4");
         await page.Context.CloseAsync();
     }
 
@@ -101,12 +113,17 @@ public sealed class AccountPortalUiTests(UiServer ui)
         await Expect(page.Locator("#user-name")).ToHaveTextAsync("Ayşe Demir");
 
         await page.GotoAsync("/hesap/iletisim");
-        await Expect(page.Locator("#email")).ToHaveValueAsync(user.Email);
-        await Expect(page.Locator("#security-alerts")).ToBeCheckedAsync();
+        await Expect(page.Locator("#email")).ToHaveTextAsync(user.Email);
+        await Expect(page.Locator("#email-state")).ToHaveTextAsync("Doğrulanmadı");
+        await page.Tab("Telefon").ClickAsync();
         await page.Locator("#phone").FillAsync("5321234567");
+        await page.Locator("#phone-form [type=submit]").ClickAsync();
+        await Expect(page.Locator("#phone-saved")).ToBeVisibleAsync();
+        await page.Tab("Bildirimler").ClickAsync();
+        await Expect(page.Locator("#security-alerts")).ToBeCheckedAsync();
         await page.Locator("#security-alerts").UncheckAsync();
-        await page.Locator("#contact-form [type=submit]").ClickAsync();
-        await Expect(page.Locator("#saved")).ToBeVisibleAsync();
+        await page.Locator("#alerts-form [type=submit]").ClickAsync();
+        await Expect(page.Locator("#alerts-saved")).ToBeVisibleAsync();
         await page.ReloadAsync();
         await Expect(page.Locator("#phone")).ToHaveValueAsync("0532 123 45 67");
         await Expect(page.Locator("#security-alerts")).Not.ToBeCheckedAsync();
@@ -122,14 +139,15 @@ public sealed class AccountPortalUiTests(UiServer ui)
         await second.ExpectPathAsync(ui, "/hesap");
         page.AnswerDialogs(accept: true);
 
-        await page.GotoAsync("/hesap/guvenlik");
+        await page.GotoAsync("/hesap/guvenlik#oturumlar");
         await Expect(page.Locator("#session-list li")).ToHaveCountAsync(2);
         await Expect(page.Locator("#session-list li").First).ToContainTextAsync("Bu cihaz");
-        await page.Locator("#session-list li").Nth(1).Button("Kapat").ClickAsync();
+        await page.Locator("#session-list li").Nth(1).Button("Oturumu kapat").ClickAsync();
         await Expect(page.Locator("#session-list li")).ToHaveCountAsync(1);
         await second.ReloadAsync();
         await Expect(second.Locator("#login-form")).ToBeVisibleAsync();
 
+        await page.Tab("Şifre").ClickAsync();
         await page.Locator("#current-password").FillAsync("Yanlis-sifre-1");
         await page.Locator("#new-password").FillAsync("Yepyeni-sifre-1");
         await page.Locator("#new-password-confirm").FillAsync("Yepyeni-sifre-1");
@@ -153,6 +171,7 @@ public sealed class AccountPortalUiTests(UiServer ui)
         var (user, page) = await SignedInAsync("Kod Deneme");
         page.AnswerDialogs(accept: true);
         await page.GotoAsync("/hesap/guvenlik");
+        await page.Tab("İki aşamalı doğrulama").ClickAsync();
         await page.Locator("#two-factor-password").FillAsync(PlatformApiFactory.TestPassword);
         await page.Locator("#two-factor-start [type=submit]").ClickAsync();
         await Expect(page.Locator("#two-factor-qr svg")).ToBeVisibleAsync();
@@ -178,6 +197,83 @@ public sealed class AccountPortalUiTests(UiServer ui)
         await page.Locator("#two-factor-disable").ClickAsync();
         await Expect(page.Locator("#two-factor-state")).ToContainTextAsync("Kapalı");
         await next.Context.CloseAsync();
+        await page.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Overview_shows_everything_at_once_on_a_wide_screen()
+    {
+        var (user, page) = await SignedInAsync("İpek Işık", emailConfirmed: true);
+        var invited = await InviteAsync(user);
+        await page.ReloadAsync();
+
+        await Expect(page.Locator("#page-title")).ToHaveTextAsync("Hoş geldiniz, İpek");
+        await Expect(page.Locator(".ds-app-header .ds-avatar")).ToHaveTextAsync("İI");
+        await Expect(page.Locator("[role=tablist]")).ToBeHiddenAsync();
+        await Expect(page.Locator("#invitation-list")).ToContainTextAsync(invited.Name);
+        await Expect(page.Locator("#application-empty")).ToBeVisibleAsync();
+        await Expect(page.Locator("#settings-links a[href='/hesap/guvenlik']")).ToBeVisibleAsync();
+        await page.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Overview_is_split_into_tabs_on_a_phone()
+    {
+        var user = await ui.App.CreateUserWithIdAsync(displayName: "Mobil Kişi");
+        await ui.App.ConfirmEmailAsync(user);
+        var invited = await InviteAsync(user);
+        var page = await ui.NewPageAsync(width: 390, height: 844);
+        await page.SignInAsync(user.UserName);
+        await page.ExpectPathAsync(ui, "/hesap");
+
+        await Expect(page.Tab("Başlarken")).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(page.Locator("#empty-state")).ToBeVisibleAsync();
+        await Expect(page.Locator("#invitation-list")).ToBeHiddenAsync();
+        await page.Tab("Davetler (1)").ClickAsync();
+        await Expect(page.Locator("#invitation-list")).ToContainTextAsync(invited.Name);
+        await Expect(page.Locator("#empty-state")).ToBeHiddenAsync();
+        await page.Locator("[data-logout]:visible").ClickAsync();
+        await Expect(page.Locator("#login-form")).ToBeVisibleAsync();
+        await page.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Tabs_work_with_the_keyboard_and_survive_a_reload()
+    {
+        var (_, page) = await SignedInAsync("Klavye Kişi");
+        await page.GotoAsync("/hesap/guvenlik");
+
+        await page.Tab("Şifre").FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(page.Tab("İki aşamalı doğrulama")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("End");
+        await Expect(page.Tab("Oturumlar")).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(page.Locator("#session-list")).ToBeVisibleAsync();
+        await Expect(page.Locator("#password-form")).ToBeHiddenAsync();
+
+        await page.ReloadAsync();
+        await Expect(page.Locator("#session-list")).ToBeVisibleAsync();
+        await page.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Long_session_list_is_paged()
+    {
+        var (user, page) = await SignedInAsync("Çok Oturum");
+        for (var i = 0; i < 5; i++)
+        {
+            var other = await ui.NewPageAsync();
+            await other.SignInAsync(user.UserName);
+            await other.ExpectPathAsync(ui, "/hesap");
+            await other.Context.CloseAsync();
+        }
+
+        await page.GotoAsync("/hesap/guvenlik#oturumlar");
+        await Expect(page.Locator("#session-list li")).ToHaveCountAsync(5);
+        await Expect(page.Locator("#session-pager")).ToContainTextAsync("6 oturumdan 1–5 arası");
+        await page.Locator("#session-pager").Button("Sonraki").ClickAsync();
+        await Expect(page.Locator("#session-list li")).ToHaveCountAsync(1);
+        await Expect(page.Locator("#session-pager")).ToContainTextAsync("6 oturumdan 6–6 arası");
         await page.Context.CloseAsync();
     }
 

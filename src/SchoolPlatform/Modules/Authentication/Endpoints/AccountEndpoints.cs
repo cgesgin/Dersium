@@ -20,7 +20,7 @@ public sealed record ChangePasswordRequest(string? CurrentPassword, string? Pass
 
 public sealed record ConfirmPasswordRequest(string? Password);
 
-public sealed record TwoFactorStateResponse(bool Enabled, bool Required, int RecoveryCodesLeft);
+public sealed record TwoFactorStateResponse(bool Enabled, DateTimeOffset? EnabledAtUtc, bool Required, int RecoveryCodesLeft);
 
 /// <summary>Shown once, only to the account's own user, before the authenticator is confirmed.</summary>
 public sealed record TwoFactorSetupResponse(string Secret, IReadOnlyList<string> Qr);
@@ -118,8 +118,10 @@ internal static class AccountEndpoints
         group.MapGet("/two-factor", async (HttpContext http, TwoFactorService twoFactor, PlatformRoleService roles) =>
         {
             var userId = http.GetCurrentSession()!.UserId;
+            var enabledAt = await twoFactor.EnabledAtAsync(userId).ConfigureAwait(false);
             return TypedResults.Ok(new TwoFactorStateResponse(
-                await twoFactor.IsEnabledAsync(userId).ConfigureAwait(false),
+                enabledAt is not null,
+                enabledAt,
                 await roles.IsPlatformAdminAsync(userId).ConfigureAwait(false),
                 await twoFactor.CountRecoveryCodesAsync(userId).ConfigureAwait(false)));
         });

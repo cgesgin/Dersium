@@ -37,6 +37,10 @@ internal sealed class TwoFactorService(
     public Task<bool> IsEnabledAsync(Guid userId) =>
         db.UserTwoFactors.AnyAsync(t => t.UserId == userId && t.EnabledAtUtc != null);
 
+    /// <summary>When the authenticator was turned on; null while it is off.</summary>
+    public Task<DateTimeOffset?> EnabledAtAsync(Guid userId) =>
+        db.UserTwoFactors.Where(t => t.UserId == userId).Select(t => t.EnabledAtUtc).FirstOrDefaultAsync();
+
     /// <summary>Starts (or restarts) authenticator setup. The secret is shown once: in the operator CLI or on the user's own security page.</summary>
     public async Task<TwoFactorSetup> BeginSetupAsync(Guid userId, string accountName)
     {

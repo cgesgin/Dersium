@@ -1,24 +1,22 @@
-// Overview and "Okullarım": own schools and pending invitations.
+// Overview and "Okullarım": own schools, pending invitations and (overview) the latest application.
 import { safeLocalPath } from '../lib/api.js';
 import { call, clearPageError, initAccountPage, load, pageError } from '../lib/account.js';
-import { el, formatDate, setBusy } from '../lib/ui.js';
+import { applicationRow, isOngoing, row, stageOf, stepState } from '../lib/account-rows.js';
+import { createPager } from '../lib/pager.js';
+import { updateTab } from '../lib/tabs.js';
+import { formatDate, el, setBusy } from '../lib/ui.js';
+
+const isOverview = document.getElementById('applications-card') !== null;
+const OVERVIEW_SCHOOLS = 5; // the rest is behind "Tümü"
+const schoolList = document.getElementById('school-list');
+const showSchools = isOverview
+  ? (rows) => schoolList.replaceChildren(...rows.slice(0, OVERVIEW_SCHOOLS))
+  : createPager(schoolList, document.getElementById('school-pager'), 'okuldan');
 
 const show = (id, visible) => {
   const node = document.getElementById(id);
   if (node) node.hidden = !visible;
 };
-
-function row(initials, title, sub, actions) {
-  const item = el('li', 'ds-row ds-row--wrap');
-  const box = el('span', 'ds-initials', initials);
-  box.setAttribute('aria-hidden', 'true');
-  const main = el('span', 'ds-row-main');
-  main.append(el('span', 'ds-row-title', title), el('span', 'ds-row-sub', sub));
-  const buttons = el('span', 'ds-row-actions');
-  buttons.append(...actions);
-  item.append(box, main, buttons);
-  return item;
-}
 
 function button(text, style, label, onClick) {
   const node = el('button', `ds-btn ds-btn--sm ${style}`, text);
@@ -50,7 +48,7 @@ function renderInvitations(data) {
   document.getElementById('invitation-list').replaceChildren(...data.invitations.map((invitation) => row(
     invitation.schoolInitials,
     invitation.schoolName,
-    `${invitation.roleName} · ${invitation.il} · Davet eden: ${invitation.invitedBy} · Son gün: ${formatDate(invitation.expiresAtUtc)}`,
+    `${invitation.roleName} olarak davet edildiniz · ${invitation.il} · Davet eden: ${invitation.invitedBy} · Son gün: ${formatDate(invitation.expiresAtUtc)}`,
     [
       button('Kabul et', 'ds-btn-primary', `Kabul et: ${invitation.schoolName}`,
         (node) => act(node, 'Kabul ediliyor…', `/api/account/invitations/${invitation.id}/accept`)),
@@ -61,27 +59,60 @@ function renderInvitations(data) {
       }),
     ],
   )));
-  show('invitations-section', data.invitations.length > 0);
+  const count = data.invitations.length;
+  show('invitations-section', count > 0 || !isOverview);
+  show('invitations-empty', count === 0 && data.emailVerified);
+  updateTab('davetler', { label: count ? `Davetler (${count})` : 'Davetler', visible: count > 0 || !isOverview });
   show('unverified-note', !data.emailVerified);
 }
 
 function renderSchools(data) {
-  document.getElementById('school-list').replaceChildren(...data.schools.map((school) => row(
+  const count = data.schools.length;
+  const isEmpty = count === 0 && !data.isPlatformAdmin;
+  showSchools(data.schools.map((school, index) => row(
     school.initials,
     school.name,
     [school.roles.join(', '), school.il].filter(Boolean).join(' · '),
-    [button('Aç', 'ds-btn-secondary', `${school.name} okulunu seç`,
+    [button('Panele git', index === 0 ? 'ds-btn-primary' : 'ds-btn-secondary', `Panele git: ${school.name}`,
       (node) => act(node, 'Açılıyor…', '/api/schools/select', { okulId: school.id }))],
   )));
-  show('schools-section', data.schools.length > 0);
-  show('empty-state', data.schools.length === 0 && !data.isPlatformAdmin);
+  show('schools-section', count > 0);
+  show('empty-state', count === 0 && (isEmpty || !isOverview));
+  if (isOverview) {
+    updateTab('okullar', { label: isEmpty ? 'Başlarken' : 'Okullarım' });
+    if (isEmpty) document.getElementById('page-lead').textContent = 'Hesabınız hazır. Bir okula katıldığınızda her şey burada olacak.';
+  } else {
+    updateTab('okullar', { label: count ? `Okullar (${count})` : 'Okullar' });
+    updateTab('platform', { visible: data.isPlatformAdmin });
+  }
   show('platform-block', data.isPlatformAdmin);
 }
 
+/** The newest unfinished application, or else the newest one, with its progress. */
+function renderLatestApplication(applications) {
+  const latest = applications.find(isOngoing) || applications[0];
+  show('application-empty', !latest);
+  show('application-details', Boolean(latest));
+  const stage = latest && stageOf(latest);
+  show('application-progress', Boolean(stage));
+  if (!latest) return;
+  document.getElementById('application-latest').replaceChildren(applicationRow(latest));
+  if (!stage) return;
+  const progress = document.getElementById('application-progress');
+  progress.querySelectorAll('.ds-mobile-bars span').forEach((bar, index) => { bar.dataset.on = stepState(stage, index + 1); });
+  progress.querySelector('.ds-hint').textContent = `Adım ${stage.step} / 4 · ${stage.text}`;
+}
+
 async function refresh() {
-  const [invitations, memberships] = await Promise.all([load('/api/account/invitations'), load('/api/schools/memberships')]);
+  const [invitations, memberships, applications] = await Promise.all([
+    load('/api/account/invitations'),
+    load('/api/schools/memberships'),
+    isOverview ? load('/api/account/applications') : null,
+  ]);
+  if (applications) renderLatestApplication(applications);
   if (invitations) renderInvitations(invitations);
   if (memberships) renderSchools(memberships);
 }
 
-await Promise.all([initAccountPage(), refresh()]);
+const [profile] = await Promise.all([initAccountPage(), refresh()]);
+if (isOverview && profile) document.getElementById('page-title').textContent = `Hoş geldiniz, ${profile.givenName || profile.displayName}`;

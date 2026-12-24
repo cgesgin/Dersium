@@ -171,6 +171,7 @@ public sealed class AccountSecurityTests(PlatformApiFactory factory)
         Assert.True(state.GetProperty("enabled").GetBoolean());
         Assert.False(state.GetProperty("required").GetBoolean());
         Assert.Equal(10, state.GetProperty("recoveryCodesLeft").GetInt32());
+        Assert.NotEqual(default, state.GetProperty("enabledAtUtc").GetDateTimeOffset());
 
         using var next = factory.CreateBrowser();
         Assert.Equal("two_factor_required", (await next.SignInAsync(user.UserName)).Str("status"));
