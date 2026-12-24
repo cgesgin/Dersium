@@ -3,8 +3,9 @@ using Microsoft.Playwright;
 namespace SchoolPlatform.Tests.Infrastructure;
 
 /// <summary>
-/// Browser tests: the real application on a localhost port (own throw-away database) and the
-/// Microsoft Edge installed on the machine, driven by Playwright (no browser download).
+/// Browser tests: the real application on a localhost port (own throw-away database) and a browser
+/// installed on the machine, driven by Playwright (no browser download): Microsoft Edge, or Google
+/// Chrome when Edge is missing. Env var DERSIUM_TEST_BROWSER ("msedge" / "chrome") forces one.
 /// Shared by the "ui" collection, whose tests run one after another.
 /// </summary>
 public sealed class UiServer : IAsyncLifetime
@@ -22,7 +23,25 @@ public sealed class UiServer : IAsyncLifetime
     {
         await App.InitializeAsync();
         playwright = await Playwright.CreateAsync();
-        browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Channel = "msedge", Headless = true });
+        browser = await LaunchAsync(playwright);
+    }
+
+    private static async Task<IBrowser> LaunchAsync(IPlaywright playwright)
+    {
+        var forced = Environment.GetEnvironmentVariable("DERSIUM_TEST_BROWSER");
+        if (!string.IsNullOrWhiteSpace(forced))
+        {
+            return await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Channel = forced, Headless = true });
+        }
+
+        try
+        {
+            return await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Channel = "msedge", Headless = true });
+        }
+        catch (PlaywrightException)
+        {
+            return await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Channel = "chrome", Headless = true });
+        }
     }
 
     /// <summary>A fresh browser profile (no cookies, no storage) with the given viewport and system theme.</summary>

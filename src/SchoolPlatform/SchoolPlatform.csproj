@@ -45,7 +45,8 @@
     <!-- Ters bölü: SDK'nın wwwroot Content öğeleriyle birebir eşleşmesi için (MSBuild her işletim sisteminde normalize eder). -->
     <TailwindInput>Styles\app.css</TailwindInput>
     <TailwindOutput>wwwroot\css\app.css</TailwindOutput>
-    <TailwindArgs>-i "$(TailwindInput)" -o "$(TailwindOutput)"</TailwindArgs>
+    <!-- Komut satırında düz bölü: Linux/macOS'ta ters bölü dosya adının parçası sayılır. -->
+    <TailwindArgs>-i "$(TailwindInput.Replace('\', '/'))" -o "$(TailwindOutput.Replace('\', '/'))"</TailwindArgs>
     <TailwindArgs Condition="'$(Configuration)' == 'Release'">$(TailwindArgs) --minify</TailwindArgs>
   </PropertyGroup>
 

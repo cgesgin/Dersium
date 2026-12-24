@@ -66,17 +66,16 @@ chore: Tailwind sürümünü yükselt
 docs: MSSQL kurulum adımlarını güncelle
 ```
 
-## 5.5 Uzak depo (henüz yok)
+## 5.5 Uzak depo ve CI
 
-Bu aşamada uzak depo **yapılandırılmamıştır**; hiçbir şey push edilmemiştir. Uzak depo oluşturulduğunda:
+Uzak depo: <https://github.com/cgesgin/Dersium>. `main` korumalıdır. Değişiklikler `feature/` dalından `develop`'a pull request ile gider:
 
 ```powershell
-git remote add origin <depo-adresi>
-git push -u origin main
-git push -u origin develop
+git push -u origin feature/<kisa-aciklama>
+gh pr create --base develop
 ```
 
-Ardından `main` ve `develop` için dal koruması (doğrudan push yasağı, pull request zorunluluğu) etkinleştirilmelidir.
+`.github/workflows/ci.yml` her pull request'te ve `develop`/`main` push'larında çözümü Release'te derler ve tüm testleri geçici bir SQL Server ile çalıştırır. Birleştirmeden önce CI yeşil olmalıdır. Bunu zorunlu kılmak için depo yöneticisi `develop` dal korumasında "Derleme ve testler" denetimini gerekli yapmalıdır.
 
 ## 5.6 Git'e eklenmeyenler
 

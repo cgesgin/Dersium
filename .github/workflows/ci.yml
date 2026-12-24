@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Derleme ve testler
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      DERSIUM_TEST_BROWSER: chrome # ubuntu-latest imajında kurulu
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # Parola her çalıştırmada üretilir; yalnızca bu geçici konteynerde geçerlidir.
+      - name: SQL Server'ı başlat
+        run: |
+          password="Ci-$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          docker run -d --name mssql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$password" \
+            -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          echo "SCHOOLPLATFORM_TEST_SQLSERVER=Server=localhost,1433;User Id=sa;Password=$password;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          for i in $(seq 1 60); do
+            if docker exec mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -Q "SELECT 1" > /dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs mssql
+          exit 1
+
+      - name: Tailwind CLI'yi indir
+        shell: pwsh
+        run: ./scripts/install-tailwind.ps1
+
+      - name: Derle (Release, uyarılar hata sayılır)
+        run: dotnet build SchoolPlatform.slnx -c Release
+
+      - name: Testler
+        run: dotnet test --solution SchoolPlatform.slnx -c Release --no-build

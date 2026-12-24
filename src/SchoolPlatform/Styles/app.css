@@ -298,7 +298,8 @@
   .ds-section { background: var(--surf); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
   .ds-section h2 { margin: 0; font-size: 17px; font-weight: 510; letter-spacing: -0.01em; }
   .ds-section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .ds-table-wrap { overflow-x: auto; }
+  /* relative: kaydırma alanı, içindeki mutlak konumlu .ds-sr-only başlıklarını da kırpsın (mobilde sayfa taşmasın). */
+  .ds-table-wrap { position: relative; overflow-x: auto; }
   .ds-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .ds-table th { text-align: left; font-size: 13px; font-weight: 510; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .ds-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
