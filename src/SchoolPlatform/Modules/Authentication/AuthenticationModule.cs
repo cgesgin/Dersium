@@ -24,7 +24,7 @@ namespace SchoolPlatform.Modules.Authentication;
 /// <summary>
 /// Authentication: ASP.NET Core Identity user store (schema "auth"), encrypted cookie sign-in
 /// backed by revocable server-side session records (which also hold the active school),
-/// platform roles, TOTP two-factor authentication for platform administrators, password
+/// platform roles, TOTP two-factor authentication (optional; mandatory for platform administrators), password
 /// reset / activation links and the security audit trail.
 /// School memberships, school roles and permissions live in the Schools module.
 /// </summary>
@@ -139,13 +139,16 @@ public sealed class AuthenticationModule : IModule
         services.AddScoped<UserAccountService>();
         services.AddScoped<IUserAccountService>(sp => sp.GetRequiredService<UserAccountService>());
         services.AddScoped<UserAccountAdmin>();
+        services.AddScoped<AccountPortalService>();
         services.AddHostedService<ExpiredSessionCleanupService>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         AuthEndpoints.Map(endpoints);
+        AccountEndpoints.Map(endpoints);
         PageEndpoints.Map(endpoints);
+        AccountPageEndpoints.Map(endpoints);
     }
 
     private static Task RedirectOrStatus(RedirectContext<CookieAuthenticationOptions> context, int statusCode)

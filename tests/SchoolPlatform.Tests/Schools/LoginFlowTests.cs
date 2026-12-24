@@ -35,7 +35,7 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
 
         var login = await browser.SignInAsync(user.UserName); // user name login
 
-        Assert.Equal("/select-school", login.Str("redirectUrl"));
+        Assert.Equal("/hesap", login.Str("redirectUrl"));
         var memberships = await browser.GetJsonAsync("/api/schools/memberships");
         var names = memberships.GetProperty("schools").EnumerateArray().Select(s => s.Str("name")).ToList();
         Assert.Equal(2, names.Count);
@@ -55,8 +55,8 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
 
         var login = await browser.SignInAsync(user.UserName);
 
-        Assert.Equal("/no-school", login.Str("redirectUrl"));
-        using var page = await browser.GetAsync("/no-school");
+        Assert.Equal("/hesap", login.Str("redirectUrl"));
+        using var page = await browser.GetAsync("/hesap");
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
     }
 
@@ -69,7 +69,7 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
         using var browser = factory.CreateBrowser();
 
         var login = await browser.SignInAsync(user.UserName);
-        Assert.Equal("/no-school", login.Str("redirectUrl"));
+        Assert.Equal("/hesap", login.Str("redirectUrl"));
 
         using var select = await browser.PostAsync("/api/schools/select", new { okulId = school.Id });
         await select.ExpectAsync(HttpStatusCode.Forbidden);
@@ -104,7 +104,7 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
 
         using var verify = await browser.PostAsync("/api/auth/two-factor", new { code = admin.CurrentCode() });
         var verified = await verify.ExpectAsync(HttpStatusCode.OK);
-        Assert.Equal("/select-school", verified.Str("redirectUrl"));
+        Assert.Equal("/hesap", verified.Str("redirectUrl"));
         Assert.NotNull(browser.GetCookie(TestBrowser.AuthCookie));
         Assert.Null(browser.GetCookie("__Host-SchoolPlatform.2fa"));
 

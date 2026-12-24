@@ -60,11 +60,11 @@ public sealed class SchoolPanelTests(UiServer ui)
         await row.Button("Askıya al").ClickAsync();
         await Expect(row).ToContainTextAsync("Askıya alındı");
         await memberPage.ReloadAsync();
-        await memberPage.ExpectPathAsync(ui, "/no-school");
+        await memberPage.ExpectPathAsync(ui, "/hesap");
 
         await row.Button("Yeniden etkinleştir").ClickAsync();
         await Expect(row).ToContainTextAsync("Etkin");
-        await memberPage.GotoAsync("/select-school");
+        await memberPage.GotoAsync("/hesap");
         await memberPage.GetByRole(AriaRole.Button, new() { Name = $"{school.Name} okulunu seç" }).ClickAsync();
         await memberPage.ExpectPathAsync(ui, "/dashboard");
         await memberPage.Context.CloseAsync();
@@ -82,7 +82,7 @@ public sealed class SchoolPanelTests(UiServer ui)
 
         var page = await ui.NewPageAsync();
         await page.SignInAsync(user.Email);
-        await page.ExpectPathAsync(ui, "/select-school");
+        await page.ExpectPathAsync(ui, "/hesap");
         await page.GetByRole(AriaRole.Button, new() { Name = $"{first.Name} okulunu seç" }).ClickAsync();
         await Expect(page.Locator("#school-title")).ToHaveTextAsync(first.Name);
         await Expect(page.Row("members-body", "Birinci Müdür")).ToHaveCountAsync(1);

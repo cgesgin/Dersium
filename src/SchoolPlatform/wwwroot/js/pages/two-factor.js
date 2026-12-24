@@ -90,7 +90,7 @@ form.addEventListener('submit', async (event) => {
     if (result.ok) {
       leaving = true;
       resetCsrfToken();
-      window.location.assign(safeLocalPath(result.data?.redirectUrl, '/select-school'));
+      window.location.assign(safeLocalPath(result.data?.redirectUrl, '/hesap'));
       return;
     }
     const problem = showProblem(form, result, { code: useRecovery ? 'recoveryCode' : 'code' });

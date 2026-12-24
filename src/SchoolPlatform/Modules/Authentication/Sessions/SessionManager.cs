@@ -9,6 +9,9 @@ using SchoolPlatform.SharedKernel.Security;
 
 namespace SchoolPlatform.Modules.Authentication.Sessions;
 
+/// <summary>One row of the session list. <see cref="Id"/> is a hash: the real session id never leaves the cookie.</summary>
+public sealed record SessionListItem(string Id, string? Device, DateTimeOffset CreatedAtUtc, DateTimeOffset LastSeenAtUtc, bool IsCurrent);
+
 /// <summary>
 /// Server-side sessions (auth.UserSessions). A new random session id is created on every
 /// login and stored in the cookie's AuthenticationProperties (encrypted by the cookie
@@ -16,7 +19,11 @@ namespace SchoolPlatform.Modules.Authentication.Sessions;
 /// while its session row exists and has not expired. The row also holds the trusted
 /// active school of the session.
 /// </summary>
-internal sealed class SessionManager(AuthDbContext db, TimeProvider timeProvider, IOptions<AuthenticationSettings> settings)
+internal sealed class SessionManager(
+    AuthDbContext db,
+    TimeProvider timeProvider,
+    IOptions<AuthenticationSettings> settings,
+    IHttpContextAccessor httpContextAccessor)
     : ISessionSchoolStore
 {
     /// <summary>Key of the session id inside <see cref="AuthenticationProperties.Items"/>.</summary>
@@ -37,6 +44,7 @@ internal sealed class SessionManager(AuthDbContext db, TimeProvider timeProvider
             LastSeenAtUtc = now,
             ExpiresAtUtc = now + Lifetime(isPersistent),
             TwoFactorVerified = twoFactorVerified,
+            DeviceLabel = DeviceLabels.From(httpContextAccessor.HttpContext?.Request.Headers.UserAgent.ToString()),
         };
 
         db.UserSessions.Add(session);
@@ -90,6 +98,35 @@ internal sealed class SessionManager(AuthDbContext db, TimeProvider timeProvider
 
     public Task RevokeAllAsync(Guid userId) =>
         db.UserSessions.Where(s => s.UserId == userId).ExecuteDeleteAsync();
+
+    public Task RevokeOthersAsync(Guid userId, string currentSessionId) =>
+        db.UserSessions.Where(s => s.UserId == userId && s.Id != currentSessionId).ExecuteDeleteAsync();
+
+    /// <summary>The user's live sessions, current one first.</summary>
+    public async Task<IReadOnlyList<SessionListItem>> ListAsync(Guid userId, string currentSessionId)
+    {
+        var now = timeProvider.GetUtcNow();
+        var sessions = await db.UserSessions.AsNoTracking().Where(s => s.UserId == userId && s.ExpiresAtUtc > now)
+            .OrderByDescending(s => s.LastSeenAtUtc).ToListAsync().ConfigureAwait(false);
+        return sessions
+            .OrderByDescending(s => s.Id == currentSessionId)
+            .Select(s => new SessionListItem(SecureTokens.Hash(s.Id), s.DeviceLabel, s.CreatedAtUtc, s.LastSeenAtUtc, s.Id == currentSessionId))
+            .ToList();
+    }
+
+    /// <summary>Ends one of the user's own sessions by its public reference (see <see cref="SessionListItem"/>).</summary>
+    public async Task<bool> RevokeByReferenceAsync(Guid userId, string reference)
+    {
+        var ids = await db.UserSessions.Where(s => s.UserId == userId).Select(s => s.Id).ToListAsync().ConfigureAwait(false);
+        var id = ids.FirstOrDefault(i => string.Equals(SecureTokens.Hash(i), reference, StringComparison.OrdinalIgnoreCase));
+        if (id is null)
+        {
+            return false;
+        }
+
+        await RevokeAsync(id).ConfigureAwait(false);
+        return true;
+    }
 
     /// <summary>Deletes the session of the cookie sent with the current request, if any.</summary>
     public async Task RevokeCurrentAsync(HttpContext httpContext)

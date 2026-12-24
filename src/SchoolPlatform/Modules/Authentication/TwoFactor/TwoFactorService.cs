@@ -37,7 +37,7 @@ internal sealed class TwoFactorService(
     public Task<bool> IsEnabledAsync(Guid userId) =>
         db.UserTwoFactors.AnyAsync(t => t.UserId == userId && t.EnabledAtUtc != null);
 
-    /// <summary>Starts (or restarts) authenticator setup. The secret is returned only to the operator CLI.</summary>
+    /// <summary>Starts (or restarts) authenticator setup. The secret is shown once: in the operator CLI or on the user's own security page.</summary>
     public async Task<TwoFactorSetup> BeginSetupAsync(Guid userId, string accountName)
     {
         var secret = Totp.ToBase32(Totp.NewSecret());
@@ -82,6 +82,32 @@ internal sealed class TwoFactorService(
         twoFactor.EnabledAtUtc = timeProvider.GetUtcNow();
         twoFactor.LastUsedTimeStep = step.Value;
 
+        var codes = await ReplaceRecoveryCodesAsync(userId).ConfigureAwait(false);
+        await events.RecordAsync(SecurityEventTypes.TwoFactorEnabled, userId).ConfigureAwait(false);
+        return codes;
+    }
+
+    /// <summary>Replaces every recovery code; the new ones are returned once and stored only as hashes.</summary>
+    public async Task<IReadOnlyList<string>> RenewRecoveryCodesAsync(Guid userId)
+    {
+        var codes = await ReplaceRecoveryCodesAsync(userId).ConfigureAwait(false);
+        await events.RecordAsync(SecurityEventTypes.RecoveryCodesRenewed, userId).ConfigureAwait(false);
+        return codes;
+    }
+
+    public Task<int> CountRecoveryCodesAsync(Guid userId) =>
+        db.UserRecoveryCodes.CountAsync(c => c.UserId == userId && c.UsedAtUtc == null);
+
+    /// <summary>Removes the authenticator and its recovery codes. Callers verify a code and the "mandatory" rule first.</summary>
+    public async Task DisableAsync(Guid userId)
+    {
+        await db.UserTwoFactors.Where(t => t.UserId == userId).ExecuteDeleteAsync().ConfigureAwait(false);
+        await db.UserRecoveryCodes.Where(c => c.UserId == userId).ExecuteDeleteAsync().ConfigureAwait(false);
+        await events.RecordAsync(SecurityEventTypes.TwoFactorDisabled, userId).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<string>> ReplaceRecoveryCodesAsync(Guid userId)
+    {
         await db.UserRecoveryCodes.Where(c => c.UserId == userId).ExecuteDeleteAsync().ConfigureAwait(false);
         var codes = new List<string>(RecoveryCodeCount);
         for (var i = 0; i < RecoveryCodeCount; i++)
@@ -93,7 +119,6 @@ internal sealed class TwoFactorService(
         }
 
         await db.SaveChangesAsync().ConfigureAwait(false);
-        await events.RecordAsync(SecurityEventTypes.TwoFactorEnabled, userId).ConfigureAwait(false);
         return codes;
     }
 

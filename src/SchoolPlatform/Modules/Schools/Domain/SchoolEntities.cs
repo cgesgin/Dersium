@@ -164,6 +164,9 @@ public enum InvitationStatus
     Accepted = 1,
     Expired = 2,
     Cancelled = 3,
+
+    /// <summary>Refused by the invited person from their account.</summary>
+    Declined = 4,
 }
 
 /// <summary>
@@ -264,6 +267,9 @@ public sealed class SchoolApplication
     public required string ContactEmail { get; init; }
 
     public required string ContactPhone { get; init; }
+
+    /// <summary>The signed-in user who sent the application (null when it was sent without signing in).</summary>
+    public Guid? SubmittedByUserId { get; init; }
 
     public DateTimeOffset KvkkAcceptedAtUtc { get; init; }
 

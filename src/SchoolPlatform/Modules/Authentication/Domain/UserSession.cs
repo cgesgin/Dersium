@@ -8,6 +8,7 @@ namespace SchoolPlatform.Modules.Authentication.Domain;
 public sealed class UserSession
 {
     public const int IdMaxLength = 64;
+    public const int DeviceLabelMaxLength = 60;
 
     public required string Id { get; init; }
 
@@ -27,6 +28,9 @@ public sealed class UserSession
     /// membership was verified; re-verified on every request.
     /// </summary>
     public Guid? ActiveOkulId { get; set; }
+
+    /// <summary>Coarse device name such as "Chrome, Windows"; the raw User-Agent and IP address are not kept here.</summary>
+    public string? DeviceLabel { get; init; }
 
     /// <summary>True when the sign-in completed a two-factor (TOTP / recovery code) check.</summary>
     public bool TwoFactorVerified { get; init; }

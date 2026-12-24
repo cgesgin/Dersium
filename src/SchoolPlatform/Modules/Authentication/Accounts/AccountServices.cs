@@ -17,7 +17,7 @@ internal static class UserManagerExtensions
             : userManager.FindByNameAsync(identifier);
 
     public static UserAccountInfo ToInfo(this ApplicationUser user) =>
-        new(user.Id, user.UserName ?? string.Empty, user.DisplayName, user.Email, user.IsActive, user.PasswordHash is not null);
+        new(user.Id, user.UserName ?? string.Empty, user.DisplayName, user.Email, user.IsActive, user.PasswordHash is not null, user.EmailConfirmed);
 }
 
 /// <summary>Platform roles stored in auth.PlatformRoleAssignments (independent of school roles).</summary>
@@ -113,10 +113,10 @@ internal sealed class UserAccountService(
             Email = account.Email,
             // The address was proven by receiving the invitation / approval email link.
             EmailConfirmed = true,
-            DisplayName = string.IsNullOrWhiteSpace(account.DisplayName) ? null : account.DisplayName.Trim(),
             IsActive = true,
             CreatedAtUtc = timeProvider.GetUtcNow(),
         };
+        user.SetFullName(account.DisplayName);
 
         var result = account.Password is null
             ? await userManager.CreateAsync(user).ConfigureAwait(false)

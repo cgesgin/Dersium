@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <title>Güvenlik — Dersium</title>
+<!--#include account-head -->
+</head>
+<body>
+  <div class="ds-app">
+<!--#include account-header -->
+    <div class="ds-account">
+      <nav class="ds-account-nav" aria-label="Hesap bölümleri"><!--#slot account-nav --></nav>
+      <main class="ds-account-main" id="content" tabindex="-1">
+        <div class="ds-heading">
+          <h1 class="ds-title" id="page-title">Güvenlik</h1>
+          <p class="ds-lead">Şifreniz, iki aşamalı doğrulama ve açık oturumlarınız.</p>
+        </div>
+        <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+        <section class="ds-section" aria-labelledby="password-title">
+          <h2 id="password-title">Şifre</h2>
+          <form class="ds-form" id="password-form" novalidate>
+            <p class="ds-alert" data-form-alert role="alert" hidden></p>
+            <p class="ds-success" id="password-saved" role="status" hidden>Şifreniz güncellendi. Diğer cihazlardaki oturumlarınız kapatıldı.</p>
+            <input class="ds-sr-only" type="text" id="password-user" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+            <div class="ds-field" data-field><label class="ds-label" for="current-password">Mevcut şifre</label><input class="ds-input" id="current-password" name="currentPassword" type="password" autocomplete="current-password" maxlength="128" required></div>
+            <div class="ds-grid-2 ds-grid-2--stack">
+              <div class="ds-field" data-field><label class="ds-label" for="new-password">Yeni şifre</label><input class="ds-input" id="new-password" name="password" type="password" autocomplete="new-password" maxlength="128" aria-describedby="new-password-hint" required><p class="ds-hint" id="new-password-hint">En az 8 karakter; harf ve rakam içermeli.</p></div>
+              <div class="ds-field" data-field><label class="ds-label" for="new-password-confirm">Yeni şifre tekrar</label><input class="ds-input" id="new-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" maxlength="128" required></div>
+            </div>
+            <div><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Şifreyi değiştir</button></div>
+          </form>
+        </section>
+
+        <section class="ds-section" id="two-factor" aria-labelledby="two-factor-title">
+          <div class="ds-section-head"><h2 id="two-factor-title" tabindex="-1">İki aşamalı doğrulama</h2><span class="ds-status" id="two-factor-state" role="status"></span></div>
+
+          <form class="ds-form" id="two-factor-start" data-two-factor="off" novalidate hidden>
+            <p class="ds-card-text">Açtığınızda girişte şifrenize ek olarak telefonunuzdaki doğrulama uygulamasının ürettiği kod istenir.</p>
+            <p class="ds-alert" data-form-alert role="alert" hidden></p>
+            <div class="ds-field" data-field><label class="ds-label" for="two-factor-password">Devam etmek için şifreniz</label><input class="ds-input" id="two-factor-password" name="password" type="password" autocomplete="current-password" maxlength="128" required></div>
+            <div><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Kuruluma başla</button></div>
+          </form>
+
+          <form class="ds-form" id="two-factor-confirm" data-two-factor="setup" novalidate hidden>
+            <p class="ds-card-text">QR kodu doğrulama uygulamanızla okutun. Okutamıyorsanız anahtarı uygulamaya elle girin.</p>
+            <div class="ds-qr" id="two-factor-qr"></div>
+            <p class="ds-hint">Kurulum anahtarı</p>
+            <p class="ds-key" id="two-factor-key"></p>
+            <p class="ds-alert" data-form-alert role="alert" hidden></p>
+            <div class="ds-field" data-field><label class="ds-label" for="two-factor-code">Uygulamadaki 6 haneli kod</label><input class="ds-input" id="two-factor-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></div>
+            <div class="ds-row-actions"><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Doğrula ve aç</button><button class="ds-btn ds-btn--md ds-btn-ghost" type="button" id="two-factor-cancel">Vazgeç</button></div>
+          </form>
+
+          <div class="ds-form" data-two-factor="codes" hidden>
+            <p class="ds-note">Bu kurtarma kodları yalnızca şimdi gösterilir. Telefonunuza ulaşamadığınızda girişte kullanmak için güvenli bir yere kaydedin. Her kod bir kez çalışır; önceki kodlarınız geçersizdir.</p>
+            <ul class="ds-codes" id="recovery-codes" aria-label="Kurtarma kodları"></ul>
+            <div><button class="ds-btn ds-btn--md ds-btn-primary" type="button" id="recovery-done">Kodları kaydettim</button></div>
+          </div>
+
+          <form class="ds-form" id="two-factor-manage" data-two-factor="on" novalidate hidden>
+            <p class="ds-card-text" id="recovery-left"></p>
+            <p class="ds-alert" data-form-alert role="alert" hidden></p>
+            <div class="ds-field" data-field><label class="ds-label" for="two-factor-manage-code">Doğrulama kodu</label><input class="ds-input" id="two-factor-manage-code" name="code" autocomplete="one-time-code" maxlength="32" aria-describedby="manage-hint" required><p class="ds-hint" id="manage-hint">Aşağıdaki işlemler için uygulamanızdaki güncel kodu ya da bir kurtarma kodunu girin.</p></div>
+            <div class="ds-row-actions"><button class="ds-btn ds-btn--md ds-btn-secondary" type="submit">Yeni kurtarma kodları üret</button><button class="ds-btn ds-btn--md ds-btn-ghost ds-btn--danger" type="button" id="two-factor-disable">Doğrulamayı kapat</button></div>
+            <p class="ds-hint" id="two-factor-mandatory" hidden>Platform yöneticileri için iki aşamalı doğrulama zorunludur; kapatılamaz.</p>
+          </form>
+        </section>
+
+        <section class="ds-section" aria-labelledby="sessions-title">
+          <div class="ds-section-head"><h2 id="sessions-title">Açık oturumlar</h2><button class="ds-btn ds-btn--sm ds-btn-ghost" type="button" id="end-others" hidden>Diğer oturumları kapat</button></div>
+          <p class="ds-alert" id="sessions-alert" role="alert" hidden></p>
+          <ul class="ds-rows" id="session-list"></ul>
+        </section>
+      </main>
+    </div>
+<!--#include account-footer -->
+  </div>
+
+  <script type="module" src="/js/pages/account-security.js"></script>
+</body>
+</html>

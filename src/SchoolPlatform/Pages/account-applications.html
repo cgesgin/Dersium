@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <title>Başvurularım — Dersium</title>
+<!--#include account-head -->
+</head>
+<body>
+  <div class="ds-app">
+<!--#include account-header -->
+    <div class="ds-account">
+      <nav class="ds-account-nav" aria-label="Hesap bölümleri"><!--#slot account-nav --></nav>
+      <main class="ds-account-main" id="content" tabindex="-1">
+        <div class="ds-heading">
+          <h1 class="ds-title" id="page-title">Başvurularım</h1>
+          <p class="ds-lead">Okulunuz için yaptığınız başvurular ve son durumları.</p>
+        </div>
+        <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+        <section class="ds-section" id="applications-section" aria-labelledby="applications-title" hidden>
+          <h2 id="applications-title">Başvurular</h2>
+          <ul class="ds-rows" id="application-list"></ul>
+        </section>
+        <section class="ds-section" id="applications-empty" aria-labelledby="applications-empty-title" hidden>
+          <h2 id="applications-empty-title">Henüz bir başvurunuz yok</h2>
+          <p class="ds-card-text">Okulunuzu Dersium’a eklemek için okul adına yetkili kişi başvuru yapabilir.</p>
+          <div><a class="ds-btn ds-btn--md ds-btn-secondary" href="/apply">Okul başvurusu yap</a></div>
+        </section>
+        <p class="ds-note" id="unverified-note" hidden>E-posta adresiniz henüz doğrulanmadığı için yalnızca oturum açıkken yaptığınız başvurular listelenir.</p>
+      </main>
+    </div>
+<!--#include account-footer -->
+  </div>
+
+  <script type="module" src="/js/pages/account-applications.js"></script>
+</body>
+</html>

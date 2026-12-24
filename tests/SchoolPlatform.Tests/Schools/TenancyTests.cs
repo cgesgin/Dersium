@@ -78,7 +78,7 @@ public sealed class TenancyTests(PlatformApiFactory factory)
         using var after = await browser.GetAsync("/api/school/members");
         Assert.Equal("no_active_school", await after.ProblemCodeAsync());
         using var page = await browser.GetAsync("/dashboard");
-        Assert.Equal("/select-school", page.Headers.Location!.ToString());
+        Assert.Equal("/hesap", page.Headers.Location!.ToString());
     }
 
     [Fact]

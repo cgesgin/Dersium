@@ -29,7 +29,7 @@ public static class CurrentSessionExtensions
 }
 
 /// <summary>Public, non-sensitive view of a user account.</summary>
-public sealed record UserAccountInfo(Guid Id, string UserName, string? DisplayName, string? Email, bool IsActive, bool HasPassword);
+public sealed record UserAccountInfo(Guid Id, string UserName, string? DisplayName, string? Email, bool IsActive, bool HasPassword, bool EmailConfirmed);
 
 public sealed record NewUserAccount(string Email, string UserName, string DisplayName, string? Password);
 
@@ -109,15 +109,21 @@ public static class SecurityEventTypes
     public const string TwoFactorFailed = "two_factor.failed";
     public const string TwoFactorSetupMissing = "two_factor.setup_missing";
     public const string TwoFactorEnabled = "two_factor.enabled";
+    public const string TwoFactorDisabled = "two_factor.disabled";
+    public const string RecoveryCodesRenewed = "two_factor.recovery_codes_renewed";
     public const string RecoveryCodeUsed = "two_factor.recovery_code_used";
     public const string PasswordResetRequested = "password_reset.requested";
     public const string PasswordResetEmailFailed = "password_reset.email_failed";
     public const string PasswordResetCompleted = "password_reset.completed";
+    public const string PasswordChanged = "password.changed";
+    public const string ProfileChanged = "account.profile_changed";
+    public const string SessionsRevoked = "session.revoked";
     public const string SchoolSelected = "school.selected";
     public const string SchoolSelectionDenied = "school.selection_denied";
     public const string InvitationCreated = "invitation.created";
     public const string InvitationCancelled = "invitation.cancelled";
     public const string InvitationAccepted = "invitation.accepted";
+    public const string InvitationDeclined = "invitation.declined";
     public const string InvitationRejected = "invitation.rejected";
     public const string AccountCreated = "account.created";
     public const string AccountActivated = "account.activated";

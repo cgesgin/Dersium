@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <title>Profil — Dersium</title>
+<!--#include account-head -->
+</head>
+<body>
+  <div class="ds-app">
+<!--#include account-header -->
+    <div class="ds-account">
+      <nav class="ds-account-nav" aria-label="Hesap bölümleri"><!--#slot account-nav --></nav>
+      <main class="ds-account-main" id="content" tabindex="-1">
+        <div class="ds-heading">
+          <h1 class="ds-title" id="page-title">Profil</h1>
+          <p class="ds-lead">Adınız, üyesi olduğunuz okullarda da bu şekilde görünür.</p>
+        </div>
+        <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+        <section class="ds-section" aria-label="Profil bilgileri">
+          <form class="ds-form" id="profile-form" novalidate>
+            <p class="ds-alert" data-form-alert role="alert" hidden></p>
+            <p class="ds-success" id="saved" role="status" hidden>Profiliniz güncellendi.</p>
+            <div class="ds-grid-2 ds-grid-2--stack">
+              <div class="ds-field" data-field><label class="ds-label" for="given-name">Ad</label><input class="ds-input" id="given-name" name="givenName" autocomplete="given-name" maxlength="100" required></div>
+              <div class="ds-field" data-field><label class="ds-label" for="family-name">Soyad</label><input class="ds-input" id="family-name" name="familyName" autocomplete="family-name" maxlength="100" required></div>
+            </div>
+            <div class="ds-field" data-field><label class="ds-label" for="title">Unvan (isteğe bağlı)</label><input class="ds-input" id="title" name="title" autocomplete="organization-title" maxlength="100"></div>
+            <div class="ds-field" data-field><label class="ds-label" for="user-name-field">Kullanıcı adı</label><input class="ds-input" id="user-name-field" autocomplete="username" readonly></div>
+            <div><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Kaydet</button></div>
+          </form>
+        </section>
+      </main>
+    </div>
+<!--#include account-footer -->
+  </div>
+
+  <script type="module" src="/js/pages/account-profile.js"></script>
+</body>
+</html>

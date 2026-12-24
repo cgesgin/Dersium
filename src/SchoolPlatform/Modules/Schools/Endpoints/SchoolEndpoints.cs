@@ -24,6 +24,8 @@ public sealed record CurrentSchoolResponse(
     string Name, string Initials, string Il, string Ilce, string Level, bool IsOwner,
     IReadOnlyList<string> Roles, IReadOnlyList<string> Permissions, int SchoolCount, bool IsPlatformAdmin);
 
+public sealed record OwnInvitationsResponse(string? Email, bool EmailVerified, IReadOnlyList<PendingInvitation> Invitations);
+
 public sealed record InvitationTokenRequest(string? Token);
 
 public sealed record InvitationDetailsRequest(string? Token, string? FullName, string? UserName);
@@ -44,6 +46,7 @@ internal static class SchoolEndpoints
     {
         MapSession(endpoints.MapGroup("/api/schools").WithTags("Schools").NoStore());
         MapApplications(endpoints.MapGroup("/api/applications").WithTags("Applications").NoStore());
+        MapAccount(endpoints.MapGroup("/api/account").WithTags("Account").NoStore().RequireAuthorization());
         MapInvitations(endpoints.MapGroup("/api/invitations").WithTags("Invitations").NoStore());
         MapSchoolAdministration(endpoints.MapGroup("/api/school").WithTags("School administration").NoStore().RequireAuthorization());
         MapPlatformAdministration(endpoints.MapGroup("/api/admin").WithTags("Platform administration").NoStore().RequireAuthorization().RequirePlatformAdmin());
@@ -107,19 +110,57 @@ internal static class SchoolEndpoints
             return errors.Count > 0 ? ApiResults.Validation(errors) : TypedResults.Ok();
         }).AllowAnonymous().RequireAntiforgeryToken().RequireRateLimiting(SecurityServiceCollectionExtensions.PublicFormRateLimitPolicy);
 
-        group.MapPost("/", async Task<Results<Ok<SubmittedApplication>, ValidationProblem>> (ApplicationForm? form, ApplicationService applications) =>
+        group.MapPost("/", async Task<Results<Ok<SubmittedApplication>, ValidationProblem>> (ApplicationForm? form, HttpContext http, ApplicationService applications) =>
         {
             if (form is null)
             {
                 return ApiResults.EmptyBody();
             }
 
-            var outcome = await applications.SubmitAsync(form).ConfigureAwait(false);
+            var outcome = await applications.SubmitAsync(form, http.GetCurrentSession()?.UserId).ConfigureAwait(false);
             return outcome.Errors is { Count: > 0 }
                 ? ApiResults.Validation(outcome.Errors.ToDictionary(e => e.Key, e => e.Value))
                 : TypedResults.Ok(outcome.Application!);
         }).AllowAnonymous().RequireAntiforgeryToken().RequireRateLimiting(SecurityServiceCollectionExtensions.PublicFormRateLimitPolicy);
     }
+
+    // ---------------------------------------------------------------- account portal (own invitations and applications)
+
+    private static void MapAccount(RouteGroupBuilder group)
+    {
+        group.MapGet("/invitations", async (HttpContext http, IUserAccountService accounts, InvitationService invitations) =>
+        {
+            var user = await CurrentUserAsync(http, accounts).ConfigureAwait(false);
+            return TypedResults.Ok(new OwnInvitationsResponse(user.Email, user.EmailConfirmed, await invitations.ListPendingForUserAsync(user).ConfigureAwait(false)));
+        });
+
+        group.MapPost("/invitations/{invitationId:guid}/accept", async Task<Results<Ok<SchoolRedirect>, ProblemHttpResult>> (
+            Guid invitationId, HttpContext http, IUserAccountService accounts, InvitationService invitations, SchoolSelectionService selection) =>
+        {
+            var outcome = await invitations.AcceptOwnAsync(invitationId, await CurrentUserAsync(http, accounts).ConfigureAwait(false)).ConfigureAwait(false);
+            if (!outcome.Succeeded)
+            {
+                return InvitationProblem(outcome.Error);
+            }
+
+            var selected = await selection.SelectAsync(http.GetCurrentSession()!, outcome.OkulId!.Value, "invitation").ConfigureAwait(false);
+            return TypedResults.Ok(new SchoolRedirect(selected ? PostLoginNavigator.SchoolDashboard : PostLoginNavigator.AccountPortal));
+        }).RequireAntiforgeryToken();
+
+        group.MapPost("/invitations/{invitationId:guid}/decline", async Task<Results<NoContent, ProblemHttpResult>> (
+            Guid invitationId, HttpContext http, IUserAccountService accounts, InvitationService invitations) =>
+        {
+            var outcome = await invitations.DeclineOwnAsync(invitationId, await CurrentUserAsync(http, accounts).ConfigureAwait(false)).ConfigureAwait(false);
+            return outcome.Succeeded ? TypedResults.NoContent() : InvitationProblem(outcome.Error);
+        }).RequireAntiforgeryToken();
+
+        group.MapGet("/applications", async (HttpContext http, IUserAccountService accounts, ApplicationService applications) =>
+            TypedResults.Ok(await applications.ListForUserAsync(await CurrentUserAsync(http, accounts).ConfigureAwait(false)).ConfigureAwait(false)));
+    }
+
+    private static async Task<UserAccountInfo> CurrentUserAsync(HttpContext http, IUserAccountService accounts) =>
+        await accounts.FindByIdAsync(http.GetCurrentSession()!.UserId).ConfigureAwait(false)
+        ?? throw new InvalidOperationException("The session's user does not exist.");
 
     // ---------------------------------------------------------------- invitation acceptance
 
@@ -173,7 +214,7 @@ internal static class SchoolEndpoints
             var sessionId = await accounts.SignInAsync(userId, rememberMe: false).ConfigureAwait(false);
             var selected = await selection.SelectAsync(new CurrentSession(sessionId, userId, null, false), outcome.OkulId!.Value, "invitation")
                 .ConfigureAwait(false);
-            return TypedResults.Ok(new SchoolRedirect(selected ? PostLoginNavigator.SchoolDashboard : PostLoginNavigator.SchoolSelection));
+            return TypedResults.Ok(new SchoolRedirect(selected ? PostLoginNavigator.SchoolDashboard : PostLoginNavigator.AccountPortal));
         }).AllowAnonymous().RequireAntiforgeryToken().RequireRateLimiting(SecurityServiceCollectionExtensions.PublicFormRateLimitPolicy);
 
         group.MapPost("/accept", async Task<Results<Ok<SchoolRedirect>, ProblemHttpResult>> (
@@ -187,7 +228,7 @@ internal static class SchoolEndpoints
             }
 
             var selected = await selection.SelectAsync(session, outcome.OkulId!.Value, "invitation").ConfigureAwait(false);
-            return TypedResults.Ok(new SchoolRedirect(selected ? PostLoginNavigator.SchoolDashboard : PostLoginNavigator.SchoolSelection));
+            return TypedResults.Ok(new SchoolRedirect(selected ? PostLoginNavigator.SchoolDashboard : PostLoginNavigator.AccountPortal));
         }).RequireAuthorization().RequireAntiforgeryToken();
     }
 
@@ -319,6 +360,7 @@ internal static class SchoolEndpoints
     {
         InvitationError.Expired => ApiResults.Problem(StatusCodes.Status410Gone, "invitation_expired", "Bu davetin süresi dolmuş. Okul yöneticinizden yeni bir davet isteyin."),
         InvitationError.Cancelled => ApiResults.Problem(StatusCodes.Status410Gone, "invitation_cancelled", "Bu davet okul tarafından iptal edilmiş."),
+        InvitationError.Declined => ApiResults.Problem(StatusCodes.Status410Gone, "invitation_declined", "Bu davet reddedilmiş. Katılmak isterseniz okul yöneticinizden yeni bir davet isteyin."),
         InvitationError.AlreadyAccepted => ApiResults.Problem(StatusCodes.Status410Gone, "invitation_used", "Bu davet daha önce kullanılmış. Hesabınızla giriş yapabilirsiniz."),
         InvitationError.EmailMismatch => ApiResults.Problem(StatusCodes.Status403Forbidden, "invitation_email_mismatch", "Bu davet başka bir e-posta adresine gönderilmiş. Davetin gönderildiği adresin hesabıyla giriş yapın."),
         InvitationError.AlreadyMember => ApiResults.Problem(StatusCodes.Status409Conflict, "already_member", "Bu kişi zaten okulun üyesi."),

@@ -39,6 +39,9 @@ public sealed class AuthDbContext(DbContextOptions<AuthDbContext> options)
         {
             user.ToTable("Users");
             user.Property(u => u.DisplayName).HasMaxLength(ApplicationUser.DisplayNameMaxLength);
+            user.Property(u => u.GivenName).HasMaxLength(ApplicationUser.DisplayNameMaxLength);
+            user.Property(u => u.FamilyName).HasMaxLength(ApplicationUser.DisplayNameMaxLength);
+            user.Property(u => u.Title).HasMaxLength(ApplicationUser.DisplayNameMaxLength);
         });
 
         builder.Entity<IdentityUserClaim<Guid>>().ToTable("UserClaims");
@@ -50,6 +53,7 @@ public sealed class AuthDbContext(DbContextOptions<AuthDbContext> options)
             session.ToTable("UserSessions");
             session.HasKey(s => s.Id);
             session.Property(s => s.Id).HasMaxLength(UserSession.IdMaxLength).IsUnicode(false);
+            session.Property(s => s.DeviceLabel).HasMaxLength(UserSession.DeviceLabelMaxLength);
             session.HasIndex(s => s.UserId);
             session.HasIndex(s => s.ExpiresAtUtc);
             session.HasOne<ApplicationUser>()

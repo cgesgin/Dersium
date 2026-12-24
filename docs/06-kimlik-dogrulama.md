@@ -227,6 +227,6 @@ Kapsanan senaryolar: kullanıcı adı/e-posta ile başarılı giriş, hatalı pa
 - **Ters vekil sunucu / TLS sonlandırma:** Production'da HTTPS bir proxy'de sonlandırılıyorsa `ForwardedHeaders` ayarlanmalıdır; aksi halde `Secure` çerezler ve HTTPS yönlendirmesi doğru çalışmaz.
 - **Data Protection anahtarları:** `Security:DataProtectionKeysPath` ayarlanmazsa anahtarlar makineye özeldir; birden çok sunucu veya konteyner yeniden başlatmalarında oturumlar düşer. Anahtarlar şimdilik şifrelenmeden saklanır (production'da disk/ACL veya anahtar kasası ile korunmalı).
 - Her istekte oturum kaydı için bir veritabanı sorgusu yapılır (son görülme zamanı dakikada en fazla bir kez yazılır). Yük arttığında önbellek eklenebilir.
-- Parola sıfırlama, e-posta doğrulama, 2FA, kayıt ve rol/izin yönetimi **yoktur**; kullanıcılar şimdilik yalnızca komut satırı aracıyla yönetilir.
+- Bu madde Faz 1 içindi: parola sıfırlama, 2FA, rol/izin yönetimi ve hesap portalı sonradan eklendi (bkz. [karar kaydı](09-karar-kaydi.md)). Herkese açık kayıt ve ayrı bir e-posta doğrulama ekranı hâlâ yoktur.
 - Geliştirme (HTTP) ortamında çerezler `Secure` değildir; bu yalnızca `localhost` içindir.
 - Tarayıcı sekmesi simgesi (`favicon.ico`) yoktur; konsolda 404 görünür (işlevsel etkisi yok).

@@ -2,7 +2,7 @@
 
 Birden fazla bağımsız okula tek bir merkezi altyapı üzerinden hizmet verecek okul yönetim platformu.
 
-> **Durum:** Faz 3 sürüyor. Kimlik doğrulama (2FA dahil), okul başvurusu ve onayı, çoklu okul üyelikleri, rol/izinler, davetler ve tanıtım sitesi hazır. Sırada hesap portalı var; öğrenci, ders programı, yoklama ve not modülleri henüz yok.
+> **Durum:** Faz 3 sürüyor. Kimlik doğrulama (2FA dahil), okul başvurusu ve onayı, çoklu okul üyelikleri, rol/izinler, davetler, tanıtım sitesi ve hesap portalı hazır. Sırada yayına hazırlık var; öğrenci, ders programı, yoklama ve not modülleri henüz yok.
 
 ## Hızlı başlangıç
 

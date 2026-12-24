@@ -2,6 +2,33 @@
 
 Çalışma oturumlarında alınan kararlar, gerekçeleri ve sıradaki işler. Yeni oturumlar en üste eklenir.
 
+## 2026-12-24: hesap portalı (`/hesap`)
+
+Kapsam [Faz 3 planında](07-faz3-analiz-ve-plan.md) kararlaştırılmıştı. Aşağıdakiler uygulama sırasında alınan kararlardır.
+
+### Kararlar
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Eski adresler | `/select-school` ve `/no-school` kaldırıldı, `/hesap`'a yönlendiriyor. Tek okullu kullanıcı yine doğrudan `/dashboard`'a gider | Yer imleri ve eski bağlantılar çalışmaya devam eder |
+| Bildirim tercihi | Ayrı tablo yerine `auth.Users.SecurityAlerts` sütunu; ekranda yalnızca "Güvenlik uyarıları" var | Tek tercih için tablo gereksiz. "Dersium haberleri" gönderimi olmadığı için gösterilmedi |
+| Doğrulanmamış e-posta | Davetler ve oturumsuz yapılmış başvurular yalnızca e-postası doğrulanmış hesaba listelenir | Adresi kanıtlamayan biri başkasının davetini göremez. E-postayla gelen şifre bağlantısını kullanmak adresi doğrular |
+| Yanlış şifre ve kod | Hesap ekranındaki hatalı denemeler de giriş kilidine sayılır (5 deneme) | Açık kalmış bir oturumdan şifre veya kod denenemesin |
+| Şifre değişimi | Diğer oturumlar kapanır, bekleyen sıfırlama bağlantıları geçersiz olur, bu cihaz açık kalır | |
+| Oturum listesi | Yalnızca "Chrome, Windows" gibi bir etiket saklanır; API oturum kimliğinin kendisini değil özetini verir | Ham User-Agent ve IP oturumda tutulmaz, kimlik sızmaz |
+| 2FA | Açmak şifre, kapatmak ve kod yenilemek geçerli kod ister. Açıkken kurulum yeniden başlatılamaz. Platform yöneticisi kapatamaz | |
+| QR kod | Sunucuda `QRCoder` (MIT) ile üretilir, sayfada SVG olarak çizilir. Testte `ZXing.Net` ile geri okunur | Kendi QR kodlayıcımızı yazmamak; CSP gevşemez, anahtar bir resim adresine girmez |
+
+### Veritabanı
+
+İki migration yalnızca sütun, indeks ve yabancı anahtar ekler: `AccountPortal` (`auth`) ve `AccountPortalApplications` (`schools`). İlki mevcut görünen adları son boşluktan ad ve soyada böler. Dolu veritabanında yükseltme `AccountMigrationTests` ile sınanır.
+
+### Açık kalanlar
+
+- Tasarım artboard'larına erişilemedi; ekranlar mevcut `ds-*` bileşenleriyle yapıldı ve artboard'larla karşılaştırılmadı.
+- E-postayı doğrulamak için ayrı bir ekran yok.
+- QR kod gerçek bir telefon uygulamasıyla denenmedi.
+
 ## 2026-12-24: sistem testleri, git/CI ve yol haritası
 
 ### Kararlar
@@ -19,7 +46,7 @@
 
 | Hata | Neden | Koruyan test |
 |---|---|---|
-| `/select-school` ve `/no-school`'da tema düğmesi kayboluyordu | Düğme, içeriği JS ile yazılan ad/e-posta alanının içindeydi | `AccountTests.Theme_button_stays_on_*` |
+| `/select-school` ve `/no-school`'da tema düğmesi kayboluyordu | Düğme, içeriği JS ile yazılan ad/e-posta alanının içindeydi | `AccountPortalUiTests` (sayfaların yerini `/hesap` aldı) |
 | Okul paneli 390 px'de yatay taşıyordu | `.ds-table-wrap` konumlandırılmadığı için mutlak konumlu gizli başlıklar kaydırma alanından çıkıyordu | `AccountTests.Signed_in_pages_have_no_horizontal_overflow_on_a_phone` |
 | Release derlemesi Linux'ta başarısızdı | Tailwind komutuna ters bölülü yol gidiyordu | CI'daki Release derlemesi |
 | `Dark_is_the_default…` testi makinenin temasına bağlıydı | Chromium artık "tercih yok" durumunu bildirmiyor | Testin kendisi düzeltildi |
@@ -31,7 +58,7 @@ Okul paneli yüklenirken "Çıkış"a basılırsa `/login` yerine `/login?expire
 ### Yol haritası
 
 1. ~~Git ve CI~~
-2. **Hesap portalı** (`/hesap`): okullarım, davet kabul/ret, başvurularım, profil, güvenlik (şifre, oturumlar, isteğe bağlı 2FA), iletişim ve bildirimler; girişten sonraki yönlendirmenin `/hesap`'a geçmesi.
+2. ~~Hesap portalı (`/hesap`)~~
 3. **Yayına hazırlık:** gerçek SMTP, HTTPS ve `ForwardedHeaders`, kalıcı Data Protection anahtarları, KVKK/Koşullar/Destek adresleri.
 4. **Belgeler:** mimari ve kimlik doğrulama belgelerinin Faz 2 ve 3'e göre güncellenmesi.
 5. **Okul modülleri:** sınıf/şube ve öğrenci kaydı; ardından ders programı, yoklama, not, duyuru. Özellikler sayfası bunların bir bölümünü şimdiden anlatıyor.

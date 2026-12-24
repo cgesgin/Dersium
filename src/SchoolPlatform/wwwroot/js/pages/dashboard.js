@@ -9,7 +9,7 @@ const P = {
   manageInvitations: 'okul.davetler.yonet',
   manageRoles: 'okul.roller.yonet',
 };
-const STATUS = { active: 'Etkin', disabled: 'Askıya alındı', revoked: 'Kaldırıldı', sent: 'Gönderildi', accepted: 'Kabul edildi', expired: 'Süresi doldu', cancelled: 'İptal edildi' };
+const STATUS = { active: 'Etkin', disabled: 'Askıya alındı', revoked: 'Kaldırıldı', sent: 'Gönderildi', accepted: 'Kabul edildi', expired: 'Süresi doldu', cancelled: 'İptal edildi', declined: 'Reddedildi' };
 
 let school = null;
 let roles = [];
@@ -34,7 +34,7 @@ function sectionError(id, result) {
 async function call(path, options) {
   const result = await apiRequest(path, options);
   if (result.status === 401) window.location.assign('/login?expired=1');
-  if (result.status === 403 && result.data?.code === 'no_active_school') window.location.assign('/select-school');
+  if (result.status === 403 && result.data?.code === 'no_active_school') window.location.assign('/hesap');
   return result;
 }
 

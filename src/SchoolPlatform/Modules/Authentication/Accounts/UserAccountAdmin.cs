@@ -25,10 +25,10 @@ internal sealed class UserAccountAdmin(
         {
             UserName = userName,
             Email = email,
-            DisplayName = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim(),
             IsActive = isActive,
             CreatedAtUtc = timeProvider.GetUtcNow(),
         };
+        user.SetFullName(displayName);
 
         var result = await userManager.CreateAsync(user, password).ConfigureAwait(false);
         if (result.Succeeded)

@@ -165,7 +165,7 @@ public sealed class ApplicationTests(PlatformApiFactory factory)
         Assert.Equal(1, accounts);
 
         using var browser = factory.CreateBrowser();
-        Assert.Equal("/select-school", (await browser.SignInAsync(existing.UserName)).Str("redirectUrl"));
+        Assert.Equal("/hesap", (await browser.SignInAsync(existing.UserName)).Str("redirectUrl"));
         var schools = (await browser.GetJsonAsync("/api/schools/memberships")).GetProperty("schools").EnumerateArray().Select(s => s.Str("name")).ToList();
         Assert.Contains(first.Name, schools);
         Assert.Contains(second.Name, schools);

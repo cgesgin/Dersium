@@ -295,6 +295,21 @@
   .ds-app { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
   .ds-app-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; height: 68px; padding: 0 24px; border-bottom: 1px solid var(--line); }
   .ds-app-main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 40px 48px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; }
+  /* ---------- hesap portalı (/hesap) ---------- */
+  .ds-account { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 40px 48px 64px; box-sizing: border-box; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; align-items: start; }
+  .ds-account-nav { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px; }
+  .ds-account-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 14px; color: var(--muted); text-decoration: none; }
+  .ds-account-nav a:hover { color: var(--text); background: var(--hover); }
+  .ds-account-nav a[aria-current="page"] { color: var(--text); font-weight: 510; background: var(--surf2); }
+  .ds-account-main { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+  .ds-account-main:focus { outline: none; }
+  .ds-account-name { color: var(--text); overflow-wrap: anywhere; }
+  .ds-account-footer { width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px 48px; box-sizing: border-box; }
+  .ds-row--wrap { flex-wrap: wrap; }
+  /* QR her temada koyu/beyaz: okuyucular kontrast ister. */
+  .ds-qr svg { display: block; width: 208px; height: 208px; border-radius: 10px; background: #FFFFFF; fill: #000000; }
+  .ds-key { margin: 0; font-family: ui-monospace, monospace; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+  .ds-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; font-family: ui-monospace, monospace; font-size: 15px; }
   .ds-section { background: var(--surf); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
   .ds-section h2 { margin: 0; font-size: 17px; font-weight: 510; letter-spacing: -0.01em; }
   .ds-section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -337,6 +352,10 @@
   .ds-card { padding: 20px; }
   .ds-app-header { height: auto; padding: 14px 16px; }
   .ds-app-main { padding: 24px 16px 40px; }
+  .ds-account { display: flex; flex-direction: column; align-items: stretch; gap: 24px; padding: 16px 16px 40px; }
+  .ds-account-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+  .ds-account-nav a { padding: 0 12px; }
+  .ds-account-footer { padding: 20px 16px; }
   .ds-section { padding: 20px; }
 }
 }

@@ -36,7 +36,7 @@ internal static class UiSteps
         await page.SignInAsync(admin.User.UserName);
         await page.ExpectPathAsync(ui, "/login/verify");
         await page.EnterCodeAsync(admin.CurrentCode());
-        await page.ExpectPathAsync(ui, "/select-school");
+        await page.ExpectPathAsync(ui, "/hesap");
         await page.Locator("#platform-block a[href='/admin']").ClickAsync();
         await page.ExpectPathAsync(ui, "/admin");
         return page;
@@ -70,4 +70,20 @@ internal static class UiSteps
     /// <summary>Answers every confirm() on the page.</summary>
     public static void AnswerDialogs(this IPage page, bool accept) =>
         page.Dialog += (_, dialog) => _ = accept ? dialog.AcceptAsync() : dialog.DismissAsync();
+
+    /// <summary>Names the widest elements that stick out, so a failure points at the cause.</summary>
+    public static async Task AssertFitsAsync(this IPage page)
+    {
+        var overflowing = await page.EvaluateAsync<string[]>("""
+            () => {
+              const width = document.documentElement.clientWidth;
+              if (document.documentElement.scrollWidth <= width) return [];
+              return [...document.querySelectorAll('body *')]
+                .filter((e) => e.getBoundingClientRect().right > width + 1 && !e.closest('.ds-table-wrap > *'))
+                .map((e) => `${e.tagName.toLowerCase()}#${e.id}.${e.className} → ${Math.round(e.getBoundingClientRect().right)}px`);
+            }
+            """);
+        Assert.True(overflowing.Length == 0, $"{page.Url} @ 390px taşıyor: {string.Join("; ", overflowing)}");
+        Assert.False(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth"), $"{page.Url} @ 390px taşıyor.");
+    }
 }

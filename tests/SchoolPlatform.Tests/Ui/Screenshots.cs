@@ -1,4 +1,5 @@
 using Microsoft.Playwright;
+using SchoolPlatform.Tests.EndToEnd;
 using SchoolPlatform.Tests.Infrastructure;
 
 namespace SchoolPlatform.Tests.Ui;
@@ -13,7 +14,7 @@ namespace SchoolPlatform.Tests.Ui;
 [Collection("ui")]
 public sealed class Screenshots(UiServer ui)
 {
-    private static readonly string[] DefaultPaths = ["/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/invite", "/two-factor"];
+    private static readonly string[] DefaultPaths = ["/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/invite"];
 
     [Fact(Explicit = true)]
     public async Task Capture()
@@ -47,6 +48,61 @@ public sealed class Screenshots(UiServer ui)
                     var name = path.Trim('/').Replace('/', '_');
                     var file = Path.Combine(folder!, $"{(name.Length == 0 ? "home" : name)}-{width}-{scheme.ToString().ToLowerInvariant()}.png");
                     await page.ScreenshotAsync(new PageScreenshotOptions { Path = file, FullPage = !isMenu });
+                }
+
+                await page.Context.CloseAsync();
+            }
+        }
+    }
+
+    /// <summary>The account portal (needs a signed-in user): empty account, full account and the two-factor setup.</summary>
+    [Fact(Explicit = true)]
+    public async Task Capture_account_portal()
+    {
+        var folder = Environment.GetEnvironmentVariable("DERSIUM_SCREENSHOTS");
+        Assert.False(string.IsNullOrWhiteSpace(folder), "Set DERSIUM_SCREENSHOTS to an output folder.");
+        Directory.CreateDirectory(folder!);
+
+        var empty = await ui.App.CreateUserWithIdAsync(displayName: "Ece Kaya");
+        var user = await ui.App.CreateUserWithIdAsync(displayName: "Ayşe Yılmaz");
+        await ui.App.ConfirmEmailAsync(user);
+        await ui.App.CreateSchoolAsync(user, "Atatürk Anadolu Lisesi");
+        foreach (var name in new[] { "Cumhuriyet Ortaokulu", "Yunus Emre İlkokulu" })
+        {
+            var school = await ui.App.CreateSchoolAsync(await ui.App.CreateUserWithIdAsync(displayName: "Can Aydın"), name);
+            if (name.StartsWith('C'))
+            {
+                await ui.App.AddMemberAsync(school.Id, user.Id, "teacher");
+            }
+            else
+            {
+                await ui.App.InviteAsync(school, user.Email, "teacher");
+            }
+        }
+
+        foreach (var (width, scheme) in new[] { (1440, ColorScheme.Dark), (1440, ColorScheme.Light), (390, ColorScheme.Dark) })
+        {
+            await CaptureAsync(empty, "empty", ["/hesap"]);
+            await CaptureAsync(user, "account", ["/hesap", "/hesap/okullar", "/hesap/basvurular", "/hesap/profil", "/hesap/iletisim", "/hesap/guvenlik"]);
+
+            async Task CaptureAsync(TestUser who, string prefix, string[] paths)
+            {
+                var page = await ui.NewPageAsync(width, 900, scheme);
+                await page.SignInAsync(who.UserName);
+                await page.ExpectPathAsync(ui, "/hesap");
+                foreach (var path in paths)
+                {
+                    await page.GotoAsync(path);
+                    await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                    if (path == "/hesap/guvenlik")
+                    {
+                        await page.Locator("#two-factor-password").FillAsync(PlatformApiFactory.TestPassword);
+                        await page.Locator("#two-factor-start [type=submit]").ClickAsync();
+                        await page.Locator("#two-factor-qr svg").WaitForAsync();
+                    }
+
+                    var file = $"{prefix}{path.Replace('/', '_')}-{width}-{scheme.ToString().ToLowerInvariant()}.png";
+                    await page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(folder!, file), FullPage = true });
                 }
 
                 await page.Context.CloseAsync();

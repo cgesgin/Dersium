@@ -150,6 +150,7 @@ internal sealed partial class PasswordResetService(
         user.PasswordHash = userManager.PasswordHasher.HashPassword(user, password);
         user.LockoutEnd = null;
         user.AccessFailedCount = 0;
+        user.EmailConfirmed = true; // the single-use link was only sent to this address
         // Rotating the security stamp invalidates cookies issued before the change.
         await userManager.UpdateSecurityStampAsync(user).ConfigureAwait(false);
         await sessions.RevokeAllAsync(user.Id).ConfigureAwait(false);

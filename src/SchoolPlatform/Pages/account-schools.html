@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <title>Okullarım — Dersium</title>
+<!--#include account-head -->
+</head>
+<body>
+  <div class="ds-app">
+<!--#include account-header -->
+    <div class="ds-account">
+      <nav class="ds-account-nav" aria-label="Hesap bölümleri"><!--#slot account-nav --></nav>
+      <main class="ds-account-main" id="content" tabindex="-1">
+        <div class="ds-heading">
+          <h1 class="ds-title" id="page-title">Okullarım</h1>
+          <p class="ds-lead">Üyesi olduğunuz okullar ve size gönderilen davetler.</p>
+        </div>
+        <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+        <section class="ds-section" id="invitations-section" aria-labelledby="invitations-title" hidden>
+          <h2 id="invitations-title">Bekleyen davetler</h2>
+          <ul class="ds-rows" id="invitation-list"></ul>
+        </section>
+        <p class="ds-note" id="unverified-note" hidden>E-posta adresiniz henüz doğrulanmadığı için davetler burada listelenmiyor. Daveti e-postanızdaki bağlantıdan kabul edebilirsiniz.</p>
+        <section class="ds-section" id="schools-section" aria-labelledby="schools-title" hidden>
+          <h2 id="schools-title">Okullarım</h2>
+          <ul class="ds-rows" id="school-list"></ul>
+        </section>
+        <section class="ds-section" id="empty-state" aria-labelledby="empty-title" hidden>
+          <h2 id="empty-title">Hesabınız henüz bir okula bağlı değil</h2>
+          <ol class="ds-numlist ds-numlist--1">
+            <li class="ds-numrow"><span class="ds-numrow-num">01</span><span class="ds-numrow-body"><span class="ds-numrow-title">Okulunuzdan davet isteyin</span><span class="ds-numrow-text">Okul yöneticiniz hesabınızdaki e-posta adresine davet gönderebilir.</span></span></li>
+            <li class="ds-numrow"><span class="ds-numrow-num">02</span><span class="ds-numrow-body"><span class="ds-numrow-title">Daveti kabul edin</span><span class="ds-numrow-text">E-postadaki bağlantıyı açın ya da daveti bu sayfada kabul edin.</span></span></li>
+            <li class="ds-numrow"><span class="ds-numrow-num">03</span><span class="ds-numrow-body"><span class="ds-numrow-title">Okulunuz Dersium’da değilse</span><span class="ds-numrow-text">Okul adına yetkili kişi başvuru yapabilir.</span></span></li>
+          </ol>
+          <div><a class="ds-btn ds-btn--md ds-btn-secondary" href="/apply">Okul başvurusu yap</a></div>
+        </section>
+      </main>
+    </div>
+<!--#include account-footer -->
+  </div>
+
+  <script type="module" src="/js/pages/account-schools.js"></script>
+</body>
+</html>

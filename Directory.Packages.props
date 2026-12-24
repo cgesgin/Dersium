@@ -7,6 +7,8 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <!-- İki aşamalı doğrulama kurulumundaki QR kod (MIT; başka bağımlılığı yok). -->
+    <PackageVersion Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
   <ItemGroup Label="Test">
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
@@ -15,5 +17,7 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <!-- Tarayıcı testleri (yalnızca test projesi): kurulu Microsoft Edge kullanılır, tarayıcı indirilmez. -->
     <PackageVersion Include="Microsoft.Playwright" Version="1.66.1" />
+    <!-- QR kodun gerçekten okunabildiğini bağımsız bir çözücüyle doğrular. -->
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>
 </Project>

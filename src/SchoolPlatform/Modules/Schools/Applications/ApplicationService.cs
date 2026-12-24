@@ -12,6 +12,9 @@ namespace SchoolPlatform.Modules.Schools.Applications;
 
 public sealed record SubmittedApplication(string Number, string Status, DateTimeOffset SubmittedAtUtc);
 
+public sealed record OwnApplication(
+    string Number, string SchoolName, string Il, string Ilce, string Status, DateTimeOffset SubmittedAtUtc, DateTimeOffset StatusChangedAtUtc, string? Note);
+
 internal sealed record SubmitOutcome(SubmittedApplication? Application, IReadOnlyDictionary<string, string[]>? Errors);
 
 /// <summary>Public side of school applications: per-step validation and the final submission.</summary>
@@ -37,7 +40,7 @@ internal sealed partial class ApplicationService(
         return errors;
     }
 
-    public async Task<SubmitOutcome> SubmitAsync(ApplicationForm form)
+    public async Task<SubmitOutcome> SubmitAsync(ApplicationForm form, Guid? submittedByUserId = null)
     {
         ArgumentNullException.ThrowIfNull(form);
         if (form.SubmissionKey is not Guid key || key == Guid.Empty)
@@ -77,6 +80,7 @@ internal sealed partial class ApplicationService(
             ContactTitle = form.ContactTitle!.Trim(),
             ContactEmail = form.ContactEmail!.Trim(),
             ContactPhone = ContactFormats.NormalizePhone(form.ContactPhone)!,
+            SubmittedByUserId = submittedByUserId,
             KvkkAcceptedAtUtc = now,
             SubmissionKey = key,
             Status = ApplicationStatus.Received,
@@ -132,6 +136,23 @@ internal sealed partial class ApplicationService(
             await events.RecordAsync(SecurityEventTypes.EmailDeliveryFailed, null, details: subject).ConfigureAwait(false);
             return false;
         }
+    }
+
+    /// <summary>
+    /// The user's own applications: sent while signed in, or addressed to the account's VERIFIED email
+    /// (an unverified address proves nothing about who sent the application).
+    /// </summary>
+    public async Task<IReadOnlyList<OwnApplication>> ListForUserAsync(UserAccountInfo user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        var email = user.EmailConfirmed ? user.Email : null;
+        var rows = await db.Applications.AsNoTracking()
+            .Where(a => a.SubmittedByUserId == user.Id || (email != null && a.ContactEmail == email))
+            .OrderByDescending(a => a.SubmittedAtUtc).Take(100).ToListAsync().ConfigureAwait(false);
+        return rows.Select(a => new OwnApplication(
+            a.Number, a.SchoolName, a.Il, a.Ilce, StatusKey(a.Status), a.SubmittedAtUtc, a.StatusChangedAtUtc,
+            // The note is written for the applicant only when the application is rejected (it is in that email).
+            a.Status == ApplicationStatus.Rejected ? a.DecisionNote : null)).ToList();
     }
 
     private static SubmittedApplication ToSubmitted(SchoolApplication application) =>

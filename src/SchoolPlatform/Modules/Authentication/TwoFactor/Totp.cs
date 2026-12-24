@@ -107,7 +107,7 @@ internal static class Totp
         return [.. output];
     }
 
-    /// <summary>otpauth:// URI for authenticator apps (shown only in the operator CLI).</summary>
+    /// <summary>otpauth:// URI for authenticator apps (operator CLI and the user's own security page).</summary>
     public static string ProvisioningUri(string issuer, string accountName, string base32Secret) =>
         $"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(accountName)}" +
         $"?secret={base32Secret}&issuer={Uri.EscapeDataString(issuer)}&algorithm=SHA1&digits={Digits}&period={StepSeconds}";

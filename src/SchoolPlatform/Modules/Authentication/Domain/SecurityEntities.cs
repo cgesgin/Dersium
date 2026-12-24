@@ -25,7 +25,7 @@ public sealed class PlatformRoleAssignment
 
 /// <summary>
 /// TOTP (RFC 6238) authenticator of a user. The shared secret is stored encrypted with
-/// ASP.NET Core Data Protection; it is never returned by any HTTP endpoint.
+/// ASP.NET Core Data Protection. It is returned once, to its own user, while setup is pending.
 /// </summary>
 public sealed class UserTwoFactor
 {

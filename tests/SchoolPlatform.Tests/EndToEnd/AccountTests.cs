@@ -47,7 +47,7 @@ public sealed class AccountTests(UiServer ui)
         await page.Locator("#toggle-recovery").ClickAsync();
         await page.Locator("#recovery-code").FillAsync(admin.RecoveryCodes[0]);
         await page.Locator("#submit-button").ClickAsync();
-        await page.ExpectPathAsync(ui, "/select-school");
+        await page.ExpectPathAsync(ui, "/hesap");
         await page.Context.CloseAsync();
     }
 
@@ -89,36 +89,6 @@ public sealed class AccountTests(UiServer ui)
     }
 
     [Fact]
-    public async Task Theme_button_stays_on_the_school_selection_page()
-    {
-        var user = await ui.App.CreateUserWithIdAsync(displayName: "Tema Deneme");
-        foreach (var _ in Enumerable.Range(0, 2))
-        {
-            var school = await ui.App.CreateSchoolAsync(await ui.App.CreateUserWithIdAsync());
-            await ui.App.AddMemberAsync(school.Id, user.Id, "teacher");
-        }
-
-        var page = await ui.NewPageAsync();
-        await page.SignInAsync(user.UserName);
-        await page.ExpectPathAsync(ui, "/select-school");
-        await Expect(page.Locator("#user-name")).ToContainTextAsync("Tema Deneme");
-        await Expect(page.Locator("[data-theme-toggle]")).ToBeVisibleAsync();
-        await page.Context.CloseAsync();
-    }
-
-    [Fact]
-    public async Task Theme_button_stays_on_the_no_school_page()
-    {
-        var user = await ui.App.CreateUserWithIdAsync();
-        var page = await ui.NewPageAsync();
-        await page.SignInAsync(user.UserName);
-        await page.ExpectPathAsync(ui, "/no-school");
-        await Expect(page.Locator("#user-email")).ToContainTextAsync(user.Email);
-        await Expect(page.Locator("[data-theme-toggle]")).ToBeVisibleAsync();
-        await page.Context.CloseAsync();
-    }
-
-    [Fact]
     public async Task Signed_in_pages_have_no_horizontal_overflow_on_a_phone()
     {
         var user = await ui.App.CreateUserWithIdAsync();
@@ -127,33 +97,17 @@ public sealed class AccountTests(UiServer ui)
         await ui.App.AddMemberAsync(second.Id, user.Id, "teacher");
         var page = await ui.NewPageAsync(width: 390, height: 844);
         await page.SignInAsync(user.UserName);
-        await page.ExpectPathAsync(ui, "/select-school");
+        await page.ExpectPathAsync(ui, "/hesap");
         await Expect(page.Locator("#school-list button")).ToHaveCountAsync(2);
-        await AssertFitsAsync(page);
+        await page.AssertFitsAsync();
 
         // The owner's panel is the widest one: every section and every management column is shown.
         await page.GetByRole(AriaRole.Button, new() { Name = $"{owned.Name} okulunu seç" }).ClickAsync();
         await page.ExpectPathAsync(ui, "/dashboard");
         await Expect(page.Locator("#members-body tr").First).ToBeVisibleAsync();
         await Expect(page.Locator("#invitations-section")).ToBeVisibleAsync();
-        await AssertFitsAsync(page);
+        await page.AssertFitsAsync();
         await page.Context.CloseAsync();
-    }
-
-    /// <summary>Names the widest elements that stick out, so a failure points at the cause.</summary>
-    private static async Task AssertFitsAsync(IPage page)
-    {
-        var overflowing = await page.EvaluateAsync<string[]>("""
-            () => {
-              const width = document.documentElement.clientWidth;
-              if (document.documentElement.scrollWidth <= width) return [];
-              return [...document.querySelectorAll('body *')]
-                .filter((e) => e.getBoundingClientRect().right > width + 1 && !e.closest('.ds-table-wrap > *'))
-                .map((e) => `${e.tagName.toLowerCase()}#${e.id}.${e.className} → ${Math.round(e.getBoundingClientRect().right)}px`);
-            }
-            """);
-        Assert.True(overflowing.Length == 0, $"{page.Url} @ 390px taşıyor: {string.Join("; ", overflowing)}");
-        Assert.False(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth"), $"{page.Url} @ 390px taşıyor.");
     }
 
     /// <summary>The reset email may be sent after the (always identical) response.</summary>
