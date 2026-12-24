@@ -16,7 +16,8 @@ Kapsam [Faz 3 planında](07-faz3-analiz-ve-plan.md) kararlaştırılmıştı. A�
 | Yanlış şifre ve kod | Hesap ekranındaki hatalı denemeler de giriş kilidine sayılır (5 deneme) | Açık kalmış bir oturumdan şifre veya kod denenemesin |
 | Şifre değişimi | Diğer oturumlar kapanır, bekleyen sıfırlama bağlantıları geçersiz olur, bu cihaz açık kalır | |
 | Oturum listesi | Yalnızca "Chrome, Windows" gibi bir etiket saklanır; API oturum kimliğinin kendisini değil özetini verir | Ham User-Agent ve IP oturumda tutulmaz, kimlik sızmaz |
-| 2FA | Açmak şifre, kapatmak ve kod yenilemek geçerli kod ister. Açıkken kurulum yeniden başlatılamaz. Platform yöneticisi kapatamaz | |
+| 2FA | Açmak şifre, kapatmak ve kod yenilemek geçerli kod ister. Açıkken kurulum yeniden başlatılamaz. Açılınca diğer oturumlar kapanır. Platform yöneticisi kapatamaz; henüz kurulmamışsa buradan da kuramaz, yalnızca komut satırından kurulur | Rolden önce açılmış bir oturumla yönetici doğrulaması kurulamasın |
+| Uyarıları kapatmak | Kapatma işleminin kendisi her zaman e-postayla bildirilir | Ele geçirilmiş bir oturum uyarıları sessizce susturamasın |
 | QR kod | Sunucuda `QRCoder` (MIT) ile üretilir, sayfada SVG olarak çizilir. Testte `ZXing.Net` ile geri okunur | Kendi QR kodlayıcımızı yazmamak; CSP gevşemez, anahtar bir resim adresine girmez |
 
 ### Veritabanı

@@ -139,7 +139,7 @@ internal static class AccountEndpoints
         group.MapPost("/two-factor/confirm", async (TwoFactorRequest? request, HttpContext http, AccountPortalService account) =>
         {
             var user = await UserAsync(http, account).ConfigureAwait(false);
-            var (outcome, codes) = await account.ConfirmTwoFactorAsync(user, request?.Code ?? string.Empty).ConfigureAwait(false);
+            var (outcome, codes) = await account.ConfirmTwoFactorAsync(user, http.GetCurrentSession()!.SessionId, request?.Code ?? string.Empty).ConfigureAwait(false);
             return Problem(outcome) ?? Results.Ok(new RecoveryCodesResponse(codes!));
         }).RequireAntiforgeryToken();
 
@@ -175,6 +175,8 @@ internal static class AccountEndpoints
             "İki aşamalı doğrulama zaten açık."),
         AccountError.TwoFactorNotEnabled => ApiResults.Problem(StatusCodes.Status409Conflict, "two_factor_not_enabled",
             "İki aşamalı doğrulama açık değil."),
+        AccountError.TwoFactorSetupByOperator => ApiResults.Problem(StatusCodes.Status403Forbidden, "two_factor_setup_required",
+            "Yönetici hesaplarında doğrulama uygulamasını platform işletmecisi kurar."),
         _ => ApiResults.Problem(StatusCodes.Status409Conflict, "two_factor_mandatory",
             "Platform yöneticileri iki aşamalı doğrulamayı kapatamaz."),
     };

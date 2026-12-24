@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SchoolPlatform.Modules.Authentication.Accounts;
 using SchoolPlatform.Modules.Authentication.Persistence;
 using SchoolPlatform.Modules.Authentication.TwoFactor;
 using SchoolPlatform.Tests.Infrastructure;
@@ -253,6 +254,81 @@ public sealed class AccountSecurityTests(PlatformApiFactory factory)
 
         Assert.Equal("two_factor_mandatory", await off.ProblemCodeAsync());
         Assert.True((await browser.GetJsonAsync("/api/account/two-factor")).GetProperty("required").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Password_change_does_not_reset_the_count_of_wrong_codes()
+    {
+        var (_, browser) = await SignedInAsync();
+        await EnableAsync(browser);
+        await SendWrongCodesAsync(browser, "disable", 4);
+        using (var change = await ChangePasswordAsync(browser, PlatformApiFactory.TestPassword, NewPassword))
+        {
+            Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
+        }
+
+        Assert.Equal("account_locked", await SendWrongCodesAsync(browser, "disable", 1));
+        browser.Dispose();
+    }
+
+    [Fact]
+    public async Task Wrong_setup_codes_lock_the_account()
+    {
+        var (_, browser) = await SignedInAsync();
+        using (var setup = await browser.PostAsync("/api/account/two-factor/setup", new { password = PlatformApiFactory.TestPassword }))
+        {
+            await setup.ExpectAsync(HttpStatusCode.OK);
+        }
+
+        Assert.Equal("account_locked", await SendWrongCodesAsync(browser, "confirm", 5));
+        browser.Dispose();
+    }
+
+    [Fact]
+    public async Task Turning_two_factor_on_ends_the_other_sessions()
+    {
+        var (user, browser) = await SignedInAsync();
+        using var other = factory.CreateBrowser();
+        await other.SignInAsync(user.UserName);
+
+        await EnableAsync(browser);
+
+        Assert.False((await other.GetStatusAsync()).GetProperty("isAuthenticated").GetBoolean());
+        Assert.True((await browser.GetStatusAsync()).GetProperty("isAuthenticated").GetBoolean());
+        browser.Dispose();
+    }
+
+    /// <summary>The mandatory authenticator of an administrator is set up by the operator, not from a session that predates the role.</summary>
+    [Fact]
+    public async Task New_platform_administrator_cannot_enrol_from_an_older_session()
+    {
+        var (user, browser) = await SignedInAsync();
+        byte[] secret;
+        using (var early = await browser.PostAsync("/api/account/two-factor/setup", new { password = PlatformApiFactory.TestPassword }))
+        {
+            secret = Totp.FromBase32((await early.ExpectAsync(HttpStatusCode.OK)).Str("secret")!);
+        }
+
+        await factory.WithServicesAsync(s => s.GetRequiredService<UserAccountAdmin>().GrantPlatformAdminAsync(user.UserName));
+
+        using var setup = await browser.PostAsync("/api/account/two-factor/setup", new { password = PlatformApiFactory.TestPassword });
+        using var confirm = await browser.PostAsync("/api/account/two-factor/confirm", new { code = Code(secret, 0) });
+        Assert.Equal("two_factor_setup_required", await setup.ProblemCodeAsync());
+        Assert.Equal("two_factor_setup_required", await confirm.ProblemCodeAsync());
+        browser.Dispose();
+    }
+
+    /// <summary>Sends codes that can never be valid (letters) and returns the last problem code.</summary>
+    private static async Task<string?> SendWrongCodesAsync(TestBrowser browser, string action, int count)
+    {
+        string? last = null;
+        for (var i = 0; i < count; i++)
+        {
+            using var response = await browser.PostAsync($"/api/account/two-factor/{action}", new { code = "abcdef" });
+            last = await response.ProblemCodeAsync();
+        }
+
+        return last;
     }
 
     private async Task<(TestUser User, TestBrowser Browser)> SignedInAsync()

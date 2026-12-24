@@ -81,14 +81,14 @@ public sealed class AccountPortalTests(PlatformApiFactory factory)
             Assert.True((await bad.ExpectAsync(HttpStatusCode.BadRequest)).GetProperty("errors").TryGetProperty("phone", out _));
         }
 
-        // Alerts are off: a password change sends no email.
+        // Turning alerts off is itself announced (a stolen session cannot do it silently); a later change is not.
         using (var change = await browser.PostAsync("/api/account/password",
                    new { currentPassword = PlatformApiFactory.TestPassword, password = "Yepyeni-sifre-1", passwordConfirm = "Yepyeni-sifre-1" }))
         {
             Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
         }
 
-        Assert.Empty(factory.Mail.To(user.Email));
+        Assert.Contains("uyarıları kapatıldı", Assert.Single(factory.Mail.To(user.Email)).Subject, StringComparison.Ordinal);
         browser.Dispose();
     }
 

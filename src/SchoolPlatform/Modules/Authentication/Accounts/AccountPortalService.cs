@@ -20,6 +20,9 @@ internal enum AccountError
     TwoFactorAlreadyEnabled,
     TwoFactorNotEnabled,
     TwoFactorMandatory,
+
+    /// <summary>Platform administrator without an authenticator: only the operator sets it up.</summary>
+    TwoFactorSetupByOperator,
 }
 
 internal sealed record AccountOutcome(AccountError Error, IReadOnlyDictionary<string, string[]>? Errors = null)
@@ -88,10 +91,18 @@ internal sealed partial class AccountPortalService(
             }
         }
 
+        var alertsTurnedOff = user.SecurityAlerts && !securityAlerts;
         user.PhoneNumber = normalized;
         user.SecurityAlerts = securityAlerts;
         await SaveAsync(user).ConfigureAwait(false);
         await events.RecordAsync(SecurityEventTypes.ProfileChanged, user.Id, details: "contact").ConfigureAwait(false);
+        if (alertsTurnedOff)
+        {
+            // Always sent: otherwise a stolen session could silence every later warning.
+            await SendAlertAsync(user, "Dersium güvenlik uyarıları kapatıldı", "Dersium hesabınızda güvenlik uyarısı e-postaları kapatıldı.")
+                .ConfigureAwait(false);
+        }
+
         return AccountOutcome.Success;
     }
 
@@ -113,7 +124,7 @@ internal sealed partial class AccountPortalService(
         }
 
         user.PasswordHash = userManager.PasswordHasher.HashPassword(user, newPassword);
-        user.AccessFailedCount = 0;
+        // AccessFailedCount stays: resetting it would allow unlimited guesses at the two-factor code.
         // Saves the new hash together with a new security stamp (older cookies stop validating).
         EnsureSucceeded(await userManager.UpdateSecurityStampAsync(user).ConfigureAwait(false));
 
@@ -139,25 +150,43 @@ internal sealed partial class AccountPortalService(
             return (new AccountOutcome(AccountError.TwoFactorAlreadyEnabled), null);
         }
 
+        if (await platformRoles.IsPlatformAdminAsync(user.Id).ConfigureAwait(false))
+        {
+            return (new AccountOutcome(AccountError.TwoFactorSetupByOperator), null);
+        }
+
         var confirmed = await ConfirmPasswordAsync(user, password, "password", "Şifreniz hatalı.").ConfigureAwait(false);
         return confirmed.Error != AccountError.None
             ? (confirmed, null)
             : (AccountOutcome.Success, await twoFactor.BeginSetupAsync(user.Id, user.Email ?? user.UserName!).ConfigureAwait(false));
     }
 
-    public async Task<(AccountOutcome Outcome, IReadOnlyList<string>? RecoveryCodes)> ConfirmTwoFactorAsync(ApplicationUser user, string code)
+    public async Task<(AccountOutcome Outcome, IReadOnlyList<string>? RecoveryCodes)> ConfirmTwoFactorAsync(
+        ApplicationUser user, string sessionId, string code)
     {
         if (await twoFactor.IsEnabledAsync(user.Id).ConfigureAwait(false))
         {
             return (new AccountOutcome(AccountError.TwoFactorAlreadyEnabled), null);
         }
 
+        if (await platformRoles.IsPlatformAdminAsync(user.Id).ConfigureAwait(false))
+        {
+            return (new AccountOutcome(AccountError.TwoFactorSetupByOperator), null);
+        }
+
+        if (await userManager.IsLockedOutAsync(user).ConfigureAwait(false))
+        {
+            return (new AccountOutcome(AccountError.LockedOut), null);
+        }
+
         var codes = await twoFactor.ConfirmSetupAsync(user.Id, code).ConfigureAwait(false);
         if (codes is null)
         {
-            return (new AccountOutcome(AccountError.InvalidCode), null);
+            return (await FailedAttemptAsync(user, "account_code", new AccountOutcome(AccountError.InvalidCode)).ConfigureAwait(false), null);
         }
 
+        // Sessions opened with only the password do not survive.
+        await sessions.RevokeOthersAsync(user.Id, sessionId).ConfigureAwait(false);
         await NotifyAsync(user, "Dersium iki aşamalı doğrulama açıldı", "Dersium hesabınızda iki aşamalı doğrulama açıldı.").ConfigureAwait(false);
         return (AccountOutcome.Success, codes);
     }
@@ -229,9 +258,12 @@ internal sealed partial class AccountPortalService(
     }
 
     /// <summary>The change is already done: a failed notification is recorded, not reported as a failed change.</summary>
-    private async Task NotifyAsync(ApplicationUser user, string subject, string text)
+    private Task NotifyAsync(ApplicationUser user, string subject, string text) =>
+        user.SecurityAlerts ? SendAlertAsync(user, subject, text) : Task.CompletedTask;
+
+    private async Task SendAlertAsync(ApplicationUser user, string subject, string text)
     {
-        if (!user.SecurityAlerts || string.IsNullOrEmpty(user.Email))
+        if (string.IsNullOrEmpty(user.Email))
         {
             return;
         }

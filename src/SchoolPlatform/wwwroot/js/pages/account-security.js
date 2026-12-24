@@ -107,6 +107,7 @@ confirmForm.addEventListener('submit', async (event) => {
   if (!result) return;
   byId('two-factor-state').textContent = 'Açık';
   showRecoveryCodes(result.data.recoveryCodes);
+  await loadSessions(); // the other sessions were ended
 });
 
 byId('two-factor-cancel').addEventListener('click', () => showStep('off'));
