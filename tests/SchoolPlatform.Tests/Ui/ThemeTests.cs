@@ -19,7 +19,9 @@ public sealed class ThemeTests(UiServer ui)
     [Fact]
     public async Task Dark_is_the_default_when_nothing_is_chosen()
     {
-        var page = await ui.NewPageAsync(colorScheme: ColorScheme.NoPreference);
+        // Current Chromium always reports light or dark (from the machine), so "no preference" is simulated.
+        var page = await ui.NewPageAsync();
+        await page.AddInitScriptAsync("window.matchMedia = () => ({ matches: false, addEventListener() {} });");
         await page.GotoAsync("/login");
 
         Assert.Equal("dark", await ThemeAsync(page));
