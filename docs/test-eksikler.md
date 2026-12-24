@@ -1,5 +1,7 @@
 # Eksik ve tamamlanmamış testler
 
+> **Güncelleme (2026-12-24):** `EndToEnd/` sistem testleri eklendi. Aşağıdakilerden şunlar artık otomatik test ediliyor: süresi dolmuş 2FA, aynı başvurunun ve aynı davetin eşzamanlı gönderimi, yarım kalan okul kurulumunun `provision` ile tamamlanması, giriş hız sınırı, uç noktaların CSRF koruması (`CsrfCoverageTests`). Tarayıcıda: başvuru → onay → etkinleştirme → davet → yeni üye zinciri, reddetme, rol oluşturma/düzenleme, üye askıya alma, okul değiştirme, mevcut hesapla davet kabulü; 390 px'de okul seçimi ve okul paneli. Kalan maddeler geçerlidir.
+
 Tarih: 2026-12-18. Dal: `feature/authentication` (commit edilmedi).
 
 Test aşaması kullanıcının isteği üzerine bu noktada kapatıldı. Aşağıdaki maddeler **çalıştırılmadı ya da yalnızca kısmen doğrulandı**. Yapılan ve geçen testler için bkz. [test-raporu.md](test-raporu.md).

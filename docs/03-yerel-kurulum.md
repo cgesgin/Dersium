@@ -87,7 +87,11 @@ dotnet test                 # tüm testler (Debug)
 dotnet test -c Release
 ```
 
-Testler SQL Server gerektirir (varsayılan `.\SQLEXPRESS`, Windows kimlik doğrulaması; değiştirmek için `SCHOOLPLATFORM_TEST_SQLSERVER` ortam değişkeni). Her çalıştırma geçici bir `SchoolPlatform_Test_<guid>` veritabanı oluşturup sonunda siler. `global.json` içinde `dotnet test` için Microsoft.Testing.Platform çalıştırıcısı seçilidir. Ayrıntılar: [Kimlik doğrulama › Otomatik testler](06-kimlik-dogrulama.md#68-otomatik-testler).
+Testler SQL Server gerektirir (varsayılan `.\SQLEXPRESS`, Windows kimlik doğrulaması; değiştirmek için `SCHOOLPLATFORM_TEST_SQLSERVER` ortam değişkeni). Her çalıştırma geçici bir `SchoolPlatform_Test_<guid>` veritabanı oluşturup sonunda siler. Tarayıcı testleri kurulu Microsoft Edge'i, yoksa Google Chrome'u kullanır (`DERSIUM_TEST_BROWSER=msedge|chrome` ile zorlanabilir). Uçtan uca sistem testleri `tests/SchoolPlatform.Tests/EndToEnd/` altındadır.
+
+Linux'ta Windows kimlik doğrulaması olmadığından bağlantı dizesi parolayla verilir (`Server=localhost,1433;User Id=...;Password=...;TrustServerCertificate=True`). Parolayı depoya yazmayın.
+
+ `global.json` içinde `dotnet test` için Microsoft.Testing.Platform çalıştırıcısı seçilidir. Ayrıntılar: [Kimlik doğrulama › Otomatik testler](06-kimlik-dogrulama.md#68-otomatik-testler).
 
 ## 3.5 Betikler (`scripts/`)
 

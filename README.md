@@ -2,14 +2,16 @@
 
 Birden fazla bağımsız okula tek bir merkezi altyapı üzerinden hizmet verecek okul yönetim platformu.
 
-> **Durum:** Faz 1 – Kimlik doğrulama (ASP.NET Core Identity, çerez tabanlı giriş/çıkış, giriş sayfası ve geçici panel). Okul, öğrenci, rol/izin gibi iş modülleri henüz yoktur.
+> **Durum:** Faz 3 sürüyor. Kimlik doğrulama (2FA dahil), okul başvurusu ve onayı, çoklu okul üyelikleri, rol/izinler, davetler ve tanıtım sitesi hazır. Sırada hesap portalı var; öğrenci, ders programı, yoklama ve not modülleri henüz yok.
 
 ## Hızlı başlangıç
 
 ```powershell
 .\scripts\install-tailwind.ps1   # bir kez: Tailwind CLI'yi tools/bin altına indirir
 dotnet tool restore              # bir kez: dotnet-ef
-dotnet ef database update --project src/SchoolPlatform --context AuthDbContext   # kimlik tabloları
+dotnet ef database update --project src/SchoolPlatform --context AuthDbContext      # kimlik tabloları
+dotnet ef database update --project src/SchoolPlatform --context SchoolsDbContext   # okullar, üyelikler, başvurular
+dotnet ef database update --project src/SchoolPlatform --context SiteDbContext      # iletişim mesajları
 dotnet run --project src/SchoolPlatform -- users create --username admin --email admin@ornek.com   # ilk kullanıcı
 .\scripts\run.ps1                # derler, CSS'i üretir ve uygulamayı başlatır
 dotnet test                      # otomatik testler (SQL Server gerekir)
@@ -38,3 +40,6 @@ Tek bir ASP.NET Core projesinden oluşan **modüler monolit**: sunucu kodu ve st
 4. [MSSQL yapılandırması](docs/04-mssql-yapilandirma.md)
 5. [Git dal (branch) iş akışı](docs/05-git-is-akisi.md)
 6. [Kimlik doğrulama](docs/06-kimlik-dogrulama.md)
+7. [Faz 3 analizi ve planı](docs/07-faz3-analiz-ve-plan.md)
+8. [Tanıtım sitesi](docs/08-tanitim-sitesi.md)
+9. [Karar kaydı ve yol haritası](docs/09-karar-kaydi.md)
