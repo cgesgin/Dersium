@@ -1,6 +1,6 @@
 # Eksik ve tamamlanmamış testler
 
-> **Güncelleme (2026-12-24):** `EndToEnd/` sistem testleri eklendi. Aşağıdakilerden şunlar artık otomatik test ediliyor: süresi dolmuş 2FA, aynı başvurunun ve aynı davetin eşzamanlı gönderimi, yarım kalan okul kurulumunun `provision` ile tamamlanması, giriş hız sınırı, uç noktaların CSRF koruması (`CsrfCoverageTests`). Tarayıcıda: başvuru → onay → etkinleştirme → davet → yeni üye zinciri, reddetme, rol oluşturma/düzenleme, üye askıya alma, okul değiştirme, mevcut hesapla davet kabulü; 390 px'de okul seçimi ve okul paneli. Kalan maddeler geçerlidir.
+> **Güncelleme (2026-12-24):** `EndToEnd/` sistem testleri eklendi. Aşağıdakilerden şunlar artık otomatik test ediliyor: süresi dolmuş 2FA, aynı başvurunun ve aynı davetin eşzamanlı gönderimi, yarım kalan okul kurulumunun `provision` ile tamamlanması, giriş hız sınırı, uç noktaların CSRF koruması (`CsrfCoverageTests`). Tarayıcıda: başvuru → onay → etkinleştirme → davet → yeni üye zinciri, reddetme, rol oluşturma/düzenleme, üye askıya alma, okul değiştirme, mevcut hesapla davet kabulü; 390 px'de hesap portalı ve okul paneli; hesap portalında şifre değişimi, oturum kapatma, 2FA kurma/kapatma, davet kabul/ret. Kalan maddeler geçerlidir.
 
 Tarih: 2026-12-18. Dal: `feature/authentication` (commit edilmedi).
 
@@ -16,7 +16,7 @@ Test aşaması kullanıcının isteği üzerine bu noktada kapatıldı. Aşağı
 | Davet: yeni hesap + e-posta | Yeni kullanıcı yolunda e-posta uyuşmazlığı | Mevcut kullanıcı yolu test edildi (`invitation_email_mismatch`). Yeni hesapta e-posta davetten sabit geliyor; ayrı test yok. |
 | CSRF | Faz 2'de eklenen **her** POST/PUT/DELETE uç noktası için CSRF belirteci olmadan reddedilme | CSRF ara katmanı genel. Faz 1 testleri bunu doğruluyor; yeni uç noktalar tek tek denenmedi. |
 | Güvenlik olay kaydı | Her olay türünün (giriş, çıkış, 2FA, okul değişimi, davet kabulü, hesap durumu) kayda düştüğü ve hassas veri içermediği | Yalnızca `password_reset.email_failed` olayı test edildi. |
-| Kayıt saklama | Güvenlik kayıtlarının saklama süresi ve temizliği | Otomatik temizlik işi henüz yok (bkz. sınırlamalar). |
+| Kayıt saklama | Güvenlik kayıtlarının saklama süresi ve temizliği | Temizlik `ExpiredSessionCleanupService` içinde var; testi yok. |
 | Hız sınırı | Herkese açık formlarda hız sınırı (giriş, şifremi unuttum, başvuru) | Testlerde sınır bilinçli olarak yükseltildi; ayrı test yazılmadı. |
 | Hesap durumu değişiklikleri | CLI ile pasifleştirme/kilit açma sonrası açık oturumların düşmesi | Faz 1'de giriş tarafı test edildi; Faz 2 oturum etkisi test edilmedi. |
 
@@ -31,9 +31,9 @@ Test aşaması kullanıcının isteği üzerine bu noktada kapatıldı. Aşağı
 
 ## 3. Ortam / yapılandırma doğrulamaları
 
-- **Gerçek e-posta gönderimi:** SMTP sağlayıcısıyla hiç denenmedi. Geliştirmede e-postalar `PickupDirectory` ile diske yazılıyor; testlerde sahte gönderici kullanılıyor.
-- **Production ayarları:** HTTPS altında `Secure` çerezler, `Security:DataProtectionKeysPath` ile kalıcı anahtarlar ve reverse proxy (`ForwardedHeaders`) doğrulanmadı.
-- **Gerçek doğrulama uygulaması:** TOTP, RFC 6238 test vektörüyle ve kendi hesaplayıcımızla doğrulandı. Google/Microsoft Authenticator ile QR okutma denenmedi.
+- **Gerçek e-posta gönderimi:** Gönderici, yerel bir SMTP sunucusuna karşı otomatik test ediliyor (`Deployment/SmtpDeliveryTests`). Gerçek bir SMTP sağlayıcısıyla, geçerli sertifikalı STARTTLS ve kullanıcı adı/parolayla denenmedi.
+- **Production ayarları:** `Secure` çerezler, yeniden başlatmada korunan oturum ve vekil sunucu başlıkları, uygulama ayrı bir süreçte `Production` ortamında çalıştırılarak test ediliyor (`Deployment/`). Gerçek bir vekil sunucu ve TLS sertifikasıyla denenmedi.
+- **Gerçek doğrulama uygulaması:** TOTP, RFC 6238 test vektörüyle ve kendi hesaplayıcımızla, QR kodu `ZXing.Net` ile doğrulandı. Google/Microsoft Authenticator ile QR okutma denenmedi.
 - **Yük / performans:** Her istekte üyelik yeniden doğrulaması yapılıyor; yük altında ölçülmedi.
 
 ## 4. Tamamlanmamış dokümantasyon

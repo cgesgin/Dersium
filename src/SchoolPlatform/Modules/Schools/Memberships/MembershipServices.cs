@@ -64,34 +64,25 @@ internal sealed class SchoolSelectionService(
 
 /// <summary>
 /// Where a user lands after signing in:
-/// platform administrators → school selection (with the "Yönetici Paneli" option);
+/// platform administrators → account portal (with the "Yönetici Paneli" option);
 /// exactly one active membership → that school is selected and its dashboard opens;
-/// several → school selection; none → the "no membership" page.
+/// several or none → account portal (school list, pending invitations).
 /// A safe local return URL (e.g. an invitation link) takes precedence.
 /// </summary>
 internal sealed class PostLoginNavigator(MembershipDirectory directory, SchoolSelectionService selection) : IPostLoginNavigator
 {
     public const string SchoolDashboard = "/dashboard";
-    public const string SchoolSelection = "/select-school";
-    public const string NoMembership = "/no-school";
+    public const string AccountPortal = "/hesap";
 
     public async Task<string> ResolveAsync(Guid userId, string sessionId, bool isPlatformAdmin, string? returnUrl)
     {
         var memberships = await directory.ListActiveForUserAsync(userId).ConfigureAwait(false);
-        string target;
-        if (isPlatformAdmin)
-        {
-            target = SchoolSelection;
-        }
-        else if (memberships.Count == 1)
+        var target = AccountPortal;
+        if (!isPlatformAdmin && memberships.Count == 1)
         {
             var selected = await selection.SelectAsync(new CurrentSession(sessionId, userId, null, false), memberships[0].OkulId, "auto")
                 .ConfigureAwait(false);
-            target = selected ? SchoolDashboard : NoMembership;
-        }
-        else
-        {
-            target = memberships.Count > 1 ? SchoolSelection : NoMembership;
+            target = selected ? SchoolDashboard : AccountPortal;
         }
 
         return LocalRedirect.IsLocalUrl(returnUrl) && returnUrl != SchoolDashboard ? returnUrl! : target;

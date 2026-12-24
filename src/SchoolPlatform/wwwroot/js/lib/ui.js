@@ -161,6 +161,22 @@ export function showOnly(selector, attribute, value) {
 
 const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
 
+const dayFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'Europe/Istanbul' });
+
+/** Date without the time ("16 Aralık 2026"). */
+export const formatDay = (value) => dayFormat.format(new Date(value));
+
+const relativeFormat = new Intl.RelativeTimeFormat('tr-TR', { numeric: 'auto' });
+
+/** "az önce", "5 dakika önce", "2 saat önce", "dün", "3 gün önce". */
+export function formatAgo(value) {
+  const minutes = Math.floor((Date.now() - new Date(value)) / 60000);
+  if (minutes < 1) return 'az önce';
+  if (minutes < 60) return relativeFormat.format(-minutes, 'minute');
+  if (minutes < 1440) return relativeFormat.format(-Math.floor(minutes / 60), 'hour');
+  return relativeFormat.format(-Math.floor(minutes / 1440), 'day');
+}
+
 export function formatDate(value) {
   try {
     return dateFormat.format(new Date(value));

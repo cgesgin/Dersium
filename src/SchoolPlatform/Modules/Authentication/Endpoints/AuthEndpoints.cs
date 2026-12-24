@@ -144,7 +144,7 @@ internal static class AuthEndpoints
         {
             case TwoFactorStatus.Succeeded:
                 TwoFactorCookie.Delete(httpContext, security.Value);
-                var redirect = await Navigate(httpContext, result.User!.Id, result.SessionId!, isPlatformAdmin: true, result.ReturnUrl)
+                var redirect = await Navigate(httpContext, result.User!.Id, result.SessionId!, result.IsPlatformAdmin, result.ReturnUrl)
                     .ConfigureAwait(false);
                 return TypedResults.Ok(new LoginResponse(LoginResponseStatus.SignedIn, UserSummary.From(result.User), redirect));
 
@@ -280,7 +280,7 @@ internal static class AuthEndpoints
             "Bağlantı geçersiz. Lütfen e-postanızdaki bağlantıyı eksiksiz açın veya yeni bir bağlantı isteyin."),
     };
 
-    private static ProblemHttpResult LockedOut() =>
+    internal static ProblemHttpResult LockedOut() =>
         ApiResults.Problem(StatusCodes.Status403Forbidden, "account_locked",
             "Çok sayıda hatalı deneme nedeniyle hesabınız geçici olarak kilitlendi. Lütfen daha sonra tekrar deneyin.");
 

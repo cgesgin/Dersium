@@ -28,6 +28,9 @@ public sealed class TestBrowser : IDisposable
         });
     }
 
+    /// <summary>Over an own client (e.g. a separately started server). It must not handle cookies or redirects itself.</summary>
+    public TestBrowser(HttpClient client) => this.client = client;
+
     public IReadOnlyList<SetCookieHeaderValue> LastSetCookies { get; private set; } = [];
 
     public string? GetCookie(string name) => cookies.GetValueOrDefault(name);

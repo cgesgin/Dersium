@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <title>Profil — Dersium</title>
+<!--#include account-head -->
+</head>
+<body>
+  <div class="ds-app">
+<!--#include account-header -->
+    <div class="ds-account">
+      <nav class="ds-account-nav" aria-label="Hesap menüsü"><!--#slot account-nav --></nav>
+      <main class="ds-account-main" id="content" tabindex="-1">
+        <div class="ds-heading">
+          <span class="ds-eyebrow">AYARLAR</span>
+          <h1 class="ds-title" id="page-title">Profil</h1>
+          <p class="ds-lead" id="page-lead">Kişisel bilgilerinizi yönetin.</p>
+        </div>
+        <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+        <section class="ds-section" aria-labelledby="personal-title">
+          <div class="ds-card-titles"><h2 id="personal-title">Kişisel bilgiler</h2><p class="ds-card-text">Bu bilgiler bağlı olduğunuz okullarda görünür.</p></div>
+          <form class="ds-form" id="profile-form" novalidate>
+            <p class="ds-alert" data-form-alert role="alert" hidden></p>
+            <p class="ds-success" id="saved" role="status" hidden>Profiliniz güncellendi.</p>
+            <span class="ds-avatar ds-avatar--lg" data-user-initials aria-hidden="true"></span>
+            <div class="ds-grid-2 ds-grid-2--stack">
+              <div class="ds-field" data-field><label class="ds-label" for="given-name">Ad</label><input class="ds-input" id="given-name" name="givenName" autocomplete="given-name" maxlength="100" required></div>
+              <div class="ds-field" data-field><label class="ds-label" for="family-name">Soyad</label><input class="ds-input" id="family-name" name="familyName" autocomplete="family-name" maxlength="100" required></div>
+            </div>
+            <div class="ds-grid-2 ds-grid-2--stack">
+              <div class="ds-field" data-field><label class="ds-label" for="user-name-field">Kullanıcı adı</label><input class="ds-input" id="user-name-field" autocomplete="username" aria-describedby="user-name-hint" readonly><p class="ds-hint" id="user-name-hint">Girişte e-posta yerine kullanabilirsiniz; değiştirilemez.</p></div>
+              <div class="ds-field" data-field><label class="ds-label" for="title">Unvan</label><input class="ds-input" id="title" name="title" autocomplete="organization-title" maxlength="100" aria-describedby="title-hint"><p class="ds-hint" id="title-hint">İsteğe bağlı.</p></div>
+            </div>
+            <div class="ds-row-actions"><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Değişiklikleri kaydet</button><button class="ds-btn ds-btn--md ds-btn-ghost" type="button" id="profile-cancel">Vazgeç</button></div>
+          </form>
+        </section>
+      </main>
+    </div>
+<!--#include account-footer -->
+  </div>
+
+  <script type="module" src="/js/pages/account-profile.js"></script>
+</body>
+</html>

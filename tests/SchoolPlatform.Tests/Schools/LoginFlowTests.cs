@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using System.Net;
 using SchoolPlatform.Tests.Infrastructure;
 
@@ -35,7 +36,7 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
 
         var login = await browser.SignInAsync(user.UserName); // user name login
 
-        Assert.Equal("/select-school", login.Str("redirectUrl"));
+        Assert.Equal("/hesap", login.Str("redirectUrl"));
         var memberships = await browser.GetJsonAsync("/api/schools/memberships");
         var names = memberships.GetProperty("schools").EnumerateArray().Select(s => s.Str("name")).ToList();
         Assert.Equal(2, names.Count);
@@ -55,8 +56,8 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
 
         var login = await browser.SignInAsync(user.UserName);
 
-        Assert.Equal("/no-school", login.Str("redirectUrl"));
-        using var page = await browser.GetAsync("/no-school");
+        Assert.Equal("/hesap", login.Str("redirectUrl"));
+        using var page = await browser.GetAsync("/hesap");
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
     }
 
@@ -69,7 +70,7 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
         using var browser = factory.CreateBrowser();
 
         var login = await browser.SignInAsync(user.UserName);
-        Assert.Equal("/no-school", login.Str("redirectUrl"));
+        Assert.Equal("/hesap", login.Str("redirectUrl"));
 
         using var select = await browser.PostAsync("/api/schools/select", new { okulId = school.Id });
         await select.ExpectAsync(HttpStatusCode.Forbidden);
@@ -104,7 +105,7 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
 
         using var verify = await browser.PostAsync("/api/auth/two-factor", new { code = admin.CurrentCode() });
         var verified = await verify.ExpectAsync(HttpStatusCode.OK);
-        Assert.Equal("/select-school", verified.Str("redirectUrl"));
+        Assert.Equal("/hesap", verified.Str("redirectUrl"));
         Assert.NotNull(browser.GetCookie(TestBrowser.AuthCookie));
         Assert.Null(browser.GetCookie("__Host-SchoolPlatform.2fa"));
 
@@ -162,6 +163,24 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
         await second.SignInAsync(admin.User.UserName);
         using var again = await second.PostAsync("/api/auth/two-factor", new { code = recovery });
         Assert.Equal("invalid_code", await again.ProblemCodeAsync());
+    }
+
+    [Fact]
+    public async Task Platform_admin_signs_in_with_password_only_when_the_rule_is_switched_off()
+    {
+        var admin = await factory.CreatePlatformAdminAsync(withTwoFactor: false);
+        var member = await factory.CreateUserWithIdAsync();
+        await using var app = factory.WithWebHostBuilder(b => b.UseSetting("Authentication:RequirePlatformAdminTwoFactor", "false"));
+
+        using var browser = new TestBrowser(app);
+        await browser.SignInAsync(admin.User.UserName);
+        using var allowed = await browser.GetAsync("/api/admin/applications");
+        Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+
+        using var other = new TestBrowser(app);
+        await other.SignInAsync(member.UserName);
+        using var refused = await other.GetAsync("/api/admin/applications");
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
     }
 
     [Fact]

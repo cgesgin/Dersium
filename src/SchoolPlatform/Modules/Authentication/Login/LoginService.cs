@@ -30,7 +30,6 @@ internal sealed record LoginResult(
     LoginStatus Status,
     ApplicationUser? User = null,
     string? SessionId = null,
-    bool IsPlatformAdmin = false,
     string? ChallengeToken = null);
 
 internal enum TwoFactorStatus
@@ -48,7 +47,8 @@ internal sealed record TwoFactorResult(
     TwoFactorStatus Status,
     ApplicationUser? User = null,
     string? SessionId = null,
-    string? ReturnUrl = null);
+    string? ReturnUrl = null,
+    bool IsPlatformAdmin = false);
 
 /// <summary>
 /// Credential verification and sign-in.
@@ -57,7 +57,8 @@ internal sealed record TwoFactorResult(
 /// 2. Locked account → LockedOut, without checking the password (lockout stops guessing).
 /// 3. Wrong password → failed-attempt counter; InvalidCredentials (or LockedOut once the limit is hit).
 /// 4. Correct password but inactive account → AccountInactive (only revealed with the right password).
-/// 5. Platform administrators → TOTP challenge (no session yet); others → session cookie issued.
+/// 5. Accounts with two-factor (mandatory for platform administrators) → TOTP challenge (no session yet);
+///    others → session cookie issued.
 /// </summary>
 internal sealed partial class LoginService(
     UserManager<ApplicationUser> userManager,
@@ -117,14 +118,16 @@ internal sealed partial class LoginService(
             return new LoginResult(LoginStatus.AccountInactive);
         }
 
-        if (await platformRoles.IsPlatformAdminAsync(user.Id).ConfigureAwait(false))
+        var twoFactorEnabled = await twoFactor.IsEnabledAsync(user.Id).ConfigureAwait(false);
+        if (!twoFactorEnabled && settings.Value.RequirePlatformAdminTwoFactor
+            && await platformRoles.IsPlatformAdminAsync(user.Id).ConfigureAwait(false))
         {
-            if (!await twoFactor.IsEnabledAsync(user.Id).ConfigureAwait(false))
-            {
-                await events.RecordAsync(SecurityEventTypes.TwoFactorSetupMissing, user.Id).ConfigureAwait(false);
-                return new LoginResult(LoginStatus.TwoFactorSetupRequired);
-            }
+            await events.RecordAsync(SecurityEventTypes.TwoFactorSetupMissing, user.Id).ConfigureAwait(false);
+            return new LoginResult(LoginStatus.TwoFactorSetupRequired);
+        }
 
+        if (twoFactorEnabled)
+        {
             // The password step is done, but this is NOT a session: only a short-lived,
             // single-use challenge whose token is kept in an HttpOnly cookie.
             var token = SecureTokens.Create();
@@ -217,7 +220,8 @@ internal sealed partial class LoginService(
         await userManager.ResetAccessFailedCountAsync(user).ConfigureAwait(false);
         await events.RecordAsync(SecurityEventTypes.TwoFactorSucceeded, user.Id).ConfigureAwait(false);
         var sessionId = await SignInAsync(user, challenge.RememberMe, twoFactorVerified: true).ConfigureAwait(false);
-        return new TwoFactorResult(TwoFactorStatus.Succeeded, user, sessionId, challenge.ReturnUrl);
+        return new TwoFactorResult(TwoFactorStatus.Succeeded, user, sessionId, challenge.ReturnUrl,
+            await platformRoles.IsPlatformAdminAsync(user.Id).ConfigureAwait(false));
     }
 
     /// <summary>Issues a brand-new server-side session and the authentication cookie.</summary>

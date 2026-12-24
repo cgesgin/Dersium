@@ -2,6 +2,73 @@
 
 Çalışma oturumlarında alınan kararlar, gerekçeleri ve sıradaki işler. Yeni oturumlar en üste eklenir.
 
+## 2026-12-24: yayına hazırlık
+
+Kurulum adımları ve ayarlar: [Yayına alma](10-yayina-alma.md).
+
+### Kararlar
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Eksik ayar | Uygulama yayında başlamaz ve eksik ayarların adını yazar; değerlerini yazmaz | Eksik KVKK adresi veya SMTP ayarı kullanıcının önünde değil, kurulumda görünsün |
+| Denetimin kapsamı | `Development` ve `Testing` dışındaki her ortam | `Prod` gibi yanlış yazılmış bir ad denetimi kapatmasın |
+| `users …` komutları | Yalnızca bağlantı dizesi ve anahtar klasörü denetlenir | Başka anahtarla yazılan 2FA kurulumunu sunucu okuyamaz |
+| Vekil sunucu başlıkları | Yalnızca ayarda adı geçen adreslerden; `X-Forwarded-Host` hiç kullanılmaz | Ziyaretçi IP adresini uydurup hız sınırını atlatamasın |
+| `/health` | HTTPS'e yönlendirilmez | Yük dengeleyici ve kapsayıcı yoklamaları HTTP kullanır |
+| SMTP | Mevcut `SmtpClient` kaldı; 465 ve 2465 kapıları başlangıçta reddedilir, iletiye `Message-ID` eklenir | Yeni paket gerekmedi; STARTTLS yeterli |
+| E-posta sağlayıcısı | Resend, SMTP üzerinden. Yalnızca API anahtarı ve gönderen adresi dışarıdan verilir | Mevcut gönderici yeterli; yeni paket gerekmez |
+| Gizli ayarlar | `.env` dosyası, paket eklemeden okunur; gerçek ortam değişkeni önceliklidir, testlerde hiç okunmaz | Anahtarların yazılacağı tek yer olsun; testler gerçek e-posta göndermesin |
+| Yönetici 2FA'sı | Yalnızca `Development` ortamında zorunlu değil; yayında kapatılırsa uygulama başlamaz | Yerel denemede doğrulama uygulaması gerekmesin |
+| SMTP denemesi | `email test --to <adres>` komutu | Sağlayıcı ayarı siteyi açmadan sınansın |
+
+### Açık kalanlar
+
+- Gerçek SMTP sağlayıcısı, alan adı ve sertifikayla deneme yapılmadı.
+- KVKK, kullanım koşulları ve destek sayfalarının metinleri ve adresleri yok.
+- Data Protection anahtarları diskte şifrelenmeden durur.
+
+## 2026-12-24: hesap portalı (`/hesap`)
+
+Kapsam [Faz 3 planında](07-faz3-analiz-ve-plan.md) kararlaştırılmıştı. Aşağıdakiler uygulama sırasında alınan kararlardır.
+
+### Kararlar
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Eski adresler | `/select-school` ve `/no-school` kaldırıldı, `/hesap`'a yönlendiriyor. Tek okullu kullanıcı yine doğrudan `/dashboard`'a gider | Yer imleri ve eski bağlantılar çalışmaya devam eder |
+| Bildirim tercihi | Ayrı tablo yerine `auth.Users.SecurityAlerts` sütunu; ekranda yalnızca "Güvenlik uyarıları" var | Tek tercih için tablo gereksiz. "Dersium haberleri" gönderimi olmadığı için gösterilmedi |
+| Doğrulanmamış e-posta | Davetler ve oturumsuz yapılmış başvurular yalnızca e-postası doğrulanmış hesaba listelenir | Adresi kanıtlamayan biri başkasının davetini göremez. E-postayla gelen şifre bağlantısını kullanmak adresi doğrular |
+| Yanlış şifre ve kod | Hesap ekranındaki hatalı denemeler de giriş kilidine sayılır (5 deneme) | Açık kalmış bir oturumdan şifre veya kod denenemesin |
+| Şifre değişimi | Diğer oturumlar kapanır, bekleyen sıfırlama bağlantıları geçersiz olur, bu cihaz açık kalır | |
+| Oturum listesi | Yalnızca "Chrome, Windows" gibi bir etiket saklanır; API oturum kimliğinin kendisini değil özetini verir | Ham User-Agent ve IP oturumda tutulmaz, kimlik sızmaz |
+| 2FA | Açmak şifre, kapatmak ve kod yenilemek geçerli kod ister. Açıkken kurulum yeniden başlatılamaz. Açılınca diğer oturumlar kapanır. Platform yöneticisi kapatamaz; henüz kurulmamışsa buradan da kuramaz, yalnızca komut satırından kurulur | Rolden önce açılmış bir oturumla yönetici doğrulaması kurulamasın |
+| Uyarıları kapatmak | Kapatma işleminin kendisi her zaman e-postayla bildirilir | Ele geçirilmiş bir oturum uyarıları sessizce susturamasın |
+| QR kod | Sunucuda `QRCoder` (MIT) ile üretilir, sayfada SVG olarak çizilir. Testte `ZXing.Net` ile geri okunur | Kendi QR kodlayıcımızı yazmamak; CSP gevşemez, anahtar bir resim adresine girmez |
+
+### Tasarımla karşılaştırma
+
+Artboard'lara sonradan erişildi ve ekranlar `Account*` artboard'larına göre yeniden düzenlendi: gruplu kenar menüsü, sekmeler, iki sütunlu genel bakış, başvuru adımları, sayfalama ve telefonda alt çubuk. Açık sekme adreste tutulur (`/hesap/guvenlik#oturumlar`). Bilinçli farklar:
+
+| Tasarımda | Uygulamada | Neden |
+|---|---|---|
+| Birden çok e-posta ve telefon | Tek e-posta (salt okunur) ve tek telefon | [Faz 3 kararı](07-faz3-analiz-ve-plan.md) |
+| Fotoğraf, dil seçimi, hesabı kapatma | Yok | Faz 3 kararı: sonraya bırakıldı |
+| Beş bildirim seçeneği | Yalnızca "Güvenlik uyarıları" | Diğer seçeneklerin arkasında bir gönderim tercihi yok |
+| "Kodları göster" | Yeni kurtarma kodu üretme | Kodlar yalnızca özet olarak saklanır |
+| Oturumda şehir | Giriş tarihi | Konum bilgisi tutulmuyor |
+| Düzenlenebilir kullanıcı adı | Salt okunur | Değiştirme işlevi yok |
+| Başvuruda "Geri çekildi" | Yok | Geri çekme işlevi yok |
+| Sayfalama her zaman görünür | Yalnızca 5 kayıttan fazlasında | Tek sayfada işlevsiz |
+
+### Veritabanı
+
+İki migration yalnızca sütun, indeks ve yabancı anahtar ekler: `AccountPortal` (`auth`) ve `AccountPortalApplications` (`schools`). İlki mevcut görünen adları son boşluktan ad ve soyada böler. Dolu veritabanında yükseltme `AccountMigrationTests` ile sınanır.
+
+### Açık kalanlar
+
+- E-postayı doğrulamak için ayrı bir ekran yok.
+- QR kod gerçek bir telefon uygulamasıyla denenmedi.
+
 ## 2026-12-24: sistem testleri, git/CI ve yol haritası
 
 ### Kararlar
@@ -19,7 +86,7 @@
 
 | Hata | Neden | Koruyan test |
 |---|---|---|
-| `/select-school` ve `/no-school`'da tema düğmesi kayboluyordu | Düğme, içeriği JS ile yazılan ad/e-posta alanının içindeydi | `AccountTests.Theme_button_stays_on_*` |
+| `/select-school` ve `/no-school`'da tema düğmesi kayboluyordu | Düğme, içeriği JS ile yazılan ad/e-posta alanının içindeydi | `AccountPortalUiTests` (sayfaların yerini `/hesap` aldı) |
 | Okul paneli 390 px'de yatay taşıyordu | `.ds-table-wrap` konumlandırılmadığı için mutlak konumlu gizli başlıklar kaydırma alanından çıkıyordu | `AccountTests.Signed_in_pages_have_no_horizontal_overflow_on_a_phone` |
 | Release derlemesi Linux'ta başarısızdı | Tailwind komutuna ters bölülü yol gidiyordu | CI'daki Release derlemesi |
 | `Dark_is_the_default…` testi makinenin temasına bağlıydı | Chromium artık "tercih yok" durumunu bildirmiyor | Testin kendisi düzeltildi |
@@ -31,7 +98,7 @@ Okul paneli yüklenirken "Çıkış"a basılırsa `/login` yerine `/login?expire
 ### Yol haritası
 
 1. ~~Git ve CI~~
-2. **Hesap portalı** (`/hesap`): okullarım, davet kabul/ret, başvurularım, profil, güvenlik (şifre, oturumlar, isteğe bağlı 2FA), iletişim ve bildirimler; girişten sonraki yönlendirmenin `/hesap`'a geçmesi.
-3. **Yayına hazırlık:** gerçek SMTP, HTTPS ve `ForwardedHeaders`, kalıcı Data Protection anahtarları, KVKK/Koşullar/Destek adresleri.
+2. ~~Hesap portalı (`/hesap`)~~
+3. ~~Yayına hazırlık~~ (kod tarafı; dışarıdan gelecek bilgiler yukarıda)
 4. **Belgeler:** mimari ve kimlik doğrulama belgelerinin Faz 2 ve 3'e göre güncellenmesi.
 5. **Okul modülleri:** sınıf/şube ve öğrenci kaydı; ardından ders programı, yoklama, not, duyuru. Özellikler sayfası bunların bir bölümünü şimdiden anlatıyor.

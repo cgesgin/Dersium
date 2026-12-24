@@ -189,6 +189,9 @@ public sealed class SchoolsDbContext(DbContextOptions<SchoolsDbContext> options,
             application.HasIndex(a => a.Number).IsUnique();
             application.HasIndex(a => a.SubmissionKey).IsUnique();
             application.HasIndex(a => new { a.Status, a.SubmittedAtUtc });
+            application.HasIndex(a => a.ContactEmail);
+            // SubmittedByUserId → auth.Users(Id): created by the migration.
+            application.HasIndex(a => a.SubmittedByUserId);
             // One open (not rejected) application per institution code.
             application.HasIndex(a => a.KurumKodu)
                 .IsUnique()

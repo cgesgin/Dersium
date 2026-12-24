@@ -40,6 +40,12 @@ public sealed class AuthenticationSettings
     [Range(1, 20)]
     public int TwoFactorMaxAttempts { get; init; } = 5;
 
+    /// <summary>
+    /// Platform administrators must sign in with an authenticator. Switched off only for local development;
+    /// a Production server refuses to start without it.
+    /// </summary>
+    public bool RequirePlatformAdminTwoFactor { get; init; } = true;
+
     /// <summary>Lifetime of a "forgot password" link.</summary>
     [Range(5, 1440)]
     public int PasswordResetTokenMinutes { get; init; } = 60;

@@ -22,6 +22,7 @@ public enum InvitationError
     Invalid,
     Expired,
     Cancelled,
+    Declined,
     AlreadyAccepted,
     EmailMismatch,
     AlreadyMember,
@@ -45,6 +46,10 @@ public sealed record InvitationView(
     string? SuggestedUserName);
 
 public sealed record InvitationListItem(Guid Id, string Email, string RoleName, string Status, DateTimeOffset CreatedAtUtc, DateTimeOffset ExpiresAtUtc);
+
+/// <summary>A pending invitation as its recipient sees it in the account portal.</summary>
+public sealed record PendingInvitation(
+    Guid Id, string SchoolName, string SchoolInitials, string Il, string RoleName, string InvitedBy, DateTimeOffset ExpiresAtUtc);
 
 public sealed record InvitationOutcome(
     InvitationError Error,
@@ -328,6 +333,77 @@ internal sealed partial class InvitationService(
             return new InvitationOutcome(InvitationError.EmailMismatch);
         }
 
+        return await JoinAsync(invitation, userId).ConfigureAwait(false);
+    }
+
+    // ---------- Recipient side without a link (account portal) ----------
+
+    /// <summary>Narrow cross-school read: pending invitations of ONE verified address (the signed-in user's own).</summary>
+    public async Task<IReadOnlyList<PendingInvitation>> ListPendingForUserAsync(UserAccountInfo user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        if (!user.EmailConfirmed || user.Email is null)
+        {
+            return [];
+        }
+
+        var email = Normalize(user.Email);
+        var now = timeProvider.GetUtcNow();
+        var rows = await db.Invitations.IgnoreQueryFilters().AsNoTracking()
+            .Where(i => i.NormalizedEmail == email && i.Status == InvitationStatus.Sent && i.ExpiresAtUtc > now)
+            .Join(db.Schools.Where(s => s.Status == SchoolStatus.Active), i => i.OkulId, s => s.Id,
+                (i, s) => new { i.Id, s.Name, s.Il, RoleName = i.Role!.Name, i.InvitedByUserId, i.CreatedAtUtc, i.ExpiresAtUtc })
+            .OrderByDescending(x => x.CreatedAtUtc).Take(100).ToListAsync().ConfigureAwait(false);
+        var inviters = await accounts.FindManyAsync(rows.Select(r => r.InvitedByUserId).Distinct().ToList()).ConfigureAwait(false);
+        return rows.Select(r => new PendingInvitation(
+            r.Id, r.Name, Initials(r.Name), r.Il, r.RoleName, DisplayName(inviters.GetValueOrDefault(r.InvitedByUserId)), r.ExpiresAtUtc)).ToList();
+    }
+
+    public async Task<InvitationOutcome> AcceptOwnAsync(Guid invitationId, UserAccountInfo user)
+    {
+        var (error, invitation) = await FindOwnAsync(invitationId, user).ConfigureAwait(false);
+        return error != InvitationError.None
+            ? new InvitationOutcome(error)
+            : await JoinAsync(invitation!, user.Id).ConfigureAwait(false);
+    }
+
+    public async Task<InvitationOutcome> DeclineOwnAsync(Guid invitationId, UserAccountInfo user)
+    {
+        var (error, invitation) = await FindOwnAsync(invitationId, user).ConfigureAwait(false);
+        if (error != InvitationError.None)
+        {
+            return new InvitationOutcome(error);
+        }
+
+        using (tenant.BeginSystemScope(invitation!.OkulId))
+        {
+            if (!await ChangeStatusAsync(invitation.Id, InvitationStatus.Declined, user.Id).ConfigureAwait(false))
+            {
+                return new InvitationOutcome(InvitationError.Invalid); // accepted or cancelled in the meantime
+            }
+        }
+
+        await events.RecordAsync(SecurityEventTypes.InvitationDeclined, user.Id, invitation.OkulId).ConfigureAwait(false);
+        return new InvitationOutcome(InvitationError.None, OkulId: invitation.OkulId);
+    }
+
+    /// <summary>Someone else's invitation is "not found", whatever its state.</summary>
+    private async Task<(InvitationError Error, Invitation? Invitation)> FindOwnAsync(Guid invitationId, UserAccountInfo user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        if (!user.EmailConfirmed || user.Email is null)
+        {
+            return (InvitationError.NotFound, null);
+        }
+
+        var email = Normalize(user.Email);
+        var invitation = await db.Invitations.IgnoreQueryFilters().AsNoTracking()
+            .FirstOrDefaultAsync(i => i.Id == invitationId && i.NormalizedEmail == email).ConfigureAwait(false);
+        return invitation is null ? (InvitationError.NotFound, null) : await CheckUsableAsync(invitation).ConfigureAwait(false);
+    }
+
+    private async Task<InvitationOutcome> JoinAsync(Invitation invitation, Guid userId)
+    {
         InvitationError claim;
         try
         {
@@ -448,11 +524,11 @@ internal sealed partial class InvitationService(
         var hash = SecureTokens.Hash(token!);
         var invitation = await db.Invitations.IgnoreQueryFilters().AsNoTracking()
             .FirstOrDefaultAsync(i => i.TokenHash == hash).ConfigureAwait(false);
-        if (invitation is null)
-        {
-            return (InvitationError.Invalid, null);
-        }
+        return invitation is null ? (InvitationError.Invalid, null) : await CheckUsableAsync(invitation).ConfigureAwait(false);
+    }
 
+    private async Task<(InvitationError Error, Invitation? Invitation)> CheckUsableAsync(Invitation invitation)
+    {
         if (invitation.Status == InvitationStatus.Sent && invitation.ExpiresAtUtc <= timeProvider.GetUtcNow())
         {
             using (tenant.BeginSystemScope(invitation.OkulId))
@@ -484,7 +560,7 @@ internal sealed partial class InvitationService(
         }
     }
 
-    /// <summary>Sent → Cancelled/Expired transition (only from Sent; tenant filter applies).</summary>
+    /// <summary>Sent → Cancelled/Expired/Declined transition (only from Sent; tenant filter applies).</summary>
     private async Task<bool> ChangeStatusAsync(Guid id, InvitationStatus to, Guid? actorId)
     {
         var now = timeProvider.GetUtcNow();
@@ -509,6 +585,7 @@ internal sealed partial class InvitationService(
         InvitationStatus.Accepted => InvitationError.AlreadyAccepted,
         InvitationStatus.Expired => InvitationError.Expired,
         InvitationStatus.Cancelled => InvitationError.Cancelled,
+        InvitationStatus.Declined => InvitationError.Declined,
         _ => InvitationError.Invalid,
     };
 
@@ -521,6 +598,7 @@ internal sealed partial class InvitationService(
             InvitationStatus.Sent => "sent",
             InvitationStatus.Accepted => "accepted",
             InvitationStatus.Expired => "expired",
+            InvitationStatus.Declined => "declined",
             _ => "cancelled",
         }, i.CreatedAtUtc, i.ExpiresAtUtc);
 

@@ -48,7 +48,7 @@ function showStep(step, focus = true) {
 
 function handleInvitationProblem(result, form) {
   const code = result.data?.code;
-  if (['invitation_invalid', 'invitation_expired', 'invitation_cancelled', 'invitation_used'].includes(code)) {
+  if (['invitation_invalid', 'invitation_expired', 'invitation_cancelled', 'invitation_declined', 'invitation_used'].includes(code)) {
     invalid(result.data.detail);
     return;
   }

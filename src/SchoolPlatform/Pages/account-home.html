@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <title>Hesabım — Dersium</title>
+<!--#include account-head -->
+</head>
+<body>
+  <div class="ds-app">
+<!--#include account-header -->
+    <div class="ds-account">
+      <nav class="ds-account-nav" aria-label="Hesap menüsü"><!--#slot account-nav --></nav>
+      <main class="ds-account-main" id="content" tabindex="-1">
+        <div class="ds-heading">
+          <span class="ds-eyebrow">PROFİL PANELİ</span>
+          <h1 class="ds-title" id="page-title">Hoş geldiniz</h1>
+          <p class="ds-lead" id="page-lead">Okullarınız, davetleriniz ve başvurularınız burada.</p>
+        </div>
+        <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+        <div class="ds-tablist ds-tablist--phone" role="tablist" aria-label="Genel bakış">
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-okullar" aria-controls="okullar" aria-selected="true">Okullarım</button>
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-davetler" aria-controls="davetler" aria-selected="false" tabindex="-1" hidden>Davetler</button>
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-basvurular" aria-controls="basvurular" aria-selected="false" tabindex="-1">Başvurularım</button>
+        </div>
+        <div class="ds-overview">
+          <div class="ds-stack">
+          <div class="ds-tabpanel ds-tabpanel--phone" role="tabpanel" id="okullar" aria-labelledby="tab-okullar">
+          <section class="ds-section" id="schools-section" aria-labelledby="schools-title" hidden>
+            <div class="ds-section-head">
+              <div class="ds-card-titles"><h2 id="schools-title">Okullarım</h2><p class="ds-card-text">Bağlı olduğunuz okullar. Panele geçmek istediğiniz okulu seçin.</p></div>
+              <a class="ds-btn ds-btn--xs ds-btn-ghost" href="/hesap/okullar" aria-label="Tümü: Okullarım">Tümü</a>
+            </div>
+            <ul class="ds-rows" id="school-list"></ul>
+          </section>
+          <div class="ds-stack" id="empty-state" hidden>
+            <section class="ds-section" aria-labelledby="empty-title">
+              <h2 id="empty-title">Okullarım</h2>
+              <p class="ds-section-text">Hesabınız henüz bir okula bağlı değil. Okulunuz sizi eklediğinde veya bir daveti kabul ettiğinizde okullarınız burada görünür.</p>
+              <div><a class="ds-btn ds-btn--md ds-btn-primary" href="/apply">Okul başvurusu yap</a></div>
+            </section>
+            <section class="ds-section" aria-labelledby="howto-title">
+              <h2 id="howto-title">Nasıl başlarım?</h2>
+              <ol class="ds-numlist ds-numlist--1 ds-numlist--compact">
+                <li class="ds-numrow"><span class="ds-numrow-num">01</span><span class="ds-numrow-body"><span class="ds-numrow-title">Okulunuzdan davet isteyin</span><span class="ds-numrow-text">Okul yöneticiniz hesabınızdaki e-posta adresine davet gönderebilir.</span></span></li>
+                <li class="ds-numrow"><span class="ds-numrow-num">02</span><span class="ds-numrow-body"><span class="ds-numrow-title">Daveti kabul edin</span><span class="ds-numrow-text">Daveti bu sayfada ya da e-postadaki bağlantıdan kabul edin; okul hesabınıza eklenir.</span></span></li>
+                <li class="ds-numrow"><span class="ds-numrow-num">03</span><span class="ds-numrow-body"><span class="ds-numrow-title">Okulunuz Dersium’da değilse</span><span class="ds-numrow-text">Yetkili kişi başvuru yapabilir; durumu buradan takip edilir.</span></span></li>
+              </ol>
+            </section>
+          </div>
+          <section class="ds-section" id="platform-block" aria-labelledby="platform-title" hidden>
+            <div class="ds-card-titles"><h2 id="platform-title">Platform</h2><p class="ds-card-text">Yalnızca platform yöneticilerine görünür.</p></div>
+            <div class="ds-row">
+              <span class="ds-initials ds-initials--strong" aria-hidden="true">YP</span>
+              <span class="ds-row-main"><span class="ds-row-title">Yönetici Paneli</span><span class="ds-row-sub">Okul başvuruları ve onaylar</span></span>
+              <a class="ds-btn ds-btn--sm ds-btn-primary" href="/admin" aria-label="Aç: Yönetici Paneli">Aç</a>
+            </div>
+          </section>
+          </div>
+          <div class="ds-tabpanel ds-tabpanel--phone" role="tabpanel" id="davetler" aria-labelledby="tab-davetler" data-off>
+          <section class="ds-section" id="invitations-section" aria-labelledby="invitations-title" hidden>
+            <div class="ds-card-titles"><h2 id="invitations-title">Bekleyen davetler</h2><p class="ds-card-text">Kabul ettiğinizde okul hesabınıza eklenir; yeni bir hesap açmanız gerekmez.</p></div>
+            <ul class="ds-rows" id="invitation-list"></ul>
+          </section>
+          </div>
+          </div>
+          <div class="ds-stack">
+          <div class="ds-tabpanel ds-tabpanel--phone" role="tabpanel" id="basvurular" aria-labelledby="tab-basvurular" data-off>
+          <section class="ds-section" id="applications-card" aria-labelledby="applications-title">
+            <div class="ds-section-head">
+              <h2 id="applications-title">Başvurularım</h2>
+              <a class="ds-btn ds-btn--xs ds-btn-ghost" id="application-details" href="/hesap/basvurular" aria-label="Ayrıntılar: Başvurularım" hidden>Ayrıntılar</a>
+            </div>
+            <p class="ds-card-text" id="application-empty" hidden>Henüz bir başvurunuz yok.</p>
+            <ul class="ds-rows" id="application-latest"></ul>
+            <div class="ds-progress" id="application-progress" hidden>
+              <div class="ds-mobile-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <p class="ds-hint"></p>
+            </div>
+          </section>
+          </div>
+          <section class="ds-section ds-wide-only" aria-labelledby="settings-title">
+            <h2 id="settings-title">Hesap ayarları</h2>
+            <ul class="ds-rows" id="settings-links">
+              <li class="ds-row"><a class="ds-row-link" href="/hesap/profil"><span class="ds-row-main"><span class="ds-row-title">Profil</span><span class="ds-row-sub">Ad, soyad ve unvan</span></span><span class="ds-row-sub">Düzenle</span></a></li>
+              <li class="ds-row"><a class="ds-row-link" href="/hesap/guvenlik"><span class="ds-row-main"><span class="ds-row-title">Güvenlik</span><span class="ds-row-sub">Şifre ve iki aşamalı doğrulama</span></span><span class="ds-row-sub">Düzenle</span></a></li>
+              <li class="ds-row"><a class="ds-row-link" href="/hesap/iletisim"><span class="ds-row-main"><span class="ds-row-title">İletişim ve bildirimler</span><span class="ds-row-sub">E-posta, telefon ve bildirimler</span></span><span class="ds-row-sub">Düzenle</span></a></li>
+            </ul>
+          </section>
+          </div>
+        </div>
+      </main>
+    </div>
+<!--#include account-footer -->
+  </div>
+
+  <script type="module" src="/js/pages/account-schools.js"></script>
+</body>
+</html>

@@ -74,7 +74,7 @@ src/SchoolPlatform/Modules/
 
 ### HTTP hattı (middleware) sırası
 
-`ExceptionHandler/HSTS/HTTPS` → güvenlik başlıkları → `StatusCodePages` → statik dosyalar (`wwwroot`) → `Authentication` → `Authorization` → `RateLimiter` → uç noktalar (sağlık, CSRF belirteci, modüller).
+vekil sunucu başlıkları (yalnızca ayarlıysa) → `ExceptionHandler/HSTS/HTTPS` → güvenlik başlıkları → `StatusCodePages` → statik dosyalar (`wwwroot`) → `Authentication` → `Authorization` → `RateLimiter` → uç noktalar (sağlık, CSRF belirteci, modüller).
 
 ### Modül sözleşmesi
 
@@ -121,8 +121,9 @@ Ayar kaynakları (düşükten yükseğe öncelik):
 2. `appsettings.{Ortam}.json` – ör. `Development`
 3. `appsettings.Local.json` – yalnızca Development, **git'e eklenmez**
 4. User Secrets – yalnızca Development
-5. Ortam değişkenleri (ör. `ConnectionStrings__PlatformDatabase`)
-6. Komut satırı argümanları
+5. `.env` – gizli ayarlar, **git'e eklenmez**; şablonu `.env.example`. Development'ta depo kökünden (veya proje klasöründen), yayında yalnızca uygulama klasöründen okunur; `Testing` ortamında hiç okunmaz
+6. Ortam değişkenleri (ör. `ConnectionStrings__PlatformDatabase`)
+7. Komut satırı argümanları
 
 Ayarlar *Options* deseniyle tiplenir ve doğrulanır (ör. `DatabaseOptions`, başlangıçta `ValidateOnStart`).
 
@@ -148,6 +149,7 @@ Hata ayrıntıları yalnızca Development ortamında yanıta eklenir.
 |---|---|---|
 | Hata sayfası | Developer exception page | ProblemDetails (`UseExceptionHandler`) |
 | HTTPS | İsteğe bağlı (`https` profili) | HSTS + HTTPS yönlendirmesi |
+| Eksik ayar | Uygulama başlar | Uygulama başlamaz ([Yayına alma](10-yayina-alma.md)) |
 | Log formatı | simple | json |
 | Bağlantı dizesi | `appsettings.Development.json` / Local / User Secrets | Yalnızca ortam değişkeni / gizli anahtar deposu |
 | CSS | Küçültülmemiş | `--minify` (Release derlemesi) |

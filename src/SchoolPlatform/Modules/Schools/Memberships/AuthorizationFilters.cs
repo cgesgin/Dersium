@@ -47,7 +47,7 @@ internal static class AuthorizationFilters
             return await next(context).ConfigureAwait(false);
         });
 
-    /// <summary>Requires the platform administrator role AND a session that passed two-factor verification.</summary>
+    /// <summary>Requires the platform administrator role AND a session that passed two-factor verification (unless switched off for development).</summary>
     public static TBuilder RequirePlatformAdmin<TBuilder>(this TBuilder builder)
         where TBuilder : IEndpointConventionBuilder =>
         builder.AddEndpointFilter(async (context, next) =>
@@ -59,10 +59,7 @@ internal static class AuthorizationFilters
                 return ApiResults.Problem(StatusCodes.Status401Unauthorized, "not_authenticated", "Oturumunuz sona erdi. Lütfen yeniden giriş yapın.");
             }
 
-            var isAdmin = session.TwoFactorVerified
-                          && await http.RequestServices.GetRequiredService<IPlatformRoleService>()
-                              .IsPlatformAdminAsync(session.UserId).ConfigureAwait(false);
-            return isAdmin
+            return await http.IsPlatformAdminSessionAsync().ConfigureAwait(false)
                 ? await next(context).ConfigureAwait(false)
                 : ApiResults.Problem(StatusCodes.Status403Forbidden, "platform_admin_required", "Bu alan yalnızca platform yöneticilerine açıktır.");
         });
@@ -75,8 +72,8 @@ internal static class AuthorizationFilters
     public static async Task<bool> IsPlatformAdminSessionAsync(this HttpContext httpContext)
     {
         var session = httpContext.GetCurrentSession();
-        return session is { TwoFactorVerified: true }
+        return session is not null
                && await httpContext.RequestServices.GetRequiredService<IPlatformRoleService>()
-                   .IsPlatformAdminAsync(session.UserId).ConfigureAwait(false);
+                   .IsPlatformAdminSessionAsync(session).ConfigureAwait(false);
     }
 }

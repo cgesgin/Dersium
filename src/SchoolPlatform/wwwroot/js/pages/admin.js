@@ -26,7 +26,7 @@ wireLogout();
 async function call(path, options) {
   const result = await apiRequest(path, options);
   if (result.status === 401) window.location.assign('/login?expired=1');
-  else if (result.status === 403 && result.data?.code === 'platform_admin_required') window.location.assign('/select-school');
+  else if (result.status === 403 && result.data?.code === 'platform_admin_required') window.location.assign('/hesap');
   return result;
 }
 

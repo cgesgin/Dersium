@@ -23,7 +23,7 @@ public sealed class LoginTests(PlatformApiFactory factory)
         Assert.Equal(userName, json.GetProperty("user").GetProperty("userName").GetString());
         Assert.Equal(email, json.GetProperty("user").GetProperty("email").GetString());
         // The user has no school membership yet → the "no membership" page (see Schools tests for 1/n schools).
-        Assert.Equal("/no-school", json.GetProperty("redirectUrl").GetString());
+        Assert.Equal("/hesap", json.GetProperty("redirectUrl").GetString());
 
         var cookie = browser.LastSetCookie(TestBrowser.AuthCookie);
         Assert.NotNull(cookie);
@@ -219,7 +219,7 @@ public sealed class LoginTests(PlatformApiFactory factory)
 
         var json = await HttpAssert.JsonAsync(response, HttpStatusCode.OK);
         // The user has no school membership yet → the "no membership" page (see Schools tests for 1/n schools).
-        Assert.Equal("/no-school", json.GetProperty("redirectUrl").GetString());
+        Assert.Equal("/hesap", json.GetProperty("redirectUrl").GetString());
     }
 
     [Fact]

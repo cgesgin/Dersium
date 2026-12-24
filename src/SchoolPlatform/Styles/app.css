@@ -263,7 +263,7 @@
   .ds-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
   .ds-row:first-child { border-top: 0; }
   .ds-row-main { flex: 1 1 160px; min-width: 0; }
-  .ds-row-title { display: block; font-size: 15px; font-weight: 510; color: var(--text); }
+  .ds-row-title { display: block; overflow-wrap: anywhere; font-size: 15px; font-weight: 510; color: var(--text); }
   .ds-row-sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
   .ds-row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
@@ -295,6 +295,71 @@
   .ds-app { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
   .ds-app-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; height: 68px; padding: 0 24px; border-bottom: 1px solid var(--line); }
   .ds-app-main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 40px 48px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; }
+  /* ---------- hesap portalı (/hesap) ---------- */
+  .ds-account { flex: 1; display: flex; }
+  .ds-account-nav { flex: none; width: 248px; padding: 24px 16px; box-sizing: border-box; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 24px; }
+  .ds-nav-group { display: flex; flex-direction: column; gap: 2px; }
+  .ds-nav-label { padding: 0 12px 8px; font-size: 12px; letter-spacing: 0.08em; color: var(--muted); }
+  .ds-account-nav a { display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; color: var(--muted); text-decoration: none; box-sizing: border-box; }
+  .ds-account-nav a:hover { color: var(--text); background: var(--hover); }
+  .ds-account-nav a[aria-current="page"] { color: var(--text); font-weight: 510; background: var(--hover); }
+  .ds-account-main { flex: 1; min-width: 0; padding: 40px 48px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; }
+  .ds-account-main > * { width: 100%; max-width: 880px; box-sizing: border-box; }
+  .ds-account-main:focus { outline: none; }
+  .ds-account-main .ds-title { font-weight: 510; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+  .ds-account-main .ds-lead { color: var(--soft); }
+  .ds-account-main .ds-eyebrow { font-weight: 400; }
+  .ds-account-main .ds-section { gap: 20px; }
+  .ds-account-main .ds-section-head { align-items: flex-start; }
+  .ds-account-main .ds-label { font-size: 13px; font-weight: 510; color: var(--soft); }
+  .ds-account-main .ds-input { height: 44px; }
+  .ds-account-name { color: var(--text); overflow-wrap: anywhere; }
+  /* Telefonda üst çubukta yalnızca baş harfler var; ad ve çıkış bu alt çubukta. */
+  .ds-account-bar { display: none; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; border-top: 1px solid var(--line); font-size: 13px; }
+  .ds-overview { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .ds-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .ds-stack[hidden] { display: none; }
+  .ds-section-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--soft); }
+  .ds-text-link { font-size: 14px; font-weight: 510; }
+  .ds-avatar--lg { width: 56px; height: 56px; font-size: 18px; }
+  .ds-initials--strong { background: var(--btn); color: var(--btn-text); border: 0; }
+  .ds-row-link { flex: 1; display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .ds-row-link:hover .ds-row-title { text-decoration: underline; }
+  .ds-progress { display: flex; flex-direction: column; gap: 8px; }
+  .ds-progress[hidden] { display: none; }
+  .ds-numlist--compact .ds-numrow { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 14px 0; }
+  .ds-numlist--compact .ds-numrow:first-child { border-top: 0; }
+  .ds-numlist--compact .ds-numrow-num { padding-top: 0; }
+  .ds-numlist--compact .ds-numrow-body { gap: 2px; }
+  .ds-numlist--compact .ds-numrow-title { font-size: 15px; }
+  .ds-numlist--compact .ds-numrow-text { font-size: 13px; line-height: 1.5; }
+  .ds-status-list--compact li { padding: 12px 0; }
+  .ds-status-list--compact .ds-status-label { gap: 12px; font-size: 14px; font-weight: 400; }
+  .ds-status-list--compact .ds-dot { width: 8px; height: 8px; }
+  .ds-status-list--compact .ds-status-value { font-weight: 510; }
+  /* Sekmeler (altı çizili) */
+  .ds-tablist { display: flex; gap: 28px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .ds-tablist--phone { display: none; }
+  .ds-tablist-tab { flex: none; height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .ds-tablist-tab:hover { color: var(--text); }
+  .ds-tablist-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); font-weight: 510; }
+  .ds-tablist-tab:focus-visible { outline: 2px solid var(--soft); outline-offset: -2px; }
+  .ds-tablist-tab[hidden] { display: none; }
+  .ds-tabpanel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .ds-tabpanel[data-off]:not(.ds-tabpanel--phone) { display: none; }
+  .ds-tabpanel--phone:not(:has(> :not([hidden]))) { display: none; }
+  /* Sayfalama */
+  .ds-pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); }
+  .ds-pager[hidden] { display: none; }
+  .ds-pager-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ds-pager-btn { min-width: 36px; height: 36px; padding: 0 12px; border-radius: 9999px; border: 1px solid var(--line2); background: transparent; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+  .ds-pager-btn[aria-current] { background: var(--btn); color: var(--btn-text); border-color: transparent; font-weight: 510; }
+  .ds-pager-btn[disabled] { color: var(--dim); cursor: default; }
+  .ds-row--wrap { flex-wrap: wrap; }
+  /* QR her temada koyu/beyaz: okuyucular kontrast ister. */
+  .ds-qr svg { display: block; width: 208px; height: 208px; border-radius: 10px; background: #FFFFFF; fill: #000000; }
+  .ds-key { margin: 0; font-family: ui-monospace, monospace; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+  .ds-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; font-family: ui-monospace, monospace; font-size: 15px; }
   .ds-section { background: var(--surf); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
   .ds-section h2 { margin: 0; font-size: 17px; font-weight: 510; letter-spacing: -0.01em; }
   .ds-section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -337,6 +402,19 @@
   .ds-card { padding: 20px; }
   .ds-app-header { height: auto; padding: 14px 16px; }
   .ds-app-main { padding: 24px 16px 40px; }
+  .ds-wide-only { display: none !important; }
+  .ds-account { flex-direction: column; }
+  .ds-account-nav { width: 100%; flex-direction: row; gap: 8px; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .ds-nav-group { display: contents; }
+  .ds-nav-label { display: none; }
+  .ds-account-nav a { flex: none; padding: 0 14px; border: 1px solid var(--line2); border-radius: 9999px; color: var(--soft); }
+  .ds-account-nav a[aria-current="page"] { background: var(--btn); border-color: transparent; color: var(--btn-text); }
+  .ds-account-main { flex: 1; padding: 24px 16px 40px; gap: 20px; }
+  .ds-account-bar { display: flex; }
+  .ds-overview { display: flex; flex-direction: column; align-items: stretch; }
+  .ds-tablist { gap: 20px; }
+  .ds-tablist--phone { display: flex; }
+  .ds-tabpanel--phone[data-off] { display: none; }
   .ds-section { padding: 20px; }
 }
 }

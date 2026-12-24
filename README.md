@@ -2,13 +2,14 @@
 
 Birden fazla bağımsız okula tek bir merkezi altyapı üzerinden hizmet verecek okul yönetim platformu.
 
-> **Durum:** Faz 3 sürüyor. Kimlik doğrulama (2FA dahil), okul başvurusu ve onayı, çoklu okul üyelikleri, rol/izinler, davetler ve tanıtım sitesi hazır. Sırada hesap portalı var; öğrenci, ders programı, yoklama ve not modülleri henüz yok.
+> **Durum:** Faz 3 sürüyor. Kimlik doğrulama (2FA dahil), okul başvurusu ve onayı, çoklu okul üyelikleri, rol/izinler, davetler, tanıtım sitesi ve hesap portalı hazır. Yayın ayarları ve denetimleri [Yayına alma](docs/10-yayina-alma.md) belgesinde. Öğrenci, ders programı, yoklama ve not modülleri henüz yok.
 
 ## Hızlı başlangıç
 
 ```powershell
 .\scripts\install-tailwind.ps1   # bir kez: Tailwind CLI'yi tools/bin altına indirir
 dotnet tool restore              # bir kez: dotnet-ef
+Copy-Item .env.example .env      # bir kez: bağlantı dizesi ve API anahtarları (git'e eklenmez)
 dotnet ef database update --project src/SchoolPlatform --context AuthDbContext      # kimlik tabloları
 dotnet ef database update --project src/SchoolPlatform --context SchoolsDbContext   # okullar, üyelikler, başvurular
 dotnet ef database update --project src/SchoolPlatform --context SiteDbContext      # iletişim mesajları
@@ -43,3 +44,4 @@ Tek bir ASP.NET Core projesinden oluşan **modüler monolit**: sunucu kodu ve st
 7. [Faz 3 analizi ve planı](docs/07-faz3-analiz-ve-plan.md)
 8. [Tanıtım sitesi](docs/08-tanitim-sitesi.md)
 9. [Karar kaydı ve yol haritası](docs/09-karar-kaydi.md)
+10. [Yayına alma](docs/10-yayina-alma.md)

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <title>Başvurularım — Dersium</title>
+<!--#include account-head -->
+</head>
+<body>
+  <div class="ds-app">
+<!--#include account-header -->
+    <div class="ds-account">
+      <nav class="ds-account-nav" aria-label="Hesap menüsü"><!--#slot account-nav --></nav>
+      <main class="ds-account-main" id="content" tabindex="-1">
+        <div class="ds-heading">
+          <span class="ds-eyebrow">BAŞVURULARIM</span>
+          <h1 class="ds-title" id="page-title">Başvurularım</h1>
+          <p class="ds-lead" id="page-lead">Okul başvurularınızın güncel durumu.</p>
+        </div>
+        <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+        <div class="ds-tablist" role="tablist" aria-label="Başvurularım">
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-devam-eden" aria-controls="devam-eden" aria-selected="true">Devam eden</button>
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-gecmis" aria-controls="gecmis" aria-selected="false" tabindex="-1">Geçmiş</button>
+          <button class="ds-tablist-tab" type="button" role="tab" id="tab-yeni" aria-controls="yeni" aria-selected="false" tabindex="-1">Yeni başvuru</button>
+        </div>
+        <div class="ds-tabpanel" role="tabpanel" id="devam-eden" aria-labelledby="tab-devam-eden">
+          <div class="ds-stack" id="application-list"></div>
+          <section class="ds-section" id="ongoing-empty" aria-labelledby="ongoing-empty-title" hidden>
+            <h2 id="ongoing-empty-title">Başvurularım</h2>
+            <p class="ds-card-text">Devam eden bir başvurunuz yok.</p>
+          </section>
+          <p class="ds-note" id="unverified-note" hidden>E-posta adresiniz henüz doğrulanmadığı için yalnızca oturum açıkken yaptığınız başvurular listelenir.</p>
+        </div>
+        <div class="ds-tabpanel" role="tabpanel" id="gecmis" aria-labelledby="tab-gecmis" data-off>
+          <section class="ds-section" aria-labelledby="past-title">
+            <h2 id="past-title">Geçmiş başvurular</h2>
+            <ul class="ds-rows" id="past-list"></ul>
+            <p class="ds-card-text" id="past-empty" hidden>Sonuçlanmış bir başvurunuz yok.</p>
+            <nav class="ds-pager" id="past-pager" aria-label="Geçmiş başvuru sayfaları" hidden></nav>
+          </section>
+        </div>
+        <div class="ds-tabpanel" role="tabpanel" id="yeni" aria-labelledby="tab-yeni" data-off>
+          <section class="ds-section" aria-labelledby="new-title">
+            <div class="ds-card-titles"><h2 id="new-title">Yeni okul başvurusu</h2><p class="ds-card-text">Yetkilisi olduğunuz bir okulu Dersium’a eklemek için başvuru yapın.</p></div>
+            <div><a class="ds-btn ds-btn--md ds-btn-primary" href="/apply">Okul başvurusu yap</a></div>
+          </section>
+        </div>
+      </main>
+    </div>
+<!--#include account-footer -->
+  </div>
+
+  <script type="module" src="/js/pages/account-applications.js"></script>
+</body>
+</html>

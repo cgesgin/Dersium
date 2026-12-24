@@ -17,7 +17,8 @@ dotnet tool restore            # dotnet-ef (EF Core migration aracı)
 # 3) Tailwind CSS CLI'yi indirin (tools/bin altına, Node.js gerekmez)
 .\scripts\install-tailwind.ps1
 
-# 4) Veritabanı bağlantısını gerekirse ayarlayın → docs/04-mssql-yapilandirma.md
+# 4) Veritabanı bağlantısı ve API anahtarları (git'e eklenmez) → .env dosyasını doldurun
+Copy-Item .env.example .env
 
 # 5) Tabloları oluşturun (her modülün kendi şeması vardır)
 dotnet ef database update --project src/SchoolPlatform --context AuthDbContext
@@ -78,7 +79,7 @@ dotnet build SchoolPlatform.slnx -c Release       # Release (uyarılar hata say�
 dotnet publish src/SchoolPlatform -c Release -o publish
 ```
 
-Yayın çıktısında `appsettings.Local*.json` dosyaları yer almaz.
+Yayın çıktısında `appsettings.Local*.json` dosyaları yer almaz. Sunucuya kurulum: [Yayına alma](10-yayina-alma.md).
 
 ## 3.4.1 Testler
 

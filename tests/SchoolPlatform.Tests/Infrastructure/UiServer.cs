@@ -24,6 +24,8 @@ public sealed class UiServer : IAsyncLifetime
         await App.InitializeAsync();
         playwright = await Playwright.CreateAsync();
         browser = await LaunchAsync(playwright);
+        // Same limit as for page actions: the first sign-in on a cold, busy server can take over 5 seconds.
+        Assertions.SetDefaultExpectTimeout(10_000);
     }
 
     private static async Task<IBrowser> LaunchAsync(IPlaywright playwright)

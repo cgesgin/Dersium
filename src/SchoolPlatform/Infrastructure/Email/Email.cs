@@ -107,6 +107,8 @@ internal sealed class SystemNetEmailSender(IOptions<EmailOptions> options, IHost
             IsBodyHtml = false,
         };
         mail.To.Add(new MailAddress(message.To));
+        // SmtpClient adds none, and mail without one is more likely to be treated as spam.
+        mail.Headers.Add("Message-ID", $"<{Guid.NewGuid():N}@{mail.From.Host}>");
 
         using var client = CreateClient(settings);
         try
@@ -172,6 +174,12 @@ public static class EmailServiceCollectionExtensions
             .ValidateDataAnnotations()
             .Validate(o => o.Provider == EmailProvider.None || MailAddress.TryCreate(o.FromAddress, out _),
                 "Email:FromAddress must be a valid address when Email:Provider is set.")
+            .Validate(o => o.Provider != EmailProvider.Smtp || !string.IsNullOrWhiteSpace(o.Smtp.Host),
+                "Email:Smtp:Host is required when Email:Provider is Smtp.")
+            .Validate(o => o.Provider != EmailProvider.Smtp || o.Smtp.Port is not (465 or 2465),
+                "Email:Smtp:Port 465 and 2465 (implicit TLS) are not supported; use the provider's STARTTLS port, usually 587.")
+            .Validate(o => o.Provider != EmailProvider.Smtp || string.IsNullOrEmpty(o.Smtp.UserName) || !string.IsNullOrEmpty(o.Smtp.Password),
+                "Email:Smtp:Password is required with Email:Smtp:UserName (for Resend: the API key).")
             .ValidateOnStart();
         services.AddSingleton<IEmailSender, SystemNetEmailSender>();
         return services;

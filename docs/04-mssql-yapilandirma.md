@@ -20,7 +20,8 @@
 | `appsettings.json` | Boş bırakılmıştır | Evet |
 | `appsettings.Development.json` | Varsayılan geliştirme: `.\SQLEXPRESS` + **Windows kimlik doğrulaması** (parola yok) | Evet |
 | `appsettings.Local.json` | Kişisel/geçici yerel ayar; kullanıcı adı-parola içerebilir | **Hayır** (.gitignore) |
-| User Secrets | Parolalı yerel ayar için önerilen yöntem | **Hayır** (kullanıcı profilinde saklanır) |
+| User Secrets | Parolalı yerel ayar | **Hayır** (kullanıcı profilinde saklanır) |
+| Depo kökündeki `.env` | Parolalı yerel ayar için önerilen yöntem; şablon: `.env.example` | **Hayır** (.gitignore) |
 | Ortam değişkeni `ConnectionStrings__PlatformDatabase` | Production, CI, Docker | **Hayır** |
 
 > **Kural:** Kullanıcı adı veya parola içeren bağlantı dizeleri **asla** git'e eklenen dosyalara yazılmaz.
@@ -40,7 +41,7 @@ Server=(localdb)\MSSQLLocalDB;Database=SchoolPlatform_Dev;Trusted_Connection=Tru
 Server=localhost;Database=SchoolPlatform_Dev;Trusted_Connection=True;TrustServerCertificate=True
 ```
 
-## 4.4 Seçenek B – User Secrets (parolalı bağlantı için önerilen)
+## 4.4 Seçenek B – User Secrets
 
 ```powershell
 dotnet user-secrets set "ConnectionStrings:PlatformDatabase" "Server=localhost,1433;Database=SchoolPlatform_Dev;User Id=sa;Password=<parola>;TrustServerCertificate=True" --project src/SchoolPlatform

@@ -4,16 +4,17 @@ using SchoolPlatform.SharedKernel.Identity;
 
 namespace SchoolPlatform.Modules.Schools.Endpoints;
 
-/// <summary>School selection, onboarding and the school / platform panels.</summary>
+/// <summary>Onboarding and the school / platform panels.</summary>
 internal static class SchoolPageEndpoints
 {
     public static void Map(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/select-school", (HttpContext context) => HtmlPages.Page(context, "select-school.html"))
-            .RequireAuthorization().ExcludeFromDescription();
-
-        endpoints.MapGet("/no-school", (HttpContext context) => HtmlPages.Page(context, "no-school.html"))
-            .RequireAuthorization().ExcludeFromDescription();
+        // Former addresses of the account portal (bookmarks, links in earlier emails).
+        foreach (var path in new[] { "/select-school", "/no-school" })
+        {
+            endpoints.MapGet(path, () => Results.LocalRedirect(PostLoginNavigator.AccountPortal))
+                .RequireAuthorization().ExcludeFromDescription();
+        }
 
         endpoints.MapGet("/apply", (HttpContext context) => HtmlPages.Page(context, "apply.html"))
             .AllowAnonymous().ExcludeFromDescription();
@@ -26,7 +27,7 @@ internal static class SchoolPageEndpoints
         // for this request by the tenant middleware.
         endpoints.MapGet(PostLoginNavigator.SchoolDashboard, (HttpContext context) =>
             context.GetCurrentSession()?.ActiveOkulId is null
-                ? Results.LocalRedirect(PostLoginNavigator.SchoolSelection)
+                ? Results.LocalRedirect(PostLoginNavigator.AccountPortal)
                 : HtmlPages.Page(context, "dashboard.html"))
             .RequireAuthorization().ExcludeFromDescription();
 
@@ -34,7 +35,7 @@ internal static class SchoolPageEndpoints
         endpoints.MapGet("/admin", async (HttpContext context) =>
             await context.IsPlatformAdminSessionAsync().ConfigureAwait(false)
                 ? HtmlPages.Page(context, "admin.html")
-                : Results.LocalRedirect(PostLoginNavigator.SchoolSelection))
+                : Results.LocalRedirect(PostLoginNavigator.AccountPortal))
             .RequireAuthorization().ExcludeFromDescription();
     }
 }

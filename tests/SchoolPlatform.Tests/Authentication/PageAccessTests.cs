@@ -28,7 +28,7 @@ public sealed class PageAccessTests(PlatformApiFactory factory)
         using var response = await browser.GetAsync("/dashboard");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/select-school", response.Headers.Location!.ToString());
+        Assert.Equal("/hesap", response.Headers.Location!.ToString());
     }
 
     [Fact]

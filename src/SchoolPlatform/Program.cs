@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration.Json;
 using SchoolPlatform.Infrastructure.Email;
 using SchoolPlatform.Infrastructure.Health;
+using SchoolPlatform.Infrastructure.Hosting;
 using SchoolPlatform.Infrastructure.Logging;
 using SchoolPlatform.Infrastructure.Persistence;
 using SchoolPlatform.Infrastructure.Security;
@@ -11,25 +12,29 @@ using SchoolPlatform.Modules.Schools;
 using SchoolPlatform.Modules.Site;
 using SchoolPlatform.SharedKernel.Modules;
 
-// "users ..." runs the account maintenance CLI instead of the web server;
-// its arguments are not passed to the configuration system.
+// "users ..." and "email test" run an operator command instead of the web server;
+// their arguments are not passed to the configuration system.
 var isUserAdminCommand = UserAdminCli.IsCommand(args);
-var builder = WebApplication.CreateBuilder(isUserAdminCommand ? [] : args);
+var isEmailCommand = EmailTestCli.IsCommand(args);
+var builder = WebApplication.CreateBuilder(isUserAdminCommand || isEmailCommand ? [] : args);
 
 // ---- Configuration ---------------------------------------------------------
 // Precedence (low → high): appsettings.json → appsettings.{Environment}.json
 // → appsettings.Local.json (Development only, git-ignored) → user-secrets
-// → environment variables → command line.
+// → .env (git-ignored, see .env.example) → environment variables → command line.
 if (builder.Environment.IsDevelopment())
 {
     AddLocalSettingsFile(builder.Configuration);
 }
+
+builder.Configuration.AddDotEnvFile(builder.Environment);
 
 // ---- Services --------------------------------------------------------------
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddPlatformPersistence(builder.Configuration);
 builder.Services.AddPlatformSecurity(builder.Configuration);
+builder.Services.AddReverseProxySupport(builder.Configuration);
 builder.Services.AddPlatformEmail(builder.Configuration);
 builder.Services.AddOptions<AppOptions>().Bind(builder.Configuration.GetSection(AppOptions.SectionName));
 builder.Services.AddSingleton<PublicLinkBuilder>();
@@ -42,12 +47,33 @@ builder.Services.AddModules(builder.Configuration,
 
 var app = builder.Build();
 
+if (isEmailCommand)
+{
+    return await EmailTestCli.RunAsync(app.Services, args);
+}
+
+// Everything but the two known exceptions, so that a mistyped name does not skip the check.
+if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"))
+{
+    var problems = isUserAdminCommand
+        ? ProductionReadiness.FindCommandProblems(app.Configuration)
+        : ProductionReadiness.FindProblems(app.Configuration);
+    if (problems.Count > 0)
+    {
+        // Written directly: the process ends before a buffered log would be flushed.
+        await Console.Error.WriteLineAsync("Not started; fix these settings (docs/10-yayina-alma.md):\n- " + string.Join("\n- ", problems));
+        return 1;
+    }
+}
+
 if (isUserAdminCommand)
 {
     return await UserAdminCli.RunAsync(app.Services, args);
 }
 
 // ---- HTTP pipeline ---------------------------------------------------------
+app.UseReverseProxySupport();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -56,7 +82,8 @@ else
 {
     app.UseExceptionHandler();
     app.UseHsts();
-    app.UseHttpsRedirection();
+    // Load balancers and container probes ask for /health over plain http.
+    app.UseWhen(static context => !context.Request.Path.StartsWithSegments("/health"), static branch => branch.UseHttpsRedirection());
 }
 
 app.UseSecurityHeaders();

@@ -1,8 +1,11 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using SchoolPlatform.Modules.Authentication.Persistence;
 using SchoolPlatform.Modules.Schools.Applications;
 using SchoolPlatform.Modules.Schools.Domain;
+using SchoolPlatform.Modules.Schools.Invitations;
+using SchoolPlatform.Modules.Schools.Memberships;
 using SchoolPlatform.Modules.Schools.Persistence;
 using SchoolPlatform.SharedKernel.Tenancy;
 
@@ -71,6 +74,24 @@ public static class SchoolTestData
             db.Memberships.Add(membership);
             await db.SaveChangesAsync();
         });
+
+    /// <summary>Marks the account's address as verified (accounts created by the test helper are not).</summary>
+    public static Task<int> ConfirmEmailAsync(this PlatformApiFactory factory, TestUser user) =>
+        factory.WithServicesAsync(services => services.GetRequiredService<AuthDbContext>().Users.Where(u => u.Id == user.Id)
+            .ExecuteUpdateAsync(u => u.SetProperty(x => x.EmailConfirmed, true)));
+
+    /// <summary>The school's owner invites an address with one of the default roles.</summary>
+    public static async Task InviteAsync(this PlatformApiFactory factory, TestSchool school, string email, string roleTemplate)
+    {
+        var roleId = await factory.RoleIdAsync(school.Id, roleTemplate);
+        await factory.WithServicesAsync(async services =>
+        {
+            using var scope = services.GetRequiredService<ITenantContext>().BeginSystemScope(school.Id);
+            var owner = new SchoolAccess(school.Id, Guid.Empty, true, SchoolPermissions.AllKeys, []);
+            var outcome = await services.GetRequiredService<InvitationService>().CreateAsync(owner, school.OwnerUserId, email, roleId);
+            Assert.True(outcome.Succeeded, outcome.Error.ToString());
+        });
+    }
 
     public static Task<Guid> RoleIdAsync(this PlatformApiFactory factory, Guid okulId, string roleTemplate) =>
         factory.WithServicesAsync(async services =>

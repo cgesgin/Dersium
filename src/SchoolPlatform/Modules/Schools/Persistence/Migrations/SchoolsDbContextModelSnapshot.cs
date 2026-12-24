@@ -362,7 +362,12 @@ namespace SchoolPlatform.Modules.Schools.Persistence.Migrations
                     b.Property<DateTimeOffset>("SubmittedAtUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<Guid?>("SubmittedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ContactEmail");
 
                     b.HasIndex("KurumKodu")
                         .IsUnique()
@@ -376,6 +381,8 @@ namespace SchoolPlatform.Modules.Schools.Persistence.Migrations
 
                     b.HasIndex("SubmissionKey")
                         .IsUnique();
+
+                    b.HasIndex("SubmittedByUserId");
 
                     b.HasIndex("Status", "SubmittedAtUtc");
 
