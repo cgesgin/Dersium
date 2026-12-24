@@ -17,6 +17,8 @@ Kurulum adımları ve ayarlar: [Yayına alma](10-yayina-alma.md).
 | `/health` | HTTPS'e yönlendirilmez | Yük dengeleyici ve kapsayıcı yoklamaları HTTP kullanır |
 | SMTP | Mevcut `SmtpClient` kaldı; 465 ve 2465 kapıları başlangıçta reddedilir, iletiye `Message-ID` eklenir | Yeni paket gerekmedi; STARTTLS yeterli |
 | E-posta sağlayıcısı | Resend, SMTP üzerinden. Yalnızca API anahtarı ve gönderen adresi dışarıdan verilir | Mevcut gönderici yeterli; yeni paket gerekmez |
+| Gizli ayarlar | `.env` dosyası, paket eklemeden okunur; gerçek ortam değişkeni önceliklidir, testlerde hiç okunmaz | Anahtarların yazılacağı tek yer olsun; testler gerçek e-posta göndermesin |
+| Yönetici 2FA'sı | Yalnızca `Development` ortamında zorunlu değil; yayında kapatılırsa uygulama başlamaz | Yerel denemede doğrulama uygulaması gerekmesin |
 | SMTP denemesi | `email test --to <adres>` komutu | Sağlayıcı ayarı siteyi açmadan sınansın |
 
 ### Açık kalanlar

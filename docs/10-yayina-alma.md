@@ -12,7 +12,7 @@ Uygulama, eksik veya güvensiz bir ayarla yayında **başlamaz**: hangi ayarlar�
 
 ## 10.2 Ayarlar
 
-Ayarları ortam değişkeni ya da bir gizli anahtar deposuyla verin; depoya yazmayın.
+Ayarları ortam değişkeniyle, bir gizli anahtar deposuyla ya da uygulama klasöründeki `.env` dosyasıyla (şablon: `.env.example`) verin; depoya yazmayın. `.env` kullanıyorsanız yalnızca uygulamanın kullanıcısı okuyabilsin (`chmod 600`) ve yeni sürüm kurarken dosyayı koruyun. `ASPNETCORE_*` değişkenleri `.env` içinden okunmaz.
 
 | Ortam değişkeni | Değer |
 |---|---|

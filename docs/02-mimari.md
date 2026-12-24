@@ -121,8 +121,9 @@ Ayar kaynakları (düşükten yükseğe öncelik):
 2. `appsettings.{Ortam}.json` – ör. `Development`
 3. `appsettings.Local.json` – yalnızca Development, **git'e eklenmez**
 4. User Secrets – yalnızca Development
-5. Ortam değişkenleri (ör. `ConnectionStrings__PlatformDatabase`)
-6. Komut satırı argümanları
+5. `.env` – gizli ayarlar, **git'e eklenmez**; şablonu `.env.example`. Development'ta depo kökünden (veya proje klasöründen), yayında yalnızca uygulama klasöründen okunur; `Testing` ortamında hiç okunmaz
+6. Ortam değişkenleri (ör. `ConnectionStrings__PlatformDatabase`)
+7. Komut satırı argümanları
 
 Ayarlar *Options* deseniyle tiplenir ve doğrulanır (ör. `DatabaseOptions`, başlangıçta `ValidateOnStart`).
 

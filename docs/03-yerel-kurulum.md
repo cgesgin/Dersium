@@ -17,7 +17,8 @@ dotnet tool restore            # dotnet-ef (EF Core migration aracı)
 # 3) Tailwind CSS CLI'yi indirin (tools/bin altına, Node.js gerekmez)
 .\scripts\install-tailwind.ps1
 
-# 4) Veritabanı bağlantısını gerekirse ayarlayın → docs/04-mssql-yapilandirma.md
+# 4) Veritabanı bağlantısı ve API anahtarları (git'e eklenmez) → .env dosyasını doldurun
+Copy-Item .env.example .env
 
 # 5) Tabloları oluşturun (her modülün kendi şeması vardır)
 dotnet ef database update --project src/SchoolPlatform --context AuthDbContext

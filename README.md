@@ -9,6 +9,7 @@ Birden fazla bağımsız okula tek bir merkezi altyapı üzerinden hizmet verece
 ```powershell
 .\scripts\install-tailwind.ps1   # bir kez: Tailwind CLI'yi tools/bin altına indirir
 dotnet tool restore              # bir kez: dotnet-ef
+Copy-Item .env.example .env      # bir kez: bağlantı dizesi ve API anahtarları (git'e eklenmez)
 dotnet ef database update --project src/SchoolPlatform --context AuthDbContext      # kimlik tabloları
 dotnet ef database update --project src/SchoolPlatform --context SchoolsDbContext   # okullar, üyelikler, başvurular
 dotnet ef database update --project src/SchoolPlatform --context SiteDbContext      # iletişim mesajları

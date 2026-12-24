@@ -21,11 +21,13 @@ var builder = WebApplication.CreateBuilder(isUserAdminCommand || isEmailCommand 
 // ---- Configuration ---------------------------------------------------------
 // Precedence (low → high): appsettings.json → appsettings.{Environment}.json
 // → appsettings.Local.json (Development only, git-ignored) → user-secrets
-// → environment variables → command line.
+// → .env (git-ignored, see .env.example) → environment variables → command line.
 if (builder.Environment.IsDevelopment())
 {
     AddLocalSettingsFile(builder.Configuration);
 }
+
+builder.Configuration.AddDotEnvFile(builder.Environment);
 
 // ---- Services --------------------------------------------------------------
 builder.Services.AddProblemDetails();
