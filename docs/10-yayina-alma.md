@@ -5,7 +5,7 @@ Uygulama, eksik veya güvensiz bir ayarla yayında **başlamaz**: hangi ayarlar�
 ## 10.1 Sizin sağlamanız gerekenler
 
 - Alan adı ve TLS sertifikası.
-- STARTTLS destekleyen bir SMTP hesabı ve gönderen adresi. Alan adında SPF, DKIM ve DMARC kayıtları.
+- [Resend](https://resend.com) hesabı, orada doğrulanmış bir gönderen alan adı (Resend’in verdiği DNS kayıtlarıyla) ve bir API anahtarı.
 - KVKK aydınlatma metni, kullanım koşulları ve destek sayfasının yayımlanmış `https://` adresleri. Metinler bir hukukçu tarafından hazırlanmalı veya onaylanmalıdır.
 - SQL Server veritabanı ve yedekleme planı.
 - Data Protection anahtarları için kalıcı bir klasör.
@@ -24,9 +24,9 @@ Ayarları ortam değişkeni ya da bir gizli anahtar deposuyla verin; depoya yazm
 | `App__CookiePolicyUrl` | İsteğe bağlı |
 | `Security__DataProtectionKeysPath` | Uygulama klasörünün dışında, mutlak yol |
 | `Email__Provider` | `Smtp` |
-| `Email__FromAddress` | Gönderen adresi |
-| `Email__Smtp__Host`, `Email__Smtp__Port` | Sunucu ve STARTTLS kapısı (genellikle 587). 465 (örtük TLS) desteklenmez |
-| `Email__Smtp__UserName`, `Email__Smtp__Password` | SMTP hesabı |
+| `Email__FromAddress` | Resend’de doğrulanmış alan adından bir adres |
+| `Email__Smtp__Password` | Resend API anahtarı |
+| `Email__Smtp__Host`, `Email__Smtp__Port`, `Email__Smtp__UserName` | Varsayılanı Resend’dir (`smtp.resend.com`, 587, `resend`); yalnızca başka sağlayıcı için değiştirin. 465 ve 2465 (örtük TLS) desteklenmez |
 | `ReverseProxy__KnownProxies__0` | HTTPS'i sonlandıran vekil sunucunun IP adresi (bkz. 10.4) |
 
 `Security:RequireSecureCookies` ve `Email:Smtp:EnableSsl` varsayılan olarak `true`'dur ve öyle kalmalıdır.

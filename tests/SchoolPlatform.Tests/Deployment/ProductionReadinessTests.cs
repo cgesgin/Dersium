@@ -20,6 +20,7 @@ public sealed class ProductionReadinessTests : IDisposable
     [InlineData("App:TermsUrl", "kosullar.html")]
     [InlineData("App:SupportUrl", "")]
     [InlineData("Security:RequireSecureCookies", "false")]
+    [InlineData("Authentication:RequirePlatformAdminTwoFactor", "false")]
     [InlineData("Security:DataProtectionKeysPath", "")]
     [InlineData("Security:DataProtectionKeysPath", "keys")] // relative: lost with the next deployment
     [InlineData("Email:Provider", "None")]
@@ -85,6 +86,7 @@ internal static class DeploymentSettings
         ["Email:Provider"] = "Smtp",
         ["Email:FromAddress"] = "no-reply@dersium.test",
         ["Email:Smtp:Host"] = "smtp.dersium.test",
+        ["Email:Smtp:Password"] = "test-only",
         ["Email:Smtp:EnableSsl"] = "true",
     };
 }

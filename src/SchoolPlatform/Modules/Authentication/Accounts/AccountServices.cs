@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using SchoolPlatform.Modules.Authentication.Domain;
 using SchoolPlatform.Modules.Authentication.Login;
 using SchoolPlatform.Modules.Authentication.Passwords;
@@ -21,11 +22,16 @@ internal static class UserManagerExtensions
 }
 
 /// <summary>Platform roles stored in auth.PlatformRoleAssignments (independent of school roles).</summary>
-internal sealed class PlatformRoleService(AuthDbContext db, TimeProvider timeProvider, ISecurityEventLog events)
+internal sealed class PlatformRoleService(
+    AuthDbContext db, TimeProvider timeProvider, ISecurityEventLog events, IOptions<AuthenticationSettings> settings)
     : IPlatformRoleService
 {
     public Task<bool> IsPlatformAdminAsync(Guid userId) =>
         db.PlatformRoleAssignments.AnyAsync(r => r.UserId == userId && r.Role == PlatformRoles.PlatformAdmin);
+
+    public async Task<bool> IsPlatformAdminSessionAsync(CurrentSession session) =>
+        (session.TwoFactorVerified || !settings.Value.RequirePlatformAdminTwoFactor)
+        && await IsPlatformAdminAsync(session.UserId).ConfigureAwait(false);
 
     public async Task<bool> GrantAsync(Guid userId, string role, string grantedBy)
     {

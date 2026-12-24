@@ -123,6 +123,7 @@ location → /login
 | `Authentication:RememberMeDays` | "Beni hatırla" oturumlarının süresi (kayan). |
 | `Authentication:MaxFailedAccessAttempts` / `LockoutMinutes` | Hesap kilidi eşiği ve süresi. |
 | `Authentication:LoginRateLimit*` | IP başına giriş denemesi sınırı. |
+| `Authentication:RequirePlatformAdminTwoFactor` | Platform yöneticisi için 2FA zorunluluğu. Yalnızca `appsettings.Development.json` içinde `false`; yayında `false` ise uygulama başlamaz. |
 | `Authentication:SecurityStampValidationMinutes` | Hesap değişikliklerinin (güvenlik damgası) açık oturumlara yansıma aralığı. |
 
 Parola kuralları: en az 10 karakter, büyük harf, küçük harf ve rakam. Kullanıcı adında yalnızca harf, rakam ve `. _ -` kullanılabilir (`@` yok; bu sayede `@` içeren giriş her zaman e-posta kabul edilir). E-posta adresleri benzersizdir.

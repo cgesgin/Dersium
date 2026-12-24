@@ -63,6 +63,8 @@ public sealed class SmtpDeliveryTests
     [Theory]
     [InlineData("Email:Smtp:Host", "")]
     [InlineData("Email:Smtp:Port", "465")] // implicit TLS: not supported by the client, it would only time out
+    [InlineData("Email:Smtp:Port", "2465")]
+    [InlineData("Email:Smtp:UserName", "resend")] // an account without its password
     [InlineData("Email:FromAddress", "adres-degil")]
     public void Unusable_smtp_settings_are_rejected(string key, string value)
     {

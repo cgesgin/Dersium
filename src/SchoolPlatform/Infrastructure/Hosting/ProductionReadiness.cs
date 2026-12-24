@@ -29,6 +29,8 @@ internal static class ProductionReadiness
         Require(IsHttps(app.TermsUrl, out _), "App:TermsUrl must be an https:// address; new accounts accept these terms.");
         Require(IsHttps(app.SupportUrl, out _), "App:SupportUrl must be an https:// address; every page links to it.");
         Require(security.RequireSecureCookies, "Security:RequireSecureCookies must stay true.");
+        Require(configuration.GetValue("Authentication:RequirePlatformAdminTwoFactor", true),
+            "Authentication:RequirePlatformAdminTwoFactor must stay true; administrators can reach every school.");
         Require(email.Provider == EmailProvider.Smtp, "Email:Provider must be Smtp; invitations and password resets are sent by email.");
         Require(email.Provider != EmailProvider.Smtp || email.Smtp.EnableSsl, "Email:Smtp:EnableSsl must stay true; messages carry secret links.");
         return problems;

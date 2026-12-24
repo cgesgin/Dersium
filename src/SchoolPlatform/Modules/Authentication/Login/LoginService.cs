@@ -119,7 +119,8 @@ internal sealed partial class LoginService(
         }
 
         var twoFactorEnabled = await twoFactor.IsEnabledAsync(user.Id).ConfigureAwait(false);
-        if (!twoFactorEnabled && await platformRoles.IsPlatformAdminAsync(user.Id).ConfigureAwait(false))
+        if (!twoFactorEnabled && settings.Value.RequirePlatformAdminTwoFactor
+            && await platformRoles.IsPlatformAdminAsync(user.Id).ConfigureAwait(false))
         {
             await events.RecordAsync(SecurityEventTypes.TwoFactorSetupMissing, user.Id).ConfigureAwait(false);
             return new LoginResult(LoginStatus.TwoFactorSetupRequired);

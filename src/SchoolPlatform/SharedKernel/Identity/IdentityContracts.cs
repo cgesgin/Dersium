@@ -75,6 +75,9 @@ public interface IUserAccountService
 public interface IPlatformRoleService
 {
     Task<bool> IsPlatformAdminAsync(Guid userId);
+
+    /// <summary>True when the session may use the administrator's rights: the role, and two-factor verification where it is required.</summary>
+    Task<bool> IsPlatformAdminSessionAsync(CurrentSession session);
 }
 
 /// <summary>Stores the active school on the server-side session record.</summary>

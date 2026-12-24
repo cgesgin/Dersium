@@ -15,7 +15,8 @@ Kurulum adımları ve ayarlar: [Yayına alma](10-yayina-alma.md).
 | `users …` komutları | Yalnızca bağlantı dizesi ve anahtar klasörü denetlenir | Başka anahtarla yazılan 2FA kurulumunu sunucu okuyamaz |
 | Vekil sunucu başlıkları | Yalnızca ayarda adı geçen adreslerden; `X-Forwarded-Host` hiç kullanılmaz | Ziyaretçi IP adresini uydurup hız sınırını atlatamasın |
 | `/health` | HTTPS'e yönlendirilmez | Yük dengeleyici ve kapsayıcı yoklamaları HTTP kullanır |
-| SMTP | Mevcut `SmtpClient` kaldı; 465 kapısı başlangıçta reddedilir, iletiye `Message-ID` eklenir | Yeni paket gerekmedi; STARTTLS yeterli |
+| SMTP | Mevcut `SmtpClient` kaldı; 465 ve 2465 kapıları başlangıçta reddedilir, iletiye `Message-ID` eklenir | Yeni paket gerekmedi; STARTTLS yeterli |
+| E-posta sağlayıcısı | Resend, SMTP üzerinden. Yalnızca API anahtarı ve gönderen adresi dışarıdan verilir | Mevcut gönderici yeterli; yeni paket gerekmez |
 | SMTP denemesi | `email test --to <adres>` komutu | Sağlayıcı ayarı siteyi açmadan sınansın |
 
 ### Açık kalanlar

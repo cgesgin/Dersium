@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using System.Net;
 using SchoolPlatform.Tests.Infrastructure;
 
@@ -162,6 +163,24 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
         await second.SignInAsync(admin.User.UserName);
         using var again = await second.PostAsync("/api/auth/two-factor", new { code = recovery });
         Assert.Equal("invalid_code", await again.ProblemCodeAsync());
+    }
+
+    [Fact]
+    public async Task Platform_admin_signs_in_with_password_only_when_the_rule_is_switched_off()
+    {
+        var admin = await factory.CreatePlatformAdminAsync(withTwoFactor: false);
+        var member = await factory.CreateUserWithIdAsync();
+        await using var app = factory.WithWebHostBuilder(b => b.UseSetting("Authentication:RequirePlatformAdminTwoFactor", "false"));
+
+        using var browser = new TestBrowser(app);
+        await browser.SignInAsync(admin.User.UserName);
+        using var allowed = await browser.GetAsync("/api/admin/applications");
+        Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+
+        using var other = new TestBrowser(app);
+        await other.SignInAsync(member.UserName);
+        using var refused = await other.GetAsync("/api/admin/applications");
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
     }
 
     [Fact]
