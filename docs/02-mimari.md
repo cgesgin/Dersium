@@ -74,7 +74,7 @@ src/SchoolPlatform/Modules/
 
 ### HTTP hattı (middleware) sırası
 
-`ExceptionHandler/HSTS/HTTPS` → güvenlik başlıkları → `StatusCodePages` → statik dosyalar (`wwwroot`) → `Authentication` → `Authorization` → `RateLimiter` → uç noktalar (sağlık, CSRF belirteci, modüller).
+vekil sunucu başlıkları (yalnızca ayarlıysa) → `ExceptionHandler/HSTS/HTTPS` → güvenlik başlıkları → `StatusCodePages` → statik dosyalar (`wwwroot`) → `Authentication` → `Authorization` → `RateLimiter` → uç noktalar (sağlık, CSRF belirteci, modüller).
 
 ### Modül sözleşmesi
 
@@ -148,6 +148,7 @@ Hata ayrıntıları yalnızca Development ortamında yanıta eklenir.
 |---|---|---|
 | Hata sayfası | Developer exception page | ProblemDetails (`UseExceptionHandler`) |
 | HTTPS | İsteğe bağlı (`https` profili) | HSTS + HTTPS yönlendirmesi |
+| Eksik ayar | Uygulama başlar | Uygulama başlamaz ([Yayına alma](10-yayina-alma.md)) |
 | Log formatı | simple | json |
 | Bağlantı dizesi | `appsettings.Development.json` / Local / User Secrets | Yalnızca ortam değişkeni / gizli anahtar deposu |
 | CSS | Küçültülmemiş | `--minify` (Release derlemesi) |

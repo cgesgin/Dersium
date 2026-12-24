@@ -118,7 +118,7 @@ location → /login
 | Ayar | Açıklama |
 |---|---|
 | `Security:RequireSecureCookies` | `true`: çerezler `Secure` ve `__Host-` önekli (yalnızca HTTPS). `appsettings.Development.json` bunu yerel HTTP için `false` yapar. **Production'da `true` kalmalıdır.** |
-| `Security:DataProtectionKeysPath` | Çerez şifreleme anahtarlarının klasörü. Production'da ayarlanmalı (aksi halde yeniden başlatmada/birden çok sunucuda oturumlar düşer). |
+| `Security:DataProtectionKeysPath` | Çerezleri ve 2FA anahtarlarını şifreleyen anahtarların klasörü. Yayında zorunludur; ayarlanmazsa uygulama başlamaz. |
 | `Authentication:SessionHours` | "Beni hatırla" seçilmeyen oturumların süresi (kayan). |
 | `Authentication:RememberMeDays` | "Beni hatırla" oturumlarının süresi (kayan). |
 | `Authentication:MaxFailedAccessAttempts` / `LockoutMinutes` | Hesap kilidi eşiği ve süresi. |
@@ -223,9 +223,9 @@ Kapsanan senaryolar: kullanıcı adı/e-posta ile başarılı giriş, hatalı pa
 
 - **Hesap kilidi bilgisi:** Kilitli bir hesap için "kilitlendi" mesajı gösterilir; bu, kilitlenmiş hesapların varlığını dolaylı olarak ortaya koyar (kullanılabilirlik ile tespit koruması arasında bilinçli bir tercih). IP başına hız sınırı bunu yavaşlatır.
 - **Hesap kilidi ile hizmet engelleme:** Bir saldırgan bilinen bir hesabı kasıtlı olarak kilitleyebilir (süreli kilit: 15 dk).
-- **Hız sınırı bellek içidir** ve sunucu örneği başınadır; birden çok sunucuda veya ters vekil sunucu (reverse proxy) arkasında gerçek istemci IP'si için `ForwardedHeaders` yapılandırması gerekir (henüz yapılmadı).
-- **Ters vekil sunucu / TLS sonlandırma:** Production'da HTTPS bir proxy'de sonlandırılıyorsa `ForwardedHeaders` ayarlanmalıdır; aksi halde `Secure` çerezler ve HTTPS yönlendirmesi doğru çalışmaz.
-- **Data Protection anahtarları:** `Security:DataProtectionKeysPath` ayarlanmazsa anahtarlar makineye özeldir; birden çok sunucu veya konteyner yeniden başlatmalarında oturumlar düşer. Anahtarlar şimdilik şifrelenmeden saklanır (production'da disk/ACL veya anahtar kasası ile korunmalı).
+- **Hız sınırı bellek içidir** ve sunucu örneği başınadır.
+- **Ters vekil sunucu / TLS sonlandırma:** Vekil sunucunun adresi `ReverseProxy` bölümünde bildirilmelidir (bkz. [Yayına alma](10-yayina-alma.md#104-ters-vekil-sunucu-ve-https)).
+- **Data Protection anahtarları** diskte şifrelenmeden saklanır; klasör erişim izinleriyle korunmalıdır (bkz. [Yayına alma](10-yayina-alma.md#103-data-protection-anahtarları)).
 - Her istekte oturum kaydı için bir veritabanı sorgusu yapılır (son görülme zamanı dakikada en fazla bir kez yazılır). Yük arttığında önbellek eklenebilir.
 - Bu madde Faz 1 içindi: parola sıfırlama, 2FA, rol/izin yönetimi ve hesap portalı sonradan eklendi (bkz. [karar kaydı](09-karar-kaydi.md)). Herkese açık kayıt ve ayrı bir e-posta doğrulama ekranı hâlâ yoktur.
 - Geliştirme (HTTP) ortamında çerezler `Secure` değildir; bu yalnızca `localhost` içindir.

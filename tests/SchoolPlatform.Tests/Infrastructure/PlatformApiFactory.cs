@@ -66,6 +66,9 @@ public sealed class PlatformApiFactory : WebApplicationFactory<Program>, IAsyncL
     /// <summary>Base address of the real server (only when created with realServer: true).</summary>
     public Uri ServerAddress => realServer ? ClientOptions.BaseAddress : throw new InvalidOperationException("Not a real server.");
 
+    /// <summary>The throw-away database, for a second process that works on the same data.</summary>
+    internal string ConnectionString => connectionString;
+
     public CapturingEmailSender Mail { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

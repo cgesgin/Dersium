@@ -31,8 +31,8 @@ Test aşaması kullanıcının isteği üzerine bu noktada kapatıldı. Aşağı
 
 ## 3. Ortam / yapılandırma doğrulamaları
 
-- **Gerçek e-posta gönderimi:** SMTP sağlayıcısıyla hiç denenmedi. Geliştirmede e-postalar `PickupDirectory` ile diske yazılıyor; testlerde sahte gönderici kullanılıyor.
-- **Production ayarları:** HTTPS altında `Secure` çerezler, `Security:DataProtectionKeysPath` ile kalıcı anahtarlar ve reverse proxy (`ForwardedHeaders`) doğrulanmadı.
+- **Gerçek e-posta gönderimi:** Gönderici, yerel bir SMTP sunucusuna karşı otomatik test ediliyor (`Deployment/SmtpDeliveryTests`). Gerçek bir SMTP sağlayıcısıyla, geçerli sertifikalı STARTTLS ve kullanıcı adı/parolayla denenmedi.
+- **Production ayarları:** `Secure` çerezler, yeniden başlatmada korunan oturum ve vekil sunucu başlıkları, uygulama ayrı bir süreçte `Production` ortamında çalıştırılarak test ediliyor (`Deployment/`). Gerçek bir vekil sunucu ve TLS sertifikasıyla denenmedi.
 - **Gerçek doğrulama uygulaması:** TOTP, RFC 6238 test vektörüyle ve kendi hesaplayıcımızla, QR kodu `ZXing.Net` ile doğrulandı. Google/Microsoft Authenticator ile QR okutma denenmedi.
 - **Yük / performans:** Her istekte üyelik yeniden doğrulaması yapılıyor; yük altında ölçülmedi.
 

@@ -2,6 +2,28 @@
 
 Çalışma oturumlarında alınan kararlar, gerekçeleri ve sıradaki işler. Yeni oturumlar en üste eklenir.
 
+## 2026-12-24: yayına hazırlık
+
+Kurulum adımları ve ayarlar: [Yayına alma](10-yayina-alma.md).
+
+### Kararlar
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Eksik ayar | Uygulama yayında başlamaz ve eksik ayarların adını yazar; değerlerini yazmaz | Eksik KVKK adresi veya SMTP ayarı kullanıcının önünde değil, kurulumda görünsün |
+| Denetimin kapsamı | `Development` ve `Testing` dışındaki her ortam | `Prod` gibi yanlış yazılmış bir ad denetimi kapatmasın |
+| `users …` komutları | Yalnızca bağlantı dizesi ve anahtar klasörü denetlenir | Başka anahtarla yazılan 2FA kurulumunu sunucu okuyamaz |
+| Vekil sunucu başlıkları | Yalnızca ayarda adı geçen adreslerden; `X-Forwarded-Host` hiç kullanılmaz | Ziyaretçi IP adresini uydurup hız sınırını atlatamasın |
+| `/health` | HTTPS'e yönlendirilmez | Yük dengeleyici ve kapsayıcı yoklamaları HTTP kullanır |
+| SMTP | Mevcut `SmtpClient` kaldı; 465 kapısı başlangıçta reddedilir, iletiye `Message-ID` eklenir | Yeni paket gerekmedi; STARTTLS yeterli |
+| SMTP denemesi | `email test --to <adres>` komutu | Sağlayıcı ayarı siteyi açmadan sınansın |
+
+### Açık kalanlar
+
+- Gerçek SMTP sağlayıcısı, alan adı ve sertifikayla deneme yapılmadı.
+- KVKK, kullanım koşulları ve destek sayfalarının metinleri ve adresleri yok.
+- Data Protection anahtarları diskte şifrelenmeden durur.
+
 ## 2026-12-24: hesap portalı (`/hesap`)
 
 Kapsam [Faz 3 planında](07-faz3-analiz-ve-plan.md) kararlaştırılmıştı. Aşağıdakiler uygulama sırasında alınan kararlardır.
@@ -74,6 +96,6 @@ Okul paneli yüklenirken "Çıkış"a basılırsa `/login` yerine `/login?expire
 
 1. ~~Git ve CI~~
 2. ~~Hesap portalı (`/hesap`)~~
-3. **Yayına hazırlık:** gerçek SMTP, HTTPS ve `ForwardedHeaders`, kalıcı Data Protection anahtarları, KVKK/Koşullar/Destek adresleri.
+3. ~~Yayına hazırlık~~ (kod tarafı; dışarıdan gelecek bilgiler yukarıda)
 4. **Belgeler:** mimari ve kimlik doğrulama belgelerinin Faz 2 ve 3'e göre güncellenmesi.
 5. **Okul modülleri:** sınıf/şube ve öğrenci kaydı; ardından ders programı, yoklama, not, duyuru. Özellikler sayfası bunların bir bölümünü şimdiden anlatıyor.

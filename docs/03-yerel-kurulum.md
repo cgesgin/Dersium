@@ -78,7 +78,7 @@ dotnet build SchoolPlatform.slnx -c Release       # Release (uyarılar hata say�
 dotnet publish src/SchoolPlatform -c Release -o publish
 ```
 
-Yayın çıktısında `appsettings.Local*.json` dosyaları yer almaz.
+Yayın çıktısında `appsettings.Local*.json` dosyaları yer almaz. Sunucuya kurulum: [Yayına alma](10-yayina-alma.md).
 
 ## 3.4.1 Testler
 
