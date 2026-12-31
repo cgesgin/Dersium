@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Okul Yönetim Sistemi — Veritabanı Şeması</title>
+<title>Dersium — Veritabanı Şeması</title>
 <style>
 :root{
   --bg:#f5f4ef; --ink:#1b1c20; --muted:#666a75; --faint:#9a9da6; --line:#e3e1da;
@@ -72,7 +72,7 @@ g.edge.on path.ln{stroke-width:2}
 g.edge.dim{opacity:.1}
 g.edge.hide{display:none}
 
-.card{position:absolute;width:260px;background:#fff;border:1px solid #dcd9d0;border-radius:10px;overflow:hidden;
+.card{position:absolute;width:320px;background:#fff;border:1px solid #dcd9d0;border-radius:10px;overflow:hidden;
   box-shadow:0 1px 2px rgba(20,20,30,.04),0 6px 18px -6px rgba(20,20,30,.08);transition:opacity .18s,box-shadow .18s;cursor:default;user-select:none}
 .card .hd{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-top:3px solid var(--c);border-bottom:1px solid #ecebe5;cursor:move;background:linear-gradient(#fff,#fcfbf9)}
 .card .hd .nm{font:600 13px var(--mono);letter-spacing:-.01em}
@@ -91,7 +91,7 @@ g.edge.hide{display:none}
 .row .t i{font-style:normal;color:#c9a24a;margin-left:1px}
 .row.hit{background:#fff6cf}
 .card.sel{box-shadow:0 0 0 2px var(--c),0 10px 30px -8px rgba(20,20,30,.22)}
-.card.rel{box-shadow:0 0 0 1px var(--c),0 6px 18px -6px rgba(20,20,30,.12)}
+.card.rel{display:block;box-shadow:0 0 0 1px var(--c),0 6px 18px -6px rgba(20,20,30,.12)}
 .card.dim{opacity:.26}
 .card.hide{display:none}
 .card.dragging{box-shadow:0 18px 40px -10px rgba(20,20,30,.3);z-index:5}
@@ -140,9 +140,9 @@ g.edge.hide{display:none}
 <div class="app">
   <aside>
     <div class="brand">
-      <div class="eyebrow">ER Diyagramı · PostgreSQL 16</div>
-      <h1>Okul Yönetim Sistemi</h1>
-      <p>Öğrenci, akademik yapı, ders programı, ölçme, devamsızlık, finans ve iletişim modüllerinin ilişkisel şeması.</p>
+      <div class="eyebrow">ER Diyagramı · SQL Server</div>
+      <h1>Dersium</h1>
+      <p>Uygulamanın şu an kullandığı tablolar: hesaplar, okullar, başvurular, roller ve davetler. 31.12.2026</p>
     </div>
     <div class="stats">
       <div><b id="sTables">0</b><span>tablo</span></div>
@@ -161,7 +161,7 @@ g.edge.hide{display:none}
   <main id="main">
     <div id="world"><svg id="edges"></svg></div>
 
-    <div class="hud crumb"><span class="live"></span>okul_db <span>/</span> <b>public</b></div>
+    <div class="hud crumb"><span class="live"></span>SchoolPlatform <span>/</span> <b>auth · schools · site</b></div>
 
     <div class="hud toolbar">
       <button id="zOut" title="Uzaklaştır">−</button>
@@ -204,154 +204,540 @@ g.edge.hide{display:none}
   </div>
 </div>
 
+<script type="text/plain" id="ddlSource">
+-- Dersium (SchoolPlatform) veritabanı · SQL Server
+-- EF Core modellerinden üretildi: dotnet ef dbcontext script
+
+-- ---------- auth: hesap ve güvenlik ----------
+
+IF SCHEMA_ID(N'auth') IS NULL EXEC(N'CREATE SCHEMA [auth];');
+GO
+
+CREATE TABLE [auth].[SecurityEvents] (
+    [Id] bigint NOT NULL IDENTITY,
+    [OccurredAtUtc] datetimeoffset NOT NULL,
+    [EventType] varchar(64) NOT NULL,
+    [UserId] uniqueidentifier NULL,
+    [OkulId] uniqueidentifier NULL,
+    [IpAddress] varchar(45) NULL,
+    [UserAgent] nvarchar(256) NULL,
+    [Details] nvarchar(500) NULL,
+    CONSTRAINT [PK_SecurityEvents] PRIMARY KEY ([Id])
+);
+GO
+
+CREATE TABLE [auth].[Users] (
+    [Id] uniqueidentifier NOT NULL,
+    [DisplayName] nvarchar(100) NULL,
+    [GivenName] nvarchar(100) NULL,
+    [FamilyName] nvarchar(100) NULL,
+    [Title] nvarchar(100) NULL,
+    [SecurityAlerts] bit NOT NULL,
+    [IsActive] bit NOT NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    [LastLoginAtUtc] datetimeoffset NULL,
+    [UserName] nvarchar(256) NULL,
+    [NormalizedUserName] nvarchar(256) NULL,
+    [Email] nvarchar(256) NULL,
+    [NormalizedEmail] nvarchar(256) NULL,
+    [EmailConfirmed] bit NOT NULL,
+    [PasswordHash] nvarchar(max) NULL,
+    [SecurityStamp] nvarchar(max) NULL,
+    [ConcurrencyStamp] nvarchar(max) NULL,
+    [PhoneNumber] nvarchar(max) NULL,
+    [PhoneNumberConfirmed] bit NOT NULL,
+    [TwoFactorEnabled] bit NOT NULL,
+    [LockoutEnd] datetimeoffset NULL,
+    [LockoutEnabled] bit NOT NULL,
+    [AccessFailedCount] int NOT NULL,
+    CONSTRAINT [PK_Users] PRIMARY KEY ([Id])
+);
+GO
+
+CREATE TABLE [auth].[LoginChallenges] (
+    [TokenHash] varchar(64) NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [RememberMe] bit NOT NULL,
+    [ReturnUrl] nvarchar(2048) NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    [ExpiresAtUtc] datetimeoffset NOT NULL,
+    [FailedAttempts] int NOT NULL,
+    [ConsumedAtUtc] datetimeoffset NULL,
+    CONSTRAINT [PK_LoginChallenges] PRIMARY KEY ([TokenHash]),
+    CONSTRAINT [FK_LoginChallenges_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [auth].[PasswordResetTokens] (
+    [Id] uniqueidentifier NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [TokenHash] varchar(64) NOT NULL,
+    [Purpose] int NOT NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    [ExpiresAtUtc] datetimeoffset NOT NULL,
+    [UsedAtUtc] datetimeoffset NULL,
+    CONSTRAINT [PK_PasswordResetTokens] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_PasswordResetTokens_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [auth].[PlatformRoleAssignments] (
+    [Id] uniqueidentifier NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [Role] varchar(50) NOT NULL,
+    [GrantedAtUtc] datetimeoffset NOT NULL,
+    [GrantedBy] nvarchar(64) NOT NULL,
+    CONSTRAINT [PK_PlatformRoleAssignments] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_PlatformRoleAssignments_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [auth].[UserClaims] (
+    [Id] int NOT NULL IDENTITY,
+    [UserId] uniqueidentifier NOT NULL,
+    [ClaimType] nvarchar(max) NULL,
+    [ClaimValue] nvarchar(max) NULL,
+    CONSTRAINT [PK_UserClaims] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_UserClaims_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [auth].[UserLogins] (
+    [LoginProvider] nvarchar(450) NOT NULL,
+    [ProviderKey] nvarchar(450) NOT NULL,
+    [ProviderDisplayName] nvarchar(max) NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    CONSTRAINT [PK_UserLogins] PRIMARY KEY ([LoginProvider], [ProviderKey]),
+    CONSTRAINT [FK_UserLogins_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [auth].[UserRecoveryCodes] (
+    [Id] uniqueidentifier NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [CodeHash] varchar(64) NOT NULL,
+    [UsedAtUtc] datetimeoffset NULL,
+    CONSTRAINT [PK_UserRecoveryCodes] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_UserRecoveryCodes_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [auth].[UserSessions] (
+    [Id] varchar(64) NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [IsPersistent] bit NOT NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    [LastSeenAtUtc] datetimeoffset NOT NULL,
+    [ExpiresAtUtc] datetimeoffset NOT NULL,
+    [ActiveOkulId] uniqueidentifier NULL,
+    [DeviceLabel] nvarchar(60) NULL,
+    [TwoFactorVerified] bit NOT NULL,
+    CONSTRAINT [PK_UserSessions] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_UserSessions_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [auth].[UserTokens] (
+    [UserId] uniqueidentifier NOT NULL,
+    [LoginProvider] nvarchar(450) NOT NULL,
+    [Name] nvarchar(450) NOT NULL,
+    [Value] nvarchar(max) NULL,
+    CONSTRAINT [PK_UserTokens] PRIMARY KEY ([UserId], [LoginProvider], [Name]),
+    CONSTRAINT [FK_UserTokens_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [auth].[UserTwoFactor] (
+    [UserId] uniqueidentifier NOT NULL,
+    [ProtectedSecret] varchar(1024) NOT NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    [EnabledAtUtc] datetimeoffset NULL,
+    [LastUsedTimeStep] bigint NOT NULL,
+    CONSTRAINT [PK_UserTwoFactor] PRIMARY KEY ([UserId]),
+    CONSTRAINT [FK_UserTwoFactor_Users_UserId] FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE INDEX [IX_LoginChallenges_ExpiresAtUtc] ON [auth].[LoginChallenges] ([ExpiresAtUtc]);
+GO
+
+CREATE INDEX [IX_LoginChallenges_UserId] ON [auth].[LoginChallenges] ([UserId]);
+GO
+
+CREATE UNIQUE INDEX [IX_PasswordResetTokens_TokenHash] ON [auth].[PasswordResetTokens] ([TokenHash]);
+GO
+
+CREATE INDEX [IX_PasswordResetTokens_UserId_CreatedAtUtc] ON [auth].[PasswordResetTokens] ([UserId], [CreatedAtUtc]);
+GO
+
+CREATE UNIQUE INDEX [IX_PlatformRoleAssignments_UserId_Role] ON [auth].[PlatformRoleAssignments] ([UserId], [Role]);
+GO
+
+CREATE INDEX [IX_SecurityEvents_OccurredAtUtc] ON [auth].[SecurityEvents] ([OccurredAtUtc]);
+GO
+
+CREATE INDEX [IX_SecurityEvents_UserId_OccurredAtUtc] ON [auth].[SecurityEvents] ([UserId], [OccurredAtUtc]);
+GO
+
+CREATE INDEX [IX_UserClaims_UserId] ON [auth].[UserClaims] ([UserId]);
+GO
+
+CREATE INDEX [IX_UserLogins_UserId] ON [auth].[UserLogins] ([UserId]);
+GO
+
+CREATE UNIQUE INDEX [IX_UserRecoveryCodes_UserId_CodeHash] ON [auth].[UserRecoveryCodes] ([UserId], [CodeHash]);
+GO
+
+CREATE INDEX [EmailIndex] ON [auth].[Users] ([NormalizedEmail]);
+GO
+
+CREATE UNIQUE INDEX [UserNameIndex] ON [auth].[Users] ([NormalizedUserName]) WHERE [NormalizedUserName] IS NOT NULL;
+GO
+
+CREATE INDEX [IX_UserSessions_ExpiresAtUtc] ON [auth].[UserSessions] ([ExpiresAtUtc]);
+GO
+
+CREATE INDEX [IX_UserSessions_UserId] ON [auth].[UserSessions] ([UserId]);
+GO
+
+-- ---------- schools: okullar ----------
+
+IF SCHEMA_ID(N'schools') IS NULL EXEC(N'CREATE SCHEMA [schools];');
+GO
+
+CREATE SEQUENCE [schools].[ApplicationNumbers] START WITH 1 INCREMENT BY 1 NO CYCLE;
+GO
+
+CREATE TABLE [schools].[Permissions] (
+    [Key] varchar(64) NOT NULL,
+    [Name] nvarchar(100) NOT NULL,
+    [Description] nvarchar(300) NOT NULL,
+    [SortOrder] int NOT NULL,
+    CONSTRAINT [PK_Permissions] PRIMARY KEY ([Key])
+);
+GO
+
+CREATE TABLE [schools].[Schools] (
+    [Id] uniqueidentifier NOT NULL,
+    [Name] nvarchar(200) NOT NULL,
+    [Level] int NOT NULL,
+    [KurumKodu] char(6) NOT NULL,
+    [Il] nvarchar(50) NOT NULL,
+    [Ilce] nvarchar(50) NOT NULL,
+    [Address] nvarchar(500) NOT NULL,
+    [Status] int NOT NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    [ApplicationId] uniqueidentifier NULL,
+    CONSTRAINT [PK_Schools] PRIMARY KEY ([Id])
+);
+GO
+
+CREATE TABLE [schools].[SchoolApplications] (
+    [Id] uniqueidentifier NOT NULL,
+    [Number] varchar(20) NOT NULL,
+    [SchoolName] nvarchar(200) NOT NULL,
+    [Level] int NOT NULL,
+    [KurumKodu] char(6) NOT NULL,
+    [Il] nvarchar(50) NOT NULL,
+    [Ilce] nvarchar(50) NOT NULL,
+    [Address] nvarchar(500) NOT NULL,
+    [ContactFullName] nvarchar(100) NOT NULL,
+    [ContactTitle] nvarchar(100) NOT NULL,
+    [ContactEmail] nvarchar(256) NOT NULL,
+    [ContactPhone] varchar(20) NOT NULL,
+    [SubmittedByUserId] uniqueidentifier NULL,
+    [KvkkAcceptedAtUtc] datetimeoffset NOT NULL,
+    [SubmissionKey] uniqueidentifier NOT NULL,
+    [Status] int NOT NULL,
+    [SubmittedAtUtc] datetimeoffset NOT NULL,
+    [StatusChangedAtUtc] datetimeoffset NOT NULL,
+    [DecisionNote] nvarchar(1000) NULL,
+    [SchoolId] uniqueidentifier NULL,
+    [RowVersion] rowversion NOT NULL,
+    CONSTRAINT [PK_SchoolApplications] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_SchoolApplications_Schools_SchoolId] FOREIGN KEY ([SchoolId]) REFERENCES [schools].[Schools] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+CREATE TABLE [schools].[SchoolMemberships] (
+    [Id] uniqueidentifier NOT NULL,
+    [OkulId] uniqueidentifier NOT NULL,
+    [UserId] uniqueidentifier NOT NULL,
+    [Status] int NOT NULL,
+    [JoinedAtUtc] datetimeoffset NOT NULL,
+    [StatusChangedAtUtc] datetimeoffset NOT NULL,
+    CONSTRAINT [PK_SchoolMemberships] PRIMARY KEY ([Id]),
+    CONSTRAINT [AK_SchoolMemberships_OkulId_Id] UNIQUE ([OkulId], [Id]),
+    CONSTRAINT [FK_SchoolMemberships_Schools_OkulId] FOREIGN KEY ([OkulId]) REFERENCES [schools].[Schools] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+CREATE TABLE [schools].[SchoolRoles] (
+    [Id] uniqueidentifier NOT NULL,
+    [OkulId] uniqueidentifier NOT NULL,
+    [Name] nvarchar(60) NOT NULL,
+    [IsOwnerRole] bit NOT NULL,
+    [Template] varchar(32) NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    CONSTRAINT [PK_SchoolRoles] PRIMARY KEY ([Id]),
+    CONSTRAINT [AK_SchoolRoles_OkulId_Id] UNIQUE ([OkulId], [Id]),
+    CONSTRAINT [FK_SchoolRoles_Schools_OkulId] FOREIGN KEY ([OkulId]) REFERENCES [schools].[Schools] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+CREATE TABLE [schools].[SchoolSettings] (
+    [OkulId] uniqueidentifier NOT NULL,
+    [TimeZoneId] varchar(64) NOT NULL,
+    [Locale] varchar(16) NOT NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    CONSTRAINT [PK_SchoolSettings] PRIMARY KEY ([OkulId]),
+    CONSTRAINT [FK_SchoolSettings_Schools_OkulId] FOREIGN KEY ([OkulId]) REFERENCES [schools].[Schools] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+CREATE TABLE [schools].[SchoolApplicationStatusChanges] (
+    [Id] bigint NOT NULL IDENTITY,
+    [ApplicationId] uniqueidentifier NOT NULL,
+    [FromStatus] int NULL,
+    [ToStatus] int NOT NULL,
+    [ChangedAtUtc] datetimeoffset NOT NULL,
+    [ChangedByUserId] uniqueidentifier NULL,
+    [Note] nvarchar(1000) NULL,
+    CONSTRAINT [PK_SchoolApplicationStatusChanges] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_SchoolApplicationStatusChanges_SchoolApplications_ApplicationId] FOREIGN KEY ([ApplicationId]) REFERENCES [schools].[SchoolApplications] ([Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [schools].[Invitations] (
+    [Id] uniqueidentifier NOT NULL,
+    [OkulId] uniqueidentifier NOT NULL,
+    [Email] nvarchar(256) NOT NULL,
+    [NormalizedEmail] nvarchar(256) NOT NULL,
+    [RoleId] uniqueidentifier NOT NULL,
+    [TokenHash] varchar(64) NOT NULL,
+    [Status] int NOT NULL,
+    [InvitedByUserId] uniqueidentifier NOT NULL,
+    [CreatedAtUtc] datetimeoffset NOT NULL,
+    [ExpiresAtUtc] datetimeoffset NOT NULL,
+    [AcceptedAtUtc] datetimeoffset NULL,
+    [AcceptedByUserId] uniqueidentifier NULL,
+    [CancelledAtUtc] datetimeoffset NULL,
+    [CancelledByUserId] uniqueidentifier NULL,
+    CONSTRAINT [PK_Invitations] PRIMARY KEY ([Id]),
+    CONSTRAINT [AK_Invitations_OkulId_Id] UNIQUE ([OkulId], [Id]),
+    CONSTRAINT [FK_Invitations_SchoolRoles_OkulId_RoleId] FOREIGN KEY ([OkulId], [RoleId]) REFERENCES [schools].[SchoolRoles] ([OkulId], [Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_Invitations_Schools_OkulId] FOREIGN KEY ([OkulId]) REFERENCES [schools].[Schools] ([Id]) ON DELETE NO ACTION
+);
+GO
+
+CREATE TABLE [schools].[MembershipRoles] (
+    [MembershipId] uniqueidentifier NOT NULL,
+    [RoleId] uniqueidentifier NOT NULL,
+    [OkulId] uniqueidentifier NOT NULL,
+    CONSTRAINT [PK_MembershipRoles] PRIMARY KEY ([MembershipId], [RoleId]),
+    CONSTRAINT [FK_MembershipRoles_SchoolMemberships_OkulId_MembershipId] FOREIGN KEY ([OkulId], [MembershipId]) REFERENCES [schools].[SchoolMemberships] ([OkulId], [Id]) ON DELETE CASCADE,
+    CONSTRAINT [FK_MembershipRoles_SchoolRoles_OkulId_RoleId] FOREIGN KEY ([OkulId], [RoleId]) REFERENCES [schools].[SchoolRoles] ([OkulId], [Id]) ON DELETE NO ACTION
+);
+GO
+
+CREATE TABLE [schools].[SchoolRolePermissions] (
+    [RoleId] uniqueidentifier NOT NULL,
+    [PermissionKey] varchar(64) NOT NULL,
+    [OkulId] uniqueidentifier NOT NULL,
+    CONSTRAINT [PK_SchoolRolePermissions] PRIMARY KEY ([RoleId], [PermissionKey]),
+    CONSTRAINT [FK_SchoolRolePermissions_Permissions_PermissionKey] FOREIGN KEY ([PermissionKey]) REFERENCES [schools].[Permissions] ([Key]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_SchoolRolePermissions_SchoolRoles_OkulId_RoleId] FOREIGN KEY ([OkulId], [RoleId]) REFERENCES [schools].[SchoolRoles] ([OkulId], [Id]) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE [schools].[InvitationStatusChanges] (
+    [Id] bigint NOT NULL IDENTITY,
+    [OkulId] uniqueidentifier NOT NULL,
+    [InvitationId] uniqueidentifier NOT NULL,
+    [ToStatus] int NOT NULL,
+    [ChangedAtUtc] datetimeoffset NOT NULL,
+    [ChangedByUserId] uniqueidentifier NULL,
+    CONSTRAINT [PK_InvitationStatusChanges] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_InvitationStatusChanges_Invitations_OkulId_InvitationId] FOREIGN KEY ([OkulId], [InvitationId]) REFERENCES [schools].[Invitations] ([OkulId], [Id]) ON DELETE CASCADE
+);
+GO
+
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Key', N'Description', N'Name', N'SortOrder') AND [object_id] = OBJECT_ID(N'[schools].[Permissions]'))
+    SET IDENTITY_INSERT [schools].[Permissions] ON;
+INSERT INTO [schools].[Permissions] ([Key], [Description], [Name], [SortOrder])
+VALUES ('okul.davetler.yonet', N'Okula e-postayla davet gönderir ve davetleri iptal eder.', N'Davet gönderme', 30),
+('okul.roller.yonet', N'Rolleri oluşturur, düzenler ve rollerin yetkilerini belirler.', N'Rolleri ve yetkileri yönetme', 40),
+('okul.uyeler.goruntule', N'Okuldaki kullanıcıları ve rollerini görür.', N'Üyeleri görüntüleme', 10),
+('okul.uyeler.yonet', N'Kullanıcılara rol atar, üyelikleri askıya alır veya yeniden açar.', N'Üyelikleri yönetme', 20);
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Key', N'Description', N'Name', N'SortOrder') AND [object_id] = OBJECT_ID(N'[schools].[Permissions]'))
+    SET IDENTITY_INSERT [schools].[Permissions] OFF;
+GO
+
+CREATE UNIQUE INDEX [IX_Invitations_OkulId_NormalizedEmail] ON [schools].[Invitations] ([OkulId], [NormalizedEmail]) WHERE [Status] = 0;
+GO
+
+CREATE INDEX [IX_Invitations_OkulId_RoleId] ON [schools].[Invitations] ([OkulId], [RoleId]);
+GO
+
+CREATE UNIQUE INDEX [IX_Invitations_TokenHash] ON [schools].[Invitations] ([TokenHash]);
+GO
+
+CREATE INDEX [IX_InvitationStatusChanges_OkulId_InvitationId] ON [schools].[InvitationStatusChanges] ([OkulId], [InvitationId]);
+GO
+
+CREATE INDEX [IX_MembershipRoles_OkulId_MembershipId] ON [schools].[MembershipRoles] ([OkulId], [MembershipId]);
+GO
+
+CREATE INDEX [IX_MembershipRoles_OkulId_RoleId] ON [schools].[MembershipRoles] ([OkulId], [RoleId]);
+GO
+
+CREATE INDEX [IX_SchoolApplications_ContactEmail] ON [schools].[SchoolApplications] ([ContactEmail]);
+GO
+
+CREATE UNIQUE INDEX [IX_SchoolApplications_KurumKodu_Open] ON [schools].[SchoolApplications] ([KurumKodu]) WHERE [Status] <> 3;
+GO
+
+CREATE UNIQUE INDEX [IX_SchoolApplications_Number] ON [schools].[SchoolApplications] ([Number]);
+GO
+
+CREATE INDEX [IX_SchoolApplications_SchoolId] ON [schools].[SchoolApplications] ([SchoolId]);
+GO
+
+CREATE INDEX [IX_SchoolApplications_Status_SubmittedAtUtc] ON [schools].[SchoolApplications] ([Status], [SubmittedAtUtc]);
+GO
+
+CREATE UNIQUE INDEX [IX_SchoolApplications_SubmissionKey] ON [schools].[SchoolApplications] ([SubmissionKey]);
+GO
+
+CREATE INDEX [IX_SchoolApplications_SubmittedByUserId] ON [schools].[SchoolApplications] ([SubmittedByUserId]);
+GO
+
+CREATE INDEX [IX_SchoolApplicationStatusChanges_ApplicationId] ON [schools].[SchoolApplicationStatusChanges] ([ApplicationId]);
+GO
+
+CREATE UNIQUE INDEX [IX_SchoolMemberships_OkulId_UserId] ON [schools].[SchoolMemberships] ([OkulId], [UserId]);
+GO
+
+CREATE INDEX [IX_SchoolMemberships_UserId] ON [schools].[SchoolMemberships] ([UserId]);
+GO
+
+CREATE INDEX [IX_SchoolRolePermissions_OkulId_RoleId] ON [schools].[SchoolRolePermissions] ([OkulId], [RoleId]);
+GO
+
+CREATE INDEX [IX_SchoolRolePermissions_PermissionKey] ON [schools].[SchoolRolePermissions] ([PermissionKey]);
+GO
+
+CREATE UNIQUE INDEX [IX_SchoolRoles_OkulId_Name] ON [schools].[SchoolRoles] ([OkulId], [Name]);
+GO
+
+CREATE UNIQUE INDEX [IX_Schools_KurumKodu] ON [schools].[Schools] ([KurumKodu]);
+GO
+
+-- ---------- site: tanıtım sitesi ----------
+
+IF SCHEMA_ID(N'site') IS NULL EXEC(N'CREATE SCHEMA [site];');
+GO
+
+CREATE TABLE [site].[ContactMessages] (
+    [Id] uniqueidentifier NOT NULL,
+    [SubmissionKey] uniqueidentifier NOT NULL,
+    [FullName] nvarchar(100) NOT NULL,
+    [Email] nvarchar(256) NOT NULL,
+    [SchoolName] nvarchar(200) NULL,
+    [Phone] varchar(20) NULL,
+    [Topic] varchar(16) NOT NULL,
+    [Message] nvarchar(2000) NOT NULL,
+    [Fingerprint] char(64) NOT NULL,
+    [KvkkAcceptedAtUtc] datetimeoffset NOT NULL,
+    [SubmittedAtUtc] datetimeoffset NOT NULL,
+    CONSTRAINT [PK_ContactMessages] PRIMARY KEY ([Id])
+);
+GO
+
+CREATE INDEX [IX_ContactMessages_Email_SubmittedAtUtc] ON [site].[ContactMessages] ([Email], [SubmittedAtUtc]);
+GO
+
+CREATE INDEX [IX_ContactMessages_Fingerprint_SubmittedAtUtc] ON [site].[ContactMessages] ([Fingerprint], [SubmittedAtUtc]);
+GO
+
+CREATE UNIQUE INDEX [IX_ContactMessages_SubmissionKey] ON [site].[ContactMessages] ([SubmissionKey]);
+GO
+
+CREATE INDEX [IX_ContactMessages_SubmittedAtUtc] ON [site].[ContactMessages] ([SubmittedAtUtc]);
+GO
+
+-- ---------- şemalar arası yabancı anahtarlar (migration içinde eklenir) ----------
+
+ALTER TABLE [schools].[Invitations] ADD CONSTRAINT [FK_Invitations_Users_AcceptedByUserId]
+    FOREIGN KEY ([AcceptedByUserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE NO ACTION;
+GO
+
+ALTER TABLE [schools].[Invitations] ADD CONSTRAINT [FK_Invitations_Users_CancelledByUserId]
+    FOREIGN KEY ([CancelledByUserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE NO ACTION;
+GO
+
+ALTER TABLE [schools].[Invitations] ADD CONSTRAINT [FK_Invitations_Users_InvitedByUserId]
+    FOREIGN KEY ([InvitedByUserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE NO ACTION;
+GO
+
+ALTER TABLE [schools].[SchoolApplications] ADD CONSTRAINT [FK_SchoolApplications_Users_SubmittedByUserId]
+    FOREIGN KEY ([SubmittedByUserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE NO ACTION;
+GO
+
+ALTER TABLE [schools].[SchoolMemberships] ADD CONSTRAINT [FK_SchoolMemberships_Users_UserId]
+    FOREIGN KEY ([UserId]) REFERENCES [auth].[Users] ([Id]) ON DELETE NO ACTION;
+GO
+</script>
+
 <script>
 /* =====================================================================
-   ŞEMA TANIMI
-   sütun söz dizimi:  "ad tip [pk] [uq] [null] [fk:tablo.sütun] | not"
-   (varsayılan NOT NULL; "null" bayrağı sütunu opsiyonel yapar)
+   ŞEMA VERİSİ: 31.12.2026 tarihinde geliştirme veritabanından (SQL Server) alındı.
+   Tablolar, tipler, anahtarlar ve indeksler gerçektir; açıklamalar elle yazıldı.
    ===================================================================== */
 const DOMAINS = {
-  kimlik:   {name:'Kimlik & Kişiler',       short:'Kimlik',   c:'#2f6fed'},
-  akademik: {name:'Akademik Yapı',          short:'Akademik', c:'#0f9a6a'},
-  program:  {name:'Ders Programı',          short:'Program',  c:'#7c4dde'},
-  olcme:    {name:'Ölçme & Değerlendirme',  short:'Ölçme',    c:'#d98300'},
-  devam:    {name:'Devam & İzin',           short:'Devam',    c:'#dc4338'},
-  finans:   {name:'Finans',                 short:'Finans',   c:'#0e93a3'},
-  iletisim: {name:'İletişim',               short:'İletişim', c:'#cf3f87'}
+  hesap:    {name:'Hesap & Oturum',      c:'#2f6fed'},
+  guvenlik: {name:'Giriş Güvenliği',     c:'#dc4338'},
+  okul:     {name:'Okullar',             c:'#0f9a6a'},
+  basvuru:  {name:'Okul Başvuruları',    c:'#d98300'},
+  uyelik:   {name:'Üyelik, Rol & Yetki', c:'#7c4dde'},
+  davet:    {name:'Davetler',            c:'#0e93a3'},
+  site:     {name:'Tanıtım Sitesi',      c:'#cf3f87'},
+  identity: {name:'Identity (standart)', c:'#7a7f88'}
 };
-
 const tables = {}, order = [];
-function def(name, domain, desc, cols, uniques = []) {
-  const c = cols.map(s => {
-    const [spec, note] = s.split('|').map(x => x && x.trim());
-    const tk = spec.split(/\s+/);
-    const o = {n:tk[0], t:tk[1], pk:false, uq:false, nul:false, fk:null, note:note || ''};
-    tk.slice(2).forEach(f => {
-      if (f === 'pk') o.pk = true;
-      else if (f === 'uq') o.uq = true;
-      else if (f === 'null') o.nul = true;
-      else if (f.startsWith('fk:')) { const [t, cc] = f.slice(3).split('.'); o.fk = {t, c:cc}; }
-    });
-    return o;
-  });
-  tables[name] = {name, domain, desc, cols:c, uniques, idx:Object.fromEntries(c.map((x, i) => [x.n, i]))};
-  order.push(name);
-}
+[
+{"name": "Users", "schema": "auth", "domain": "hesap", "desc": "Platform genelindeki kullanıcı hesabı. Bir kişi = bir hesap; okullara SchoolMemberships ile bağlanır.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "DisplayName", "t": "nvarchar(100)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Ekranda görünen ad; ad ve soyaddan oluşur"}, {"n": "IsActive", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Kapalıysa giriş yapılamaz, açık oturumlar sonlanır"}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "LastLoginAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "UserName", "t": "nvarchar(256)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "NormalizedUserName", "t": "nvarchar(256)", "pk": false, "uq": true, "nul": true, "fk": null, "note": "Büyük/küçük harf duyarsız arama için"}, {"n": "Email", "t": "nvarchar(256)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "NormalizedEmail", "t": "nvarchar(256)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Büyük/küçük harf duyarsız arama için"}, {"n": "EmailConfirmed", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": "E-posta doğrulandı mı"}, {"n": "PasswordHash", "t": "nvarchar(max)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Parolanın özeti; parolanın kendisi saklanmaz"}, {"n": "SecurityStamp", "t": "nvarchar(max)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Değişince eski oturumlar geçersiz olur"}, {"n": "ConcurrencyStamp", "t": "nvarchar(max)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Eşzamanlı güncelleme denetimi"}, {"n": "PhoneNumber", "t": "nvarchar(max)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "PhoneNumberConfirmed", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "TwoFactorEnabled", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "LockoutEnd", "t": "datetimeoffset", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Hesap bu ana kadar kilitli"}, {"n": "LockoutEnabled", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "AccessFailedCount", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Art arda hatalı giriş sayısı"}, {"n": "FamilyName", "t": "nvarchar(100)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Soyad"}, {"n": "GivenName", "t": "nvarchar(100)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Ad"}, {"n": "SecurityAlerts", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Şifre ve 2FA değişikliklerinde e-posta gönderilsin mi"}, {"n": "Title", "t": "nvarchar(100)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Kullanıcının yazdığı unvan; yetki vermez"}], "uniques": [{"cols": ["NormalizedUserName"], "where": "NormalizedUserName IS NOT NULL"}], "fks": [], "indexes": [["NormalizedEmail"]]},
+{"name": "UserSessions", "schema": "auth", "domain": "hesap", "desc": "Açık tarayıcı oturumları. Satır silinince o oturum hemen kapanır.", "cols": [{"n": "Id", "t": "varchar(64)", "pk": true, "uq": false, "nul": false, "fk": null, "note": "Çerezdeki rastgele oturum kimliği"}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "IsPersistent", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": "\"Beni hatırla\""}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "LastSeenAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ExpiresAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Oturum kullanıldıkça uzar"}, {"n": "ActiveOkulId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Oturumda seçili okul (Schools.Id). Yabancı anahtar yok, her istekte yeniden doğrulanır"}, {"n": "TwoFactorVerified", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Oturum iki aşamalı doğrulamayla mı açıldı"}, {"n": "DeviceLabel", "t": "nvarchar(60)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Örn. \"Chrome, Windows\""}], "uniques": [], "fks": [], "indexes": [["ExpiresAtUtc"], ["UserId"]]},
+{"name": "PlatformRoleAssignments", "schema": "auth", "domain": "hesap", "desc": "Platform düzeyindeki roller. Okul rollerinden ayrıdır.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "Role", "t": "varchar(50)", "pk": false, "uq": false, "nul": false, "fk": null, "note": "PlatformAdmin"}, {"n": "GrantedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "GrantedBy", "t": "nvarchar(64)", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Rolü veren (\"cli\": komut satırı aracı)"}], "uniques": [{"cols": ["UserId", "Role"], "where": ""}], "fks": [], "indexes": []},
+{"name": "UserTwoFactor", "schema": "auth", "domain": "guvenlik", "desc": "Kullanıcının doğrulama uygulaması (TOTP) kaydı. Kullanıcı başına en çok bir satır.", "cols": [{"n": "UserId", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "ProtectedSecret", "t": "varchar(1024)", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Şifrelenmiş gizli anahtar"}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "EnabledAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Geçerli bir kod girilene kadar boş"}, {"n": "LastUsedTimeStep", "t": "bigint", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Aynı kod ikinci kez kullanılamaz"}], "uniques": [], "fks": [], "indexes": []},
+{"name": "UserRecoveryCodes", "schema": "auth", "domain": "guvenlik", "desc": "Tek kullanımlık kurtarma kodları.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "CodeHash", "t": "varchar(64)", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Yalnızca SHA-256 özeti saklanır"}, {"n": "UsedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Doluysa kod kullanılmıştır"}], "uniques": [{"cols": ["UserId", "CodeHash"], "where": ""}], "fks": [], "indexes": []},
+{"name": "LoginChallenges", "schema": "auth", "domain": "guvenlik", "desc": "Şifresi doğru girilmiş, 6 haneli kodu bekleyen giriş. Henüz oturum değildir.", "cols": [{"n": "TokenHash", "t": "varchar(64)", "pk": true, "uq": false, "nul": false, "fk": null, "note": "Yalnızca özeti saklanır"}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "RememberMe", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ReturnUrl", "t": "nvarchar(2048)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Girişten sonra gidilecek adres"}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ExpiresAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "FailedAttempts", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Hatalı kod sayısı"}, {"n": "ConsumedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Doluysa kullanılmıştır"}], "uniques": [], "fks": [], "indexes": [["ExpiresAtUtc"], ["UserId"]]},
+{"name": "PasswordResetTokens", "schema": "auth", "domain": "guvenlik", "desc": "Şifre sıfırlama ve ilk şifre bağlantıları. Süreli ve tek kullanımlıktır.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "TokenHash", "t": "varchar(64)", "pk": false, "uq": true, "nul": false, "fk": null, "note": "Yalnızca özeti saklanır"}, {"n": "Purpose", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 = şifre sıfırlama, 1 = ilk şifre (etkinleştirme)"}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ExpiresAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "UsedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}], "uniques": [{"cols": ["TokenHash"], "where": ""}], "fks": [], "indexes": [["UserId", "CreatedAtUtc"]]},
+{"name": "SecurityEvents", "schema": "auth", "domain": "guvenlik", "desc": "Güvenlik kaydı: giriş, şifre, okul seçimi vb. Parola veya anahtar içermez.", "cols": [{"n": "Id", "t": "bigint", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "OccurredAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "EventType", "t": "varchar(64)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Users.Id; yabancı anahtar yok, kayıt hesaptan bağımsız kalır"}, {"n": "OkulId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Schools.Id; yabancı anahtar yok"}, {"n": "IpAddress", "t": "varchar(45)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "UserAgent", "t": "nvarchar(256)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "Details", "t": "nvarchar(500)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}], "uniques": [], "fks": [], "indexes": [["OccurredAtUtc"], ["UserId", "OccurredAtUtc"]]},
+{"name": "Schools", "schema": "schools", "domain": "okul", "desc": "Okul (kiracı). Okula ait bütün kayıtlar OkulId ile buraya bağlanır.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Name", "t": "nvarchar(200)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Level", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 okul öncesi, 1 ilkokul, 2 ortaokul, 3 lise, 4 birden fazla kademe"}, {"n": "KurumKodu", "t": "char(6)", "pk": false, "uq": true, "nul": false, "fk": null, "note": "MEB kurum kodu (6 hane)"}, {"n": "Il", "t": "nvarchar(50)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Ilce", "t": "nvarchar(50)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Address", "t": "nvarchar(500)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Status", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 etkin, 1 askıda"}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ApplicationId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Okulu açan başvuru (SchoolApplications.Id). Yabancı anahtar yok"}], "uniques": [{"cols": ["KurumKodu"], "where": ""}], "fks": [], "indexes": []},
+{"name": "SchoolSettings", "schema": "schools", "domain": "okul", "desc": "Okul ayarları. Okul başına bir satır; okul açılırken oluşur.", "cols": [{"n": "OkulId", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": {"t": "Schools", "c": "Id", "cascade": false, "with_": null}, "note": ""}, {"n": "TimeZoneId", "t": "varchar(64)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Locale", "t": "varchar(16)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}], "uniques": [], "fks": [], "indexes": []},
+{"name": "SchoolApplications", "schema": "schools", "domain": "basvuru", "desc": "Okulların katılım başvuruları. Onaylanınca okul açılır.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Number", "t": "varchar(20)", "pk": false, "uq": true, "nul": false, "fk": null, "note": "Örn. BSV-2026-000123"}, {"n": "SchoolName", "t": "nvarchar(200)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Level", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 okul öncesi, 1 ilkokul, 2 ortaokul, 3 lise, 4 birden fazla kademe"}, {"n": "KurumKodu", "t": "char(6)", "pk": false, "uq": true, "nul": false, "fk": null, "note": ""}, {"n": "Il", "t": "nvarchar(50)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Ilce", "t": "nvarchar(50)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Address", "t": "nvarchar(500)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ContactFullName", "t": "nvarchar(100)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ContactTitle", "t": "nvarchar(100)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ContactEmail", "t": "nvarchar(256)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ContactPhone", "t": "varchar(20)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "KvkkAcceptedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "SubmissionKey", "t": "uniqueidentifier", "pk": false, "uq": true, "nul": false, "fk": null, "note": "Aynı formun iki kez kaydedilmesini önler"}, {"n": "Status", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 alındı, 1 inceleniyor, 2 onaylandı, 3 reddedildi, 4 okul açıldı"}, {"n": "SubmittedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "StatusChangedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "DecisionNote", "t": "nvarchar(1000)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Karar açıklaması"}, {"n": "SchoolId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": {"t": "Schools", "c": "Id", "cascade": false, "with_": null}, "note": "Onaydan sonra açılan okul"}, {"n": "RowVersion", "t": "rowversion", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Eşzamanlı güncelleme denetimi"}, {"n": "SubmittedByUserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": {"t": "Users", "c": "Id", "cascade": false, "with_": null}, "note": "Giriş yapmadan gönderildiyse boş"}], "uniques": [{"cols": ["KurumKodu"], "where": "Status<>3"}, {"cols": ["Number"], "where": ""}, {"cols": ["SubmissionKey"], "where": ""}], "fks": [], "indexes": [["ContactEmail"], ["SchoolId"], ["Status", "SubmittedAtUtc"], ["SubmittedByUserId"]]},
+{"name": "SchoolApplicationStatusChanges", "schema": "schools", "domain": "basvuru", "desc": "Başvurunun durum geçmişi.", "cols": [{"n": "Id", "t": "bigint", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ApplicationId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "SchoolApplications", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "FromStatus", "t": "int", "pk": false, "uq": false, "nul": true, "fk": null, "note": "İlk kayıtta boş"}, {"n": "ToStatus", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 alındı, 1 inceleniyor, 2 onaylandı, 3 reddedildi, 4 okul açıldı"}, {"n": "ChangedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ChangedByUserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Users.Id; yabancı anahtar yok. Herkese açık başvuruda boş"}, {"n": "Note", "t": "nvarchar(1000)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}], "uniques": [], "fks": [], "indexes": [["ApplicationId"]]},
+{"name": "SchoolMemberships", "schema": "schools", "domain": "uyelik", "desc": "Kullanıcı ile okul arasındaki bağ. Bir kişinin her okulda en çok bir üyeliği olur.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "OkulId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Schools", "c": "Id", "cascade": false, "with_": null}, "note": ""}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": false, "with_": null}, "note": ""}, {"n": "Status", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 etkin, 1 askıda, 2 kaldırıldı"}, {"n": "JoinedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "StatusChangedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}], "uniques": [{"cols": ["OkulId", "Id"], "where": ""}, {"cols": ["OkulId", "UserId"], "where": ""}], "fks": [], "indexes": [["UserId"]]},
+{"name": "MembershipRoles", "schema": "schools", "domain": "uyelik", "desc": "Üyeliğe verilen roller. Bir üyelikte birden fazla rol olabilir.", "cols": [{"n": "MembershipId", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": {"t": "SchoolMemberships", "c": "Id", "cascade": true, "with_": ["OkulId", "MembershipId"]}, "note": ""}, {"n": "RoleId", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": {"t": "SchoolRoles", "c": "Id", "cascade": false, "with_": ["OkulId", "RoleId"]}, "note": ""}, {"n": "OkulId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Üyelik ve rolün aynı okula ait olmasını sağlar"}], "uniques": [], "fks": [], "indexes": [["OkulId", "MembershipId"], ["OkulId", "RoleId"]]},
+{"name": "SchoolRoles", "schema": "schools", "domain": "uyelik", "desc": "Okulun kendi rolleri (Ana yönetici, Öğretmen vb.).", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "OkulId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Schools", "c": "Id", "cascade": false, "with_": null}, "note": ""}, {"n": "Name", "t": "nvarchar(60)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "IsOwnerRole", "t": "bit", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Ana yönetici: bütün yetkiler, değiştirilemez"}, {"n": "Template", "t": "varchar(32)", "pk": false, "uq": false, "nul": true, "fk": null, "note": "owner, admin, teacher, staff, student; okulun oluşturduğu rolde boş"}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}], "uniques": [{"cols": ["OkulId", "Id"], "where": ""}, {"cols": ["OkulId", "Name"], "where": ""}], "fks": [], "indexes": []},
+{"name": "SchoolRolePermissions", "schema": "schools", "domain": "uyelik", "desc": "Rolün sahip olduğu yetkiler.", "cols": [{"n": "RoleId", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": {"t": "SchoolRoles", "c": "Id", "cascade": true, "with_": ["OkulId", "RoleId"]}, "note": ""}, {"n": "PermissionKey", "t": "varchar(64)", "pk": true, "uq": false, "nul": false, "fk": {"t": "Permissions", "c": "Key", "cascade": false, "with_": null}, "note": ""}, {"n": "OkulId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": null, "note": "Rolün aynı okula ait olmasını sağlar"}], "uniques": [], "fks": [], "indexes": [["OkulId", "RoleId"], ["PermissionKey"]]},
+{"name": "Permissions", "schema": "schools", "domain": "uyelik", "desc": "Platformun tanımladığı yetki listesi. Satırları migration ekler.", "cols": [{"n": "Key", "t": "varchar(64)", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Name", "t": "nvarchar(100)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Description", "t": "nvarchar(300)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "SortOrder", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}], "uniques": [], "fks": [], "indexes": []},
+{"name": "Invitations", "schema": "schools", "domain": "davet", "desc": "E-postayla okula davet. Belirli bir role ve e-posta adresine bağlıdır.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "OkulId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Schools", "c": "Id", "cascade": false, "with_": null}, "note": ""}, {"n": "Email", "t": "nvarchar(256)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "NormalizedEmail", "t": "nvarchar(256)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "RoleId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "SchoolRoles", "c": "Id", "cascade": false, "with_": ["OkulId", "RoleId"]}, "note": ""}, {"n": "TokenHash", "t": "varchar(64)", "pk": false, "uq": true, "nul": false, "fk": null, "note": "Bağlantının yalnızca özeti saklanır"}, {"n": "Status", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 gönderildi, 1 kabul edildi, 2 süresi doldu, 3 iptal edildi, 4 reddedildi"}, {"n": "InvitedByUserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": false, "with_": null}, "note": ""}, {"n": "CreatedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ExpiresAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "AcceptedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "AcceptedByUserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": {"t": "Users", "c": "Id", "cascade": false, "with_": null}, "note": ""}, {"n": "CancelledAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "CancelledByUserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": {"t": "Users", "c": "Id", "cascade": false, "with_": null}, "note": ""}], "uniques": [{"cols": ["OkulId", "Id"], "where": ""}, {"cols": ["OkulId", "NormalizedEmail"], "where": "Status=0"}, {"cols": ["TokenHash"], "where": ""}], "fks": [], "indexes": [["AcceptedByUserId"], ["CancelledByUserId"], ["InvitedByUserId"], ["OkulId", "RoleId"]]},
+{"name": "InvitationStatusChanges", "schema": "schools", "domain": "davet", "desc": "Davetin durum geçmişi.", "cols": [{"n": "Id", "t": "bigint", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "OkulId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "InvitationId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Invitations", "c": "Id", "cascade": true, "with_": ["OkulId", "InvitationId"]}, "note": ""}, {"n": "ToStatus", "t": "int", "pk": false, "uq": false, "nul": false, "fk": null, "note": "0 gönderildi, 1 kabul edildi, 2 süresi doldu, 3 iptal edildi, 4 reddedildi"}, {"n": "ChangedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ChangedByUserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": true, "fk": null, "note": "Users.Id; yabancı anahtar yok"}], "uniques": [], "fks": [], "indexes": [["OkulId", "InvitationId"]]},
+{"name": "ContactMessages", "schema": "site", "domain": "site", "desc": "İletişim sayfasından gelen mesajlar. Okula veya hesaba bağlı değildir.", "cols": [{"n": "Id", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "SubmissionKey", "t": "uniqueidentifier", "pk": false, "uq": true, "nul": false, "fk": null, "note": "Aynı formun iki kez kaydedilmesini önler"}, {"n": "FullName", "t": "nvarchar(100)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Email", "t": "nvarchar(256)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "SchoolName", "t": "nvarchar(200)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "Phone", "t": "varchar(20)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "Topic", "t": "varchar(16)", "pk": false, "uq": false, "nul": false, "fk": null, "note": "application, intro, account, other"}, {"n": "Message", "t": "nvarchar(2000)", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Fingerprint", "t": "char(64)", "pk": false, "uq": false, "nul": false, "fk": null, "note": "E-posta ve mesajın özeti; aynı mesajı yakalar"}, {"n": "KvkkAcceptedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "SubmittedAtUtc", "t": "datetimeoffset", "pk": false, "uq": false, "nul": false, "fk": null, "note": ""}], "uniques": [{"cols": ["SubmissionKey"], "where": ""}], "fks": [], "indexes": [["Email", "SubmittedAtUtc"], ["Fingerprint", "SubmittedAtUtc"], ["SubmittedAtUtc"]]},
+{"name": "UserClaims", "schema": "auth", "domain": "identity", "desc": "ASP.NET Core Identity standart tablosu: kullanıcıya ait ek bilgiler.", "cols": [{"n": "Id", "t": "int", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "ClaimType", "t": "nvarchar(max)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "ClaimValue", "t": "nvarchar(max)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}], "uniques": [], "fks": [], "indexes": [["UserId"]]},
+{"name": "UserLogins", "schema": "auth", "domain": "identity", "desc": "ASP.NET Core Identity standart tablosu: harici sağlayıcıyla giriş (Google vb.).", "cols": [{"n": "LoginProvider", "t": "nvarchar(450)", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ProviderKey", "t": "nvarchar(450)", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "ProviderDisplayName", "t": "nvarchar(max)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}, {"n": "UserId", "t": "uniqueidentifier", "pk": false, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}], "uniques": [], "fks": [], "indexes": [["UserId"]]},
+{"name": "UserTokens", "schema": "auth", "domain": "identity", "desc": "ASP.NET Core Identity standart tablosu: sağlayıcı anahtarları.", "cols": [{"n": "UserId", "t": "uniqueidentifier", "pk": true, "uq": false, "nul": false, "fk": {"t": "Users", "c": "Id", "cascade": true, "with_": null}, "note": ""}, {"n": "LoginProvider", "t": "nvarchar(450)", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Name", "t": "nvarchar(450)", "pk": true, "uq": false, "nul": false, "fk": null, "note": ""}, {"n": "Value", "t": "nvarchar(max)", "pk": false, "uq": false, "nul": true, "fk": null, "note": ""}], "uniques": [], "fks": [], "indexes": []}
+].forEach(t => {
+  t.idx = Object.fromEntries(t.cols.map((c, i) => [c.n, i]));
+  tables[t.name] = t; order.push(t.name);
+});
 
-/* ---- Kimlik & Kişiler ---- */
-def('users','kimlik','Sisteme giriş yapan tüm hesaplar. Rol alanı yetkiyi belirler; öğrenci, öğretmen ve veli kayıtları bu hesaba isteğe bağlı olarak bağlanır.',[
-  'id bigserial pk','email varchar(255) uq','password_hash varchar(255) | bcrypt / argon2 özeti',
-  'role varchar(16) | admin, teacher, student, guardian, staff','is_active boolean',
-  'last_login_at timestamptz null','created_at timestamptz']);
-def('students','kimlik','Öğrenci kimlik ve kayıt bilgileri. Öğrenci numarası okul içinde benzersizdir; T.C. kimlik numarası sistem genelinde benzersizdir.',[
-  'id bigserial pk','user_id bigint uq null fk:users.id','school_id int fk:schools.id','student_no varchar(20) | okul numarası',
-  'national_id char(11) uq | T.C. kimlik no','first_name varchar(60)','last_name varchar(60)','birth_date date',
-  'gender char(1) | E / K','enrolled_on date','status varchar(12) | active, graduated, transferred, withdrawn'],
-  [['school_id','student_no']]);
-def('teachers','kimlik','Öğretmen ve idari kadro. Branşı ders kataloğundaki bir derse bağlanır.',[
-  'id bigserial pk','user_id bigint uq null fk:users.id','school_id int fk:schools.id','staff_no varchar(20) | sicil no',
-  'national_id char(11) uq','first_name varchar(60)','last_name varchar(60)',
-  'branch_subject_id int null fk:subjects.id | branş','phone varchar(20) null','hired_on date'],
-  [['school_id','staff_no']]);
-def('guardians','kimlik','Veli / vasi kayıtları. Bir veli birden fazla öğrenciye bağlanabilir (kardeşler).',[
-  'id bigserial pk','user_id bigint uq null fk:users.id','national_id char(11) uq','first_name varchar(60)',
-  'last_name varchar(60)','phone varchar(20)','email varchar(255) null','occupation varchar(80) null']);
-def('student_guardians','kimlik','Öğrenci ↔ veli çoktan-çoğa ilişki tablosu. Yakınlık derecesi, birincil veli ve öğrenciyi teslim alma yetkisi burada tutulur.',[
-  'student_id bigint pk fk:students.id','guardian_id bigint pk fk:guardians.id',
-  'relationship varchar(16) | anne, baba, vasi, diğer','is_primary boolean','can_pickup boolean | okuldan teslim alabilir']);
-
-/* ---- Akademik Yapı ---- */
-def('schools','akademik','Kurum kaydı. Çok okullu / kampüslü yapıyı destekler; neredeyse tüm tablolar okul kapsamındadır.',[
-  'id serial pk','code varchar(12) uq | MEB kurum kodu','name varchar(200)','city varchar(60)',
-  'address text null','phone varchar(20) null','principal_id bigint null fk:teachers.id | okul müdürü']);
-def('academic_years','akademik','Eğitim-öğretim yılı. Her okulda aynı anda yalnızca bir yıl is_current olmalıdır.',[
-  'id serial pk','school_id int fk:schools.id','name varchar(9) | örn. 2026-2027','start_date date','end_date date','is_current boolean'],
-  [['school_id','name']]);
-def('terms','akademik','Dönemler. Ders atamaları ve karneler döneme bağlanır.',[
-  'id serial pk','academic_year_id int fk:academic_years.id','name varchar(30) | 1. Dönem, 2. Dönem','start_date date','end_date date'],
-  [['academic_year_id','name']]);
-def('grade_levels','akademik','Sınıf seviyeleri (hazırlık, 1–12).',[
-  'id serial pk','school_id int fk:schools.id','level smallint | 0 = hazırlık, 1–12','name varchar(30) | örn. 9. Sınıf'],
-  [['school_id','level']]);
-def('class_sections','akademik','Şubeler (9-A, 10-B…). Yıla ve seviyeye bağlıdır; sınıf öğretmeni ve sabit derslik atanır.',[
-  'id serial pk','academic_year_id int fk:academic_years.id','grade_level_id int fk:grade_levels.id','name varchar(10) | örn. 9-A',
-  'homeroom_teacher_id bigint null fk:teachers.id | sınıf öğretmeni','room_id int null fk:rooms.id','capacity smallint'],
-  [['academic_year_id','name']]);
-def('subjects','akademik','Ders kataloğu: kod, ad, haftalık ders saati, seçmeli olup olmadığı.',[
-  'id serial pk','school_id int fk:schools.id','code varchar(12) | örn. MAT9','name varchar(100)','weekly_hours smallint','is_elective boolean'],
-  [['school_id','code']]);
-def('enrollments','akademik','Öğrencinin bir eğitim yılındaki şube kaydı. Nakil geçmişi left_at ile korunur, kayıt silinmez.',[
-  'id bigserial pk','student_id bigint fk:students.id','class_section_id int fk:class_sections.id','enrolled_at date',
-  'left_at date null','status varchar(12) | active, transferred, completed'],
-  [['student_id','class_section_id']]);
-def('course_assignments','akademik','Hangi öğretmenin hangi şubede hangi dersi hangi dönemde verdiği. Ders programı, sınavlar ve yoklama bu tabloya bağlanır.',[
-  'id serial pk','class_section_id int fk:class_sections.id','subject_id int fk:subjects.id','teacher_id bigint fk:teachers.id','term_id int fk:terms.id'],
-  [['class_section_id','subject_id','term_id']]);
-
-/* ---- Ders Programı ---- */
-def('rooms','program','Derslik, laboratuvar, spor salonu gibi fiziksel mekanlar.',[
-  'id serial pk','school_id int fk:schools.id','code varchar(12) | örn. B-204','name varchar(60)',
-  'type varchar(16) | classroom, lab, gym, library, hall','capacity smallint'],
-  [['school_id','code']]);
-def('periods','program','Günlük ders saatleri (1. ders 08:30–09:10 …).',[
-  'id serial pk','school_id int fk:schools.id','period_no smallint','start_time time','end_time time'],
-  [['school_id','period_no']]);
-def('timetable_entries','program','Haftalık ders programının bir hücresi: ders ataması × gün × ders saati × derslik.',[
-  'id serial pk','course_assignment_id int fk:course_assignments.id','period_id int fk:periods.id',
-  'room_id int null fk:rooms.id','day_of_week smallint | 1 = Pzt … 5 = Cum'],
-  [['course_assignment_id','day_of_week','period_id']]);
-
-/* ---- Ölçme & Değerlendirme ---- */
-def('assessments','olcme','Yazılı, sözlü, proje ve performans değerlendirmeleri. Ağırlık, dönem ortalamasına katkıyı belirler.',[
-  'id bigserial pk','course_assignment_id int fk:course_assignments.id','type varchar(12) | written, oral, project, performance',
-  'title varchar(120) | örn. 1. Yazılı','held_on date','weight numeric(5,2) | ortalamadaki ağırlık (%)','max_score numeric(5,2)']);
-def('scores','olcme','Öğrencinin bir değerlendirmeden aldığı puan. Sınava girmeyen öğrenci is_absent ile işaretlenir.',[
-  'id bigserial pk','assessment_id bigint fk:assessments.id','student_id bigint fk:students.id','score numeric(5,2) null',
-  'is_absent boolean','graded_by bigint fk:teachers.id','graded_at timestamptz'],
-  [['assessment_id','student_id']]);
-def('report_cards','olcme','Dönem sonu karne özeti: genel ortalama, davranış notu, devamsızlık, teşekkür / takdir.',[
-  'id bigserial pk','student_id bigint fk:students.id','term_id int fk:terms.id','average numeric(5,2)',
-  'conduct varchar(12) | davranış notu','absent_days numeric(4,1) | özürlü + özürsüz','award varchar(20) null | teşekkür, takdir','issued_at timestamptz'],
-  [['student_id','term_id']]);
-
-/* ---- Devam & İzin ---- */
-def('attendance','devam','Ders bazlı yoklama. Gün bazlı devamsızlık ve karne toplamları bu tablodan türetilir.',[
-  'id bigserial pk','student_id bigint fk:students.id','timetable_entry_id int fk:timetable_entries.id','date date',
-  'status varchar(10) | present, absent, late, excused','note varchar(255) null','recorded_by bigint fk:teachers.id'],
-  [['student_id','timetable_entry_id','date']]);
-def('leave_requests','devam','Velinin açtığı izin / mazeret talepleri ve idarenin onay akışı.',[
-  'id bigserial pk','student_id bigint fk:students.id','guardian_id bigint fk:guardians.id','start_date date','end_date date',
-  'reason text','status varchar(10) | pending, approved, rejected','reviewed_by bigint null fk:users.id']);
-
-/* ---- Finans ---- */
-def('fee_types','finans','Ücret kalemleri: kayıt, yemek, servis, etkinlik…',[
-  'id serial pk','school_id int fk:schools.id','name varchar(80)','amount numeric(10,2)','period varchar(10) | once, monthly, termly, yearly']);
-def('invoices','finans','Öğrenciye kesilen tahakkuk. İndirim (kardeş, burs) ve vade takibi yapılır.',[
-  'id bigserial pk','student_id bigint fk:students.id','fee_type_id int fk:fee_types.id','academic_year_id int fk:academic_years.id',
-  'amount numeric(10,2)','discount numeric(10,2) | kardeş / burs indirimi','due_date date','status varchar(10) | open, partial, paid, void']);
-def('payments','finans','Tahsilatlar. Bir tahakkuk birden fazla taksitle kapatılabilir.',[
-  'id bigserial pk','invoice_id bigint fk:invoices.id','amount numeric(10,2)','paid_at timestamptz',
-  'method varchar(12) | cash, card, transfer','reference_no varchar(40) uq null | banka / POS referansı','received_by bigint null fk:users.id']);
-
-/* ---- İletişim ---- */
-def('announcements','iletisim','Okul geneline veya tek bir şubeye yönelik duyurular.',[
-  'id bigserial pk','school_id int fk:schools.id','author_id bigint fk:users.id','title varchar(200)','body text',
-  'audience varchar(12) | all, students, guardians, staff','class_section_id int null fk:class_sections.id | boşsa tüm okul','published_at timestamptz null | boşsa taslak']);
-def('messages','iletisim','Kullanıcılar arası birebir mesajlaşma (öğretmen ↔ veli, idare ↔ öğretmen).',[
-  'id bigserial pk','sender_id bigint fk:users.id','recipient_id bigint fk:users.id','subject varchar(200)','body text',
-  'sent_at timestamptz','read_at timestamptz null']);
-
-const LAYOUT = [
-  ['messages','users','guardians','student_guardians','payments'],
-  ['announcements','students','leave_requests','invoices','fee_types'],
-  ['teachers','enrollments','class_sections','report_cards'],
-  ['schools','academic_years','terms','grade_levels'],
-  ['course_assignments','subjects','rooms','periods'],
-  ['assessments','scores','timetable_entries','attendance']
-];
+const LAYOUT = [["UserClaims", "UserLogins", "UserTokens", "ContactMessages", "SecurityEvents"], ["UserSessions", "UserTwoFactor", "UserRecoveryCodes", "LoginChallenges", "PasswordResetTokens"], ["Users", "PlatformRoleAssignments"], ["Invitations", "InvitationStatusChanges", "SchoolMemberships", "MembershipRoles"], ["SchoolRoles", "SchoolRolePermissions", "Permissions", "SchoolSettings"], ["Schools", "SchoolApplications", "SchoolApplicationStatusChanges"]];
 
 /* ===================================================================== */
-const W = 260, HD = 38, RH = 24, NS = 'http://www.w3.org/2000/svg';
+const W = 320, HD = 38, RH = 24, NS = 'http://www.w3.org/2000/svg';
 const $ = s => document.querySelector(s);
 const main = $('#main'), world = $('#world'), svg = $('#edges'), tip = $('#tip');
 
@@ -364,11 +750,11 @@ function defaultPos() {
   const p = {};
   LAYOUT.forEach((col, ci) => {
     let y = 40;
-    col.forEach(n => { p[n] = {x:40 + ci * 340, y}; y += 2 + HD + tables[n].cols.length * RH + 46; });
+    col.forEach(n => { p[n] = {x:40 + ci * 430, y}; y += 2 + HD + tables[n].cols.length * RH + 46; });
   });
   return p;
 }
-const KEY = 'okul-db-sema-yerlesim-v1';
+const KEY = 'okul-db-sema-yerlesim-v2';
 let pos = defaultPos();
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) order.forEach(n => { if (s[n]) pos[n] = s[n]; }); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {} };
@@ -382,7 +768,7 @@ order.forEach(name => {
   const t = tables[name], d = DOMAINS[t.domain];
   const el = document.createElement('div');
   el.className = 'card'; el.dataset.t = name; el.style.setProperty('--c', d.c);
-  el.innerHTML = `<div class="hd"><span class="nm">${name}</span><span class="dm">${d.short}</span></div>` +
+  el.innerHTML = `<div class="hd"><span class="nm">${name}</span><span class="dm">${t.schema}</span></div>` +
     t.cols.map(c => {
       const b = c.pk ? '<b class="b-pk">PK</b>' : c.fk ? '<b class="b-fk">FK</b>' : c.uq ? '<b class="b-uq">UQ</b>' : '';
       const cls = 'row' + (c.pk ? ' pk' : '') + (c.pk && c.fk ? ' pkfk' : '');
@@ -428,10 +814,12 @@ const drawFor = n => edges.forEach(e => { if (e.from === n || e.to === n) draw(e
 drawAll();
 
 /* ---------- durum / vurgulama ---------- */
+// Sütun adları İngilizce: 'I' harfi 'ı' olmasın diye yerel ayarsız küçültülür.
+const low = s => s.toLowerCase();
 function matches(n) {
   if (!q) return true;
   const t = tables[n];
-  return n.includes(q) || t.desc.toLowerCase().includes(q) || t.cols.some(c => c.n.includes(q));
+  return low(n).includes(q) || low(t.desc).includes(q) || t.cols.some(c => low(c.n).includes(q));
 }
 function applyState() {
   const related = new Set();
@@ -442,7 +830,7 @@ function applyState() {
     el.classList.toggle('sel', n === sel);
     el.classList.toggle('rel', !!sel && n !== sel && related.has(n));
     el.classList.toggle('dim', (!!sel && !related.has(n)) || (!sel && !matches(n)));
-    el.querySelectorAll('.row').forEach(r => r.classList.toggle('hit', !!q && r.dataset.c.includes(q)));
+    el.querySelectorAll('.row').forEach(r => r.classList.toggle('hit', !!q && low(r.dataset.c).includes(q)));
   });
   const active = [];
   edges.forEach(e => {
@@ -500,9 +888,10 @@ function detail(n) {
   const t = tables[n], d = DOMAINS[t.domain];
   const out = edges.filter(e => e.from === n), inc = edges.filter(e => e.to === n);
   const pks = t.cols.filter(c => c.pk).map(c => c.n);
-  box.innerHTML = `<span class="chip" style="--c:${d.c}">${d.name}</span><h3>${n}</h3><p>${esc(t.desc)}</p>
+  box.innerHTML = `<span class="chip" style="--c:${d.c}">${d.name}</span><h3>${t.schema}.${n}</h3><p>${esc(t.desc)}</p>
     <div class="rel"><code>PRIMARY KEY (${pks.join(', ')})</code></div>
-    ${t.uniques.map(u => `<div class="uq">UNIQUE (${u.join(', ')})</div>`).join('')}
+    ${t.uniques.map(u => `<div class="uq">UNIQUE (${u.cols.join(', ')})${u.where ? ' WHERE ' + esc(u.where) : ''}</div>`).join('')}
+    ${t.indexes.map(i => `<div class="uq">INDEX (${i.join(', ')})</div>`).join('')}
     <div class="dsec">Referans verdiği · ${out.length}</div>
     ${out.map(e => `<div class="rel">→ <a data-go="${e.to}">${e.to}</a><code>.${e.fc}</code><span class="card-n">${e.uniq ? '1 : 1' : 'N : 1'}</span></div>`).join('') || '<div class="uq">—</div>'}
     <div class="dsec">Referans alan · ${inc.length}</div>
@@ -598,7 +987,7 @@ main.addEventListener('pointerover', ev => {
   const cons = [c.pk && 'PRIMARY KEY', c.uq && 'UNIQUE', c.nul ? 'NULL' : 'NOT NULL'].filter(Boolean).join(' · ');
   const refs = c.pk ? edges.filter(e => e.to === n && e.tc === c.n).map(e => `← ${e.from}.${e.fc}`) : [];
   tip.innerHTML = `<div class="tn">${n}.${c.n}</div><div class="tt">${esc(c.t)} · ${cons}</div>` +
-    (c.fk ? `<div class="tr">→ ${c.fk.t}.${c.fk.c}</div>` : '') +
+    (c.fk ? `<div class="tr">→ ${c.fk.t}.${c.fk.c}${c.fk.cascade ? ' · birlikte silinir' : ''}</div>` + (c.fk.with_ ? `<div class="tt">bileşik anahtar: ${c.fk.with_.join(' + ')}</div>` : '') : '') +
     (refs.length ? `<div class="tr">${refs.join('<br>')}</div>` : '') +
     (c.note ? `<div class="tnote">${esc(c.note)}</div>` : '');
   tip.style.opacity = 1;
@@ -626,58 +1015,17 @@ $('#fit').onclick = () => fit();
 $('#reset').onclick = () => { pos = defaultPos(); order.forEach(place); drawAll(); try { localStorage.removeItem(KEY); } catch (e) {} fit(); };
 
 /* ---------- SQL DDL ---------- */
-const CASCADE = new Set(['student_guardians', 'enrollments', 'scores', 'attendance', 'timetable_entries']);
-function buildDDL() {
-  const L = [
-    '-- ============================================================',
-    '--  Okul Yönetim Sistemi — ilişkisel veritabanı şeması',
-    `--  Hedef: PostgreSQL 16 · ${order.length} tablo · ${edges.length} yabancı anahtar`,
-    '-- ============================================================', ''];
-  let cur = null;
-  order.forEach(n => {
-    const t = tables[n];
-    if (t.domain !== cur) { cur = t.domain; L.push(`-- ---------- ${DOMAINS[cur].name} ----------`, ''); }
-    const pks = t.cols.filter(c => c.pk);
-    const w = Math.max(...t.cols.map(c => c.n.length)) + 2, tw = Math.max(...t.cols.map(c => c.t.length)) + 1;
-    const rows = t.cols.map(c => {
-      const cons = [];
-      if (c.pk && pks.length === 1) cons.push('PRIMARY KEY'); else if (!c.nul) cons.push('NOT NULL');
-      if (c.uq) cons.push('UNIQUE');
-      return {s: ('  ' + c.n.padEnd(w) + c.t.padEnd(tw) + cons.join(' ')).trimEnd(), note: c.note};
-    });
-    if (pks.length > 1) rows.push({s: `  CONSTRAINT ${n}_pkey PRIMARY KEY (${pks.map(c => c.n).join(', ')})`, note: ''});
-    t.uniques.forEach(u => rows.push({s: `  CONSTRAINT ${n}_${u.join('_')}_key UNIQUE (${u.join(', ')})`, note: ''}));
-    const mw = Math.max(...rows.map(r => r.s.length)) + 2;
-    L.push(`CREATE TABLE ${n} (`);
-    rows.forEach((r, i) => { let s = r.s + (i < rows.length - 1 ? ',' : ''); if (r.note) s = s.padEnd(mw) + '-- ' + r.note; L.push(s); });
-    L.push(');', '');
-  });
-  L.push('-- ---------- Yabancı anahtarlar ----------', '-- (schools ↔ teachers döngüsü nedeniyle tablolardan sonra eklenir)', '');
-  edges.forEach(e => {
-    const od = e.nul ? ' ON DELETE SET NULL' : CASCADE.has(e.from) ? ' ON DELETE CASCADE' : '';
-    L.push(`ALTER TABLE ${e.from} ADD CONSTRAINT ${e.from}_${e.fc}_fkey`, `  FOREIGN KEY (${e.fc}) REFERENCES ${e.to} (${e.tc})${od};`);
-  });
-  L.push('', '-- ---------- İndeksler ----------', '');
-  edges.forEach(e => {
-    const t = tables[e.from], c = t.cols[t.idx[e.fc]];
-    if (c.uq || (c.pk && t.cols.findIndex(x => x.pk) === t.idx[e.fc]) || t.uniques.some(u => u[0] === e.fc)) return;
-    L.push(`CREATE INDEX ${e.from}_${e.fc}_idx ON ${e.from} (${e.fc});`);
-  });
-  L.push(`CREATE UNIQUE INDEX academic_years_one_current ON academic_years (school_id) WHERE is_current;`);
-  return L.join('\n');
-}
-const KW = /\b(CREATE|UNIQUE|INDEX|TABLE|PRIMARY|KEY|NOT|NULL|REFERENCES|ALTER|ADD|CONSTRAINT|FOREIGN|ON|DELETE|CASCADE|SET|WHERE)\b/g;
-const TY = /\b(bigserial|serial|bigint|int|smallint|varchar\(\d+\)|char\(\d+\)|text|boolean|date|timestamptz|time|numeric\(\d+,\d+\))(?=\s|,|$)/g;
+const KW = /\b(CREATE|SCHEMA|SEQUENCE|START|WITH|INCREMENT|BY|NO|CYCLE|ACTION|UNIQUE|INDEX|TABLE|PRIMARY|KEY|NOT|NULL|REFERENCES|ALTER|ADD|CONSTRAINT|FOREIGN|ON|OFF|DELETE|CASCADE|SET|WHERE|IF|EXISTS|SELECT|FROM|IS|EXEC|INSERT|INTO|VALUES|IDENTITY|DEFAULT|AND|IN|GO)\b(?![^\[]*\])/g;
+const TY = /\b(uniqueidentifier|datetimeoffset|bigint|int|bit|rowversion|n?varchar\((?:\d+|max)\)|char\(\d+\))(?=\s|,|$)/g;
 function highlight(src) {
   return src.split('\n').map(line => {
-    const i = line.indexOf('--');
-    const code = i < 0 ? line : line.slice(0, i), cm = i < 0 ? '' : line.slice(i);
-    return esc(code).replace(TY, '<span class="ty">$1</span>').replace(KW, '<span class="kw">$1</span>') + (cm ? `<span class="cm">${esc(cm)}</span>` : '');
+    if (line.startsWith('--')) return `<span class="cm">${esc(line)}</span>`;
+    return esc(line).replace(KW, '<span class="kw">$1</span>').replace(TY, '<span class="ty">$1</span>');
   }).join('\n');
 }
 let ddlText = '';
 $('#sql').onclick = () => {
-  ddlText = buildDDL();
+  ddlText = $('#ddlSource').textContent.trim();
   $('#ddlCode').innerHTML = highlight(ddlText);
   $('#ddlMeta').textContent = `· ${ddlText.split('\n').length} satır`;
   $('#ddl').classList.add('open');
@@ -693,7 +1041,7 @@ $('#copy').onclick = async ev => {
 $('#dl').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ddlText], {type:'text/sql'}));
-  a.download = 'okul_db_schema.sql'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.download = 'dersium_schema.sql'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
 /* ---------- klavye ---------- */
