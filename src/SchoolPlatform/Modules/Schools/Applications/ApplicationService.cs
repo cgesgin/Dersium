@@ -59,7 +59,9 @@ internal sealed partial class ApplicationService(
         var errors = await ValidateStepAsync(form, ApplicationValidator.ReviewStep).ConfigureAwait(false);
         if (errors.Count > 0)
         {
-            return new SubmitOutcome(null, errors);
+            // The same submission may have been stored since the check above; its own code is then "taken".
+            var stored = await db.Applications.FirstOrDefaultAsync(a => a.SubmissionKey == key).ConfigureAwait(false);
+            return stored is not null ? new SubmitOutcome(ToSubmitted(stored), null) : new SubmitOutcome(null, errors);
         }
 
         var now = timeProvider.GetUtcNow();

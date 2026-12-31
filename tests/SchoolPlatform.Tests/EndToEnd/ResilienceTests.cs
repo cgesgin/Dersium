@@ -33,6 +33,36 @@ public sealed class ResilienceTests(PlatformApiFactory factory)
     }
 
     [Fact]
+    public async Task Simultaneous_sign_ins_of_one_user_all_succeed()
+    {
+        var user = await factory.CreateUserWithIdAsync();
+        using (var browser = factory.CreateBrowser())
+        {
+            // A wrong attempt first: a successful sign-in then has to reset the counter too.
+            (await browser.PostAsync("/api/auth/login", new { identifier = user.UserName, password = "Yanlis-sifre-1" })).Dispose();
+        }
+
+        var responses = await InParallelAsync(4, browser => browser.PostAsync("/api/auth/login", new { identifier = user.UserName, password = PlatformApiFactory.TestPassword }));
+
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        Assert.Equal(0, await FailedCountAsync(user));
+    }
+
+    [Fact]
+    public async Task Simultaneous_wrong_passwords_are_all_counted()
+    {
+        var user = await factory.CreateUserWithIdAsync();
+
+        var responses = await InParallelAsync(4, browser => browser.PostAsync("/api/auth/login", new { identifier = user.UserName, password = "Yanlis-sifre-1" }));
+
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.Unauthorized, r.StatusCode));
+        Assert.Equal(4, await FailedCountAsync(user));
+    }
+
+    private Task<int> FailedCountAsync(TestUser user) =>
+        factory.WithServicesAsync(s => s.GetRequiredService<UserManager<ApplicationUser>>().Users.Where(u => u.Id == user.Id).Select(u => u.AccessFailedCount).SingleAsync());
+
+    [Fact]
     public async Task Simultaneous_acceptance_of_one_invitation_succeeds_once()
     {
         var owner = await factory.CreateUserWithIdAsync();

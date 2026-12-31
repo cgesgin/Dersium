@@ -98,7 +98,7 @@ internal sealed partial class LoginService(
 
         if (!await userManager.CheckPasswordAsync(user, password).ConfigureAwait(false))
         {
-            await userManager.AccessFailedAsync(user).ConfigureAwait(false);
+            await CountFailedAttemptAsync(user).ConfigureAwait(false);
             if (await userManager.IsLockedOutAsync(user).ConfigureAwait(false))
             {
                 LogLockedOut(logger, user.Id);
@@ -146,7 +146,7 @@ internal sealed partial class LoginService(
             return new LoginResult(LoginStatus.TwoFactorRequired, user, ChallengeToken: token);
         }
 
-        await userManager.ResetAccessFailedCountAsync(user).ConfigureAwait(false);
+        await ResetFailedAttemptsAsync(user.Id).ConfigureAwait(false);
         var sessionId = await SignInAsync(user, rememberMe, twoFactorVerified: false).ConfigureAwait(false);
         return new LoginResult(LoginStatus.Succeeded, user, sessionId);
     }
@@ -192,7 +192,7 @@ internal sealed partial class LoginService(
             }
 
             await db.SaveChangesAsync().ConfigureAwait(false);
-            await userManager.AccessFailedAsync(user).ConfigureAwait(false);
+            await CountFailedAttemptAsync(user).ConfigureAwait(false);
             await events.RecordAsync(SecurityEventTypes.TwoFactorFailed, user.Id).ConfigureAwait(false);
 
             if (await userManager.IsLockedOutAsync(user).ConfigureAwait(false))
@@ -217,7 +217,7 @@ internal sealed partial class LoginService(
             return new TwoFactorResult(TwoFactorStatus.AccountInactive);
         }
 
-        await userManager.ResetAccessFailedCountAsync(user).ConfigureAwait(false);
+        await ResetFailedAttemptsAsync(user.Id).ConfigureAwait(false);
         await events.RecordAsync(SecurityEventTypes.TwoFactorSucceeded, user.Id).ConfigureAwait(false);
         var sessionId = await SignInAsync(user, challenge.RememberMe, twoFactorVerified: true).ConfigureAwait(false);
         return new TwoFactorResult(TwoFactorStatus.Succeeded, user, sessionId, challenge.ReturnUrl,
@@ -229,8 +229,9 @@ internal sealed partial class LoginService(
     {
         ArgumentNullException.ThrowIfNull(user);
         var now = timeProvider.GetUtcNow();
-        user.LastLoginAtUtc = now;
-        await userManager.UpdateAsync(user).ConfigureAwait(false);
+        // Written directly: simultaneous sign-ins of one user must not fail on the row's concurrency stamp.
+        await db.Users.Where(u => u.Id == user.Id)
+            .ExecuteUpdateAsync(update => update.SetProperty(u => u.LastLoginAtUtc, now)).ConfigureAwait(false);
 
         // A brand-new server-side session for every login (no session id reuse / fixation).
         var sessionId = await sessions.CreateAsync(user.Id, rememberMe, twoFactorVerified).ConfigureAwait(false);
@@ -250,6 +251,39 @@ internal sealed partial class LoginService(
             .ConfigureAwait(false);
         return sessionId;
     }
+
+    /// <summary>
+    /// Every wrong attempt counts towards the lockout, also when several arrive at once: when another request
+    /// changed the row first, the current values are read and the attempt is counted again.
+    /// </summary>
+    private async Task CountFailedAttemptAsync(ApplicationUser user)
+    {
+        const int maxTries = 20;
+        for (var attempt = 1; ; attempt++)
+        {
+            var result = await userManager.AccessFailedAsync(user).ConfigureAwait(false);
+            if (result.Succeeded)
+            {
+                return;
+            }
+
+            // Also drops the unsaved change, which would make the next save fail.
+            await db.Entry(user).ReloadAsync().ConfigureAwait(false);
+            if (await userManager.IsLockedOutAsync(user).ConfigureAwait(false))
+            {
+                return;
+            }
+
+            if (attempt == maxTries)
+            {
+                throw new InvalidOperationException("The failed sign-in could not be counted.");
+            }
+        }
+    }
+
+    private Task<int> ResetFailedAttemptsAsync(Guid userId) =>
+        db.Users.Where(u => u.Id == userId && u.AccessFailedCount != 0)
+            .ExecuteUpdateAsync(update => update.SetProperty(u => u.AccessFailedCount, 0));
 
     // Identifiers are never logged: users sometimes type their password into the username field.
     [LoggerMessage(EventId = 2000, Level = LogLevel.Information, Message = "User {UserId} signed in (persistent: {Persistent})")]
