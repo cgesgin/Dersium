@@ -105,7 +105,7 @@ public sealed class AccountPortalTests(PlatformApiFactory factory)
 
         using (var accept = await browser.PostAsync($"/api/account/invitations/{invitation.Str("id")}/accept"))
         {
-            Assert.Equal("/dashboard", (await accept.ExpectAsync(HttpStatusCode.OK)).Str("redirectUrl"));
+            Assert.Equal("/hesap", (await accept.ExpectAsync(HttpStatusCode.OK)).Str("redirectUrl"));
         }
 
         Assert.Equal(school.Name, (await browser.GetJsonAsync("/api/schools/current")).Str("name"));

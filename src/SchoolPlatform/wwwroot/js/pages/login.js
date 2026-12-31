@@ -47,7 +47,7 @@ form.addEventListener('submit', async (event) => {
       leaving = true;
       resetCsrfToken();
       password.value = '';
-      window.location.assign(safeLocalPath(result.data?.redirectUrl, '/dashboard'));
+      window.location.assign(safeLocalPath(result.data?.redirectUrl, '/hesap'));
       return;
     }
     if (result.status === 429) {

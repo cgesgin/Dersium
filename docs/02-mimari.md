@@ -51,7 +51,7 @@ Monolit içinde iş alanları **modüllere** ayrılır. Her modül kendi klasör
             └── css/app.css        # ÜRETİLİR (Tailwind çıktısı, git'e eklenmez)
 ```
 
-`wwwroot/` altındaki her dosya herkese açıktır. Erişim kuralı gereken sayfalar (`/dashboard` gibi) `Pages/` klasöründe durur ve modül uç noktaları tarafından, yetki kontrolünden sonra sunulur.
+`wwwroot/` altındaki her dosya herkese açıktır. Erişim kuralı gereken sayfalar (`/hesap` gibi) `Pages/` klasöründe durur ve modül uç noktaları tarafından, yetki kontrolünden sonra sunulur.
 
 Yeni iş modülleri eklendiğinde yapı şöyle büyür (henüz oluşturulmadı):
 

@@ -42,7 +42,7 @@ public sealed class TenancyTests(PlatformApiFactory factory)
 
         using (var select = await browser.PostAsync("/api/schools/select", new { okulId = a.Id }))
         {
-            Assert.Equal("/dashboard", (await select.ExpectAsync(HttpStatusCode.OK)).Str("redirectUrl"));
+            Assert.Equal("/hesap", (await select.ExpectAsync(HttpStatusCode.OK)).Str("redirectUrl"));
         }
 
         Assert.Equal(a.Name, (await browser.GetJsonAsync("/api/schools/current")).Str("name"));
@@ -67,7 +67,7 @@ public sealed class TenancyTests(PlatformApiFactory factory)
         var school = await factory.CreateSchoolAsync(await factory.CreateUserWithIdAsync());
         await factory.AddMemberAsync(school.Id, user.Id, "admin");
         using var browser = factory.CreateBrowser();
-        Assert.Equal("/dashboard", (await browser.SignInAsync(user.UserName)).Str("redirectUrl"));
+        Assert.Equal("/hesap", (await browser.SignInAsync(user.UserName)).Str("redirectUrl"));
         using (var members = await browser.GetAsync("/api/school/members"))
         {
             Assert.Equal(HttpStatusCode.OK, members.StatusCode);
@@ -77,8 +77,6 @@ public sealed class TenancyTests(PlatformApiFactory factory)
 
         using var after = await browser.GetAsync("/api/school/members");
         Assert.Equal("no_active_school", await after.ProblemCodeAsync());
-        using var page = await browser.GetAsync("/dashboard");
-        Assert.Equal("/hesap", page.Headers.Location!.ToString());
     }
 
     [Fact]

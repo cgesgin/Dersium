@@ -1,6 +1,5 @@
 // Shared by the account portal pages (/hesap…): header, sign-out and session-aware requests.
 import { apiRequest } from './api.js';
-import { wireTabs } from './tabs.js';
 import { wireLogout, GENERIC_ERROR, NETWORK_ERROR } from './ui.js';
 
 /** Like apiRequest, but an expired session leads to the sign-in page. */
@@ -40,13 +39,28 @@ export async function load(path) {
   return null;
 }
 
-/** Wires the header and the tabs, and returns the signed-in user's profile (null when it could not be loaded). */
+/** On a phone the menu is one row that names the current page and opens the list; Escape closes it. */
+function wireMenu() {
+  const toggle = document.querySelector('.ds-nav-toggle');
+  const setOpen = (open) => toggle.setAttribute('aria-expanded', String(open));
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  toggle.parentElement.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+    setOpen(false);
+    toggle.focus();
+  });
+}
+
+/** Goes back to the section named in the address (#oturumlar): the lists loaded meanwhile have moved it. */
+export function scrollToSection() {
+  const id = window.location.hash.slice(1);
+  if (id) document.getElementById(id)?.scrollIntoView();
+}
+
+/** Wires the header and the menu, and returns the signed-in user's profile (null when it could not be loaded). */
 export async function initAccountPage() {
   wireLogout();
-  wireTabs();
-  // On a phone the menu scrolls sideways: bring the current page into view.
-  const nav = document.querySelector('.ds-account-nav');
-  nav.scrollLeft = nav.querySelector('[aria-current]').offsetLeft - nav.offsetLeft - 16;
+  wireMenu();
   const profile = await load('/api/account/profile');
   if (profile) showName(profile);
   return profile;

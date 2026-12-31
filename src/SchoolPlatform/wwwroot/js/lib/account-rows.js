@@ -1,5 +1,5 @@
 // List rows shared by the account portal pages.
-import { el, formatDay } from './ui.js';
+import { el, formatDay, statusLabel } from './ui.js';
 
 export function row(initials, title, sub, actions) {
   const item = el('li', 'ds-row ds-row--wrap');
@@ -14,6 +14,7 @@ export function row(initials, title, sub, actions) {
 }
 
 const STATUS = { received: 'Alındı', under_review: 'İnceleniyor', approved: 'Onaylandı', rejected: 'Reddedildi', active: 'Okul açıldı' };
+const TONE = { received: 'wait', under_review: 'wait', approved: 'wait', rejected: 'off', active: 'ok' };
 
 /** Unfinished applications: the step they are at (1-4), whether it is still running, and what it means. */
 const STAGES = {
@@ -34,5 +35,5 @@ export function stepState(stage, step) {
 
 export function applicationRow(application) {
   const sub = [application.number, formatDay(application.submittedAtUtc), application.note].filter(Boolean).join(' · ');
-  return row(application.schoolInitials, application.schoolName, sub, [el('span', 'ds-status', STATUS[application.status] || application.status)]);
+  return row(application.schoolInitials, application.schoolName, sub, [statusLabel(STATUS[application.status] || application.status, TONE[application.status])]);
 }

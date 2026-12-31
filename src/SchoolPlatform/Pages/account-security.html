@@ -11,19 +11,14 @@
       <nav class="ds-account-nav" aria-label="Hesap menüsü"><!--#slot account-nav --></nav>
       <main class="ds-account-main" id="content" tabindex="-1">
         <div class="ds-heading">
-          <span class="ds-eyebrow">AYARLAR</span>
           <h1 class="ds-title" id="page-title">Güvenlik</h1>
           <p class="ds-lead" id="page-lead">Şifrenizi, iki aşamalı doğrulamayı ve oturumlarınızı yönetin.</p>
         </div>
         <p class="ds-alert" id="page-alert" role="alert" hidden></p>
-        <div class="ds-tablist" role="tablist" aria-label="Güvenlik">
-          <button class="ds-tablist-tab" type="button" role="tab" id="tab-sifre" aria-controls="sifre" aria-selected="true">Şifre</button>
-          <button class="ds-tablist-tab" type="button" role="tab" id="tab-iki-asamali" aria-controls="iki-asamali" aria-selected="false" tabindex="-1">İki aşamalı doğrulama</button>
-          <button class="ds-tablist-tab" type="button" role="tab" id="tab-oturumlar" aria-controls="oturumlar" aria-selected="false" tabindex="-1">Oturumlar</button>
-        </div>
-        <div class="ds-tabpanel" role="tabpanel" id="sifre" aria-labelledby="tab-sifre">
-          <section class="ds-section" aria-labelledby="password-title">
+        <div class="ds-sets">
+        <section class="ds-set" id="sifre" aria-labelledby="password-title">
           <div class="ds-card-titles"><h2 id="password-title">Şifre</h2><p class="ds-card-text">Şifrenizi değiştirdiğinizde diğer cihazlardaki oturumlarınız kapanır.</p></div>
+          <div class="ds-set-body">
           <form class="ds-form" id="password-form" novalidate>
             <p class="ds-alert" data-form-alert role="alert" hidden></p>
             <p class="ds-success" id="password-saved" role="status" hidden>Şifreniz güncellendi. Diğer cihazlardaki oturumlarınız kapatıldı.</p>
@@ -35,11 +30,11 @@
             </div>
             <div class="ds-row-actions"><button class="ds-btn ds-btn--md ds-btn-primary" type="submit">Şifreyi güncelle</button><a class="ds-text-link" href="/forgot-password">Mevcut şifremi hatırlamıyorum</a></div>
           </form>
-          </section>
-        </div>
-        <div class="ds-tabpanel" role="tabpanel" id="iki-asamali" aria-labelledby="tab-iki-asamali" data-off>
-          <section class="ds-section" id="two-factor" aria-labelledby="two-factor-title">
+          </div>
+        </section>
+        <section class="ds-set" id="iki-asamali" aria-labelledby="two-factor-title">
           <div class="ds-card-titles"><h2 id="two-factor-title" tabindex="-1">İki aşamalı doğrulama</h2><p class="ds-card-text">Girişte şifrenize ek olarak telefonunuzdaki kod istenir.</p></div>
+          <div class="ds-set-body">
           <div class="ds-row"><span class="ds-row-main"><span class="ds-row-title">Doğrulama uygulaması</span><span class="ds-row-sub" id="two-factor-since"></span></span><span class="ds-status" id="two-factor-state" role="status"></span></div>
 
           <form class="ds-form" id="two-factor-start" data-two-factor="off" novalidate hidden>
@@ -71,15 +66,17 @@
             <div class="ds-row-actions"><button class="ds-btn ds-btn--md ds-btn-secondary" type="submit">Yeni kurtarma kodları üret</button><button class="ds-btn ds-btn--md ds-btn-ghost ds-btn--danger" type="button" id="two-factor-disable">Doğrulamayı kapat</button></div>
             <p class="ds-hint" id="two-factor-mandatory" hidden>Platform yöneticileri için iki aşamalı doğrulama zorunludur; kapatılamaz.</p>
           </form>
-          </section>
-        </div>
-        <div class="ds-tabpanel" role="tabpanel" id="oturumlar" aria-labelledby="tab-oturumlar" data-off>
-          <section class="ds-section" aria-labelledby="sessions-title">
-          <div class="ds-section-head"><div class="ds-card-titles"><h2 id="sessions-title">Etkin oturumlar</h2><p class="ds-card-text">Hesabınızın açık olduğu cihazlar.</p></div><button class="ds-btn ds-btn--xs ds-btn-ghost" type="button" id="end-others" hidden>Diğer oturumları kapat</button></div>
+          </div>
+        </section>
+        <section class="ds-set" id="oturumlar" aria-labelledby="sessions-title">
+          <div class="ds-card-titles"><h2 id="sessions-title">Oturumlar</h2><p class="ds-card-text">Hesabınızın açık olduğu cihazlar.</p></div>
+          <div class="ds-set-body">
           <p class="ds-alert" id="sessions-alert" role="alert" hidden></p>
           <ul class="ds-rows" id="session-list"></ul>
           <nav class="ds-pager" id="session-pager" aria-label="Oturum sayfaları" hidden></nav>
-          </section>
+          <div><button class="ds-btn ds-btn--md ds-btn-ghost" type="button" id="end-others" hidden>Diğer oturumları kapat</button></div>
+          </div>
+        </section>
         </div>
       </main>
     </div>

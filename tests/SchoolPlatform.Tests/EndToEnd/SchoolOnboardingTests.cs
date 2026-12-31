@@ -49,10 +49,10 @@ public sealed class SchoolOnboardingTests(UiServer ui)
 
         // 2. The platform administrator approves it.
         var admin = await ui.OpenAdminPanelAsync();
-        admin.AnswerDialogs(accept: true);
         await admin.Row("applications-body", number).Button("incele").ClickAsync();
         await Expect(admin.Locator("#detail-fields")).ToContainTextAsync("Ayşe Yılmaz");
         await admin.Locator("[data-action=approve]").ClickAsync();
+        await admin.AnswerDialogAsync(accept: true);
         await Expect(admin.Locator("#decision-success")).ToHaveTextAsync("Başvuru onaylandı ve okul açıldı.");
         await Expect(admin.Locator("#detail-history li")).ToHaveCountAsync(3); // received, approved, active
         await Expect(admin.Row("applications-body", number)).ToHaveCountAsync(0); // no longer "Yeni"
@@ -70,17 +70,17 @@ public sealed class SchoolOnboardingTests(UiServer ui)
         await owner.Locator("#submit-button").ClickAsync();
         await owner.ExpectPathAsync(ui, "/login?reset=1");
         await owner.SubmitLoginAsync(form.ContactEmail!, OwnerPassword);
-        await owner.ExpectPathAsync(ui, "/dashboard");
-        await Expect(owner.Locator("#school-title")).ToHaveTextAsync(form.SchoolName!);
-        await Expect(owner.Locator("#role-line")).ToContainTextAsync("Ana yönetici");
+        await owner.ExpectPathAsync(ui, "/hesap");
+        await Expect(owner.Locator("#school-list li")).ToContainTextAsync(form.SchoolName!);
+        await Expect(owner.Locator("#school-list li")).ToContainTextAsync("Ana yönetici");
+        await owner.Context.CloseAsync();
 
-        // 4. The owner invites a teacher.
+        // 4. A teacher is invited (there is no school panel yet, so not through the browser).
         var teacherEmail = $"ogretmen_{Guid.NewGuid():N}@example.test";
-        await owner.Locator("#invite-email").FillAsync(teacherEmail);
-        await owner.Locator("#invite-role").SelectOptionAsync(new SelectOptionValue { Label = "Öğretmen" });
-        await owner.Locator("#invite-form button[type=submit]").ClickAsync();
-        await Expect(owner.Locator("#invite-success")).ToContainTextAsync(teacherEmail);
-        await Expect(owner.Row("invitations-body", teacherEmail)).ToContainTextAsync("Gönderildi");
+        var school = await ui.App.WithServicesAsync(services => services.GetRequiredService<SchoolsDbContext>()
+            .Schools.AsNoTracking().SingleAsync(s => s.KurumKodu == form.KurumKodu));
+        var inviter = await ui.App.CreateUserWithIdAsync(displayName: "Ayşe Yılmaz");
+        await ui.App.InviteAsync(new TestSchool(school.Id, school.Name, school.KurumKodu, inviter.Id), teacherEmail, "teacher");
 
         // 5. The teacher creates an account from the invitation and lands in the school.
         var invitation = ui.App.Mail.LastToken(teacherEmail, "/invite");
@@ -97,21 +97,34 @@ public sealed class SchoolOnboardingTests(UiServer ui)
         await teacher.Locator("#passwordConfirm").FillAsync(TeacherPassword);
         await teacher.Locator("#termsAccepted").CheckAsync();
         await teacher.Locator("#password-form button[type=submit]").ClickAsync();
-        await teacher.ExpectPathAsync(ui, "/dashboard");
-        await Expect(teacher.Locator("#role-line")).ToContainTextAsync("Öğretmen");
-
-        // A teacher sees the members but cannot manage anything.
-        await Expect(teacher.Row("members-body", "Mert Kaya")).ToHaveCountAsync(1);
-        await Expect(teacher.Locator("#invitations-section")).ToBeHiddenAsync();
-        await Expect(teacher.Locator("#role-form")).ToBeHiddenAsync();
-        await Expect(teacher.Locator("#members-body button")).ToHaveCountAsync(0);
-
-        // 6. The owner sees the new member and the accepted invitation.
-        await owner.ReloadAsync();
-        await Expect(owner.Row("members-body", "Mert Kaya")).ToContainTextAsync("Öğretmen");
-        await Expect(owner.Row("invitations-body", teacherEmail)).ToContainTextAsync("Kabul edildi");
+        await teacher.ExpectPathAsync(ui, "/hesap");
+        await Expect(teacher.Locator("#school-list li")).ToContainTextAsync(form.SchoolName!);
+        await Expect(teacher.Locator("#school-list li")).ToContainTextAsync("Öğretmen");
         await teacher.Context.CloseAsync();
-        await owner.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Existing_account_signs_in_from_the_invitation_and_joins()
+    {
+        var school = await ui.App.CreateSchoolAsync(await ui.App.CreateUserWithIdAsync(displayName: "Okul Sahibi"));
+        var existing = await ui.App.CreateUserWithIdAsync(displayName: "Seda Er");
+        await ui.App.InviteAsync(school, existing.Email, "staff");
+        var token = ui.App.Mail.LastToken(existing.Email, "/invite");
+        Assert.NotNull(token);
+
+        var page = await ui.NewPageAsync();
+        await page.GotoAsync($"/invite#t={Uri.EscapeDataString(token)}");
+        await Expect(page.Locator("#accept-button")).ToHaveTextAsync("Giriş yap ve katıl");
+        await page.Locator("#accept-button").ClickAsync();
+        await Expect(page.Locator("#login-form")).ToBeVisibleAsync();
+        await page.SubmitLoginAsync(existing.UserName);
+
+        await Expect(page.Locator("#accept-button")).ToHaveTextAsync("Okula katıl"); // back on the invitation
+        await page.Locator("#accept-button").ClickAsync();
+        await page.ExpectPathAsync(ui, "/hesap");
+        await Expect(page.Locator("#school-list li")).ToContainTextAsync(school.Name);
+        await Expect(page.Locator("#school-list li")).ToContainTextAsync("Personel");
+        await page.Context.CloseAsync();
     }
 
     [Fact]
@@ -124,21 +137,12 @@ public sealed class SchoolOnboardingTests(UiServer ui)
         await page.Locator("#decision-note").FillAsync("Kurum belgesi eksik.");
 
         // Dismissing the confirmation changes nothing.
-        var asked = new TaskCompletionSource();
-        async void Dismiss(object? _, IDialog dialog)
-        {
-            await dialog.DismissAsync();
-            asked.TrySetResult();
-        }
-
-        page.Dialog += Dismiss;
         await page.Locator("[data-action=reject]").ClickAsync();
-        await asked.Task.WaitAsync(TimeSpan.FromSeconds(10));
-        page.Dialog -= Dismiss;
+        await page.AnswerDialogAsync(accept: false);
         Assert.Equal(ApplicationStatus.Received, await StatusAsync(number));
 
-        page.AnswerDialogs(accept: true);
         await page.Locator("[data-action=reject]").ClickAsync();
+        await page.AnswerDialogAsync(accept: true);
         await Expect(page.Locator("#decision-success")).ToHaveTextAsync("Başvuru reddedildi.");
         await Expect(page.Locator("#detail-fields")).ToContainTextAsync("Kurum belgesi eksik.");
         await page.Locator("[data-filter=rejected]").ClickAsync();

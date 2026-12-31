@@ -8,7 +8,7 @@ namespace SchoolPlatform.Tests.Schools;
 public sealed class LoginFlowTests(PlatformApiFactory factory)
 {
     [Fact]
-    public async Task Single_membership_selects_the_school_and_opens_its_dashboard()
+    public async Task Single_membership_selects_the_school_and_opens_the_account_portal()
     {
         var owner = await factory.CreateUserWithIdAsync();
         var school = await factory.CreateSchoolAsync(owner);
@@ -16,11 +16,11 @@ public sealed class LoginFlowTests(PlatformApiFactory factory)
 
         var login = await browser.SignInAsync(owner.Email); // email login
 
-        Assert.Equal("/dashboard", login.Str("redirectUrl"));
+        Assert.Equal("/hesap", login.Str("redirectUrl"));
         var current = await browser.GetJsonAsync("/api/schools/current");
         Assert.Equal(school.Name, current.Str("name"));
         Assert.True(current.GetProperty("isOwner").GetBoolean());
-        using var page = await browser.GetAsync("/dashboard");
+        using var page = await browser.GetAsync("/hesap");
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
     }
 

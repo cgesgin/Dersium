@@ -150,7 +150,7 @@ public sealed class ApplicationTests(PlatformApiFactory factory)
             Assert.Equal(HttpStatusCode.OK, activate.StatusCode);
         }
 
-        Assert.Equal("/dashboard", (await owner.SignInAsync(form.ContactEmail!, "Okul-sifre-1")).Str("redirectUrl"));
+        Assert.Equal("/hesap", (await owner.SignInAsync(form.ContactEmail!, "Okul-sifre-1")).Str("redirectUrl"));
     }
 
     [Fact]

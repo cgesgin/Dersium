@@ -42,11 +42,11 @@ internal static class UiSteps
         return page;
     }
 
-    public static async Task<IPage> OpenDashboardAsync(this UiServer ui, TestUser user)
+    public static async Task<IPage> OpenAccountAsync(this UiServer ui, TestUser user)
     {
         var page = await ui.NewPageAsync();
         await page.SignInAsync(user.UserName);
-        await page.ExpectPathAsync(ui, "/dashboard");
+        await page.ExpectPathAsync(ui, "/hesap");
         return page;
     }
 
@@ -67,12 +67,12 @@ internal static class UiSteps
     public static ILocator Button(this ILocator scope, string name) =>
         scope.GetByRole(AriaRole.Button, new() { Name = name });
 
-    public static ILocator Tab(this IPage page, string name) =>
-        page.GetByRole(AriaRole.Tab, new() { Name = name, Exact = true });
-
-    /// <summary>Answers every confirm() on the page.</summary>
-    public static void AnswerDialogs(this IPage page, bool accept) =>
-        page.Dialog += (_, dialog) => _ = accept ? dialog.AcceptAsync() : dialog.DismissAsync();
+    /// <summary>Answers the confirmation dialog that an action opened.</summary>
+    public static async Task AnswerDialogAsync(this IPage page, bool accept)
+    {
+        await page.Locator(accept ? "dialog[open] [data-dialog-confirm]" : "dialog[open] [data-dialog-cancel]").ClickAsync();
+        await Assertions.Expect(page.Locator("dialog[open]")).ToHaveCountAsync(0);
+    }
 
     /// <summary>Names the widest elements that stick out, so a failure points at the cause.</summary>
     public static async Task AssertFitsAsync(this IPage page)

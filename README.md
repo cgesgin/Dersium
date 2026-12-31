@@ -2,7 +2,7 @@
 
 Birden fazla bağımsız okula tek bir merkezi altyapı üzerinden hizmet verecek okul yönetim platformu.
 
-> **Durum:** Faz 3 sürüyor. Kimlik doğrulama (2FA dahil), okul başvurusu ve onayı, çoklu okul üyelikleri, rol/izinler, davetler, tanıtım sitesi ve hesap portalı hazır. Yayın ayarları ve denetimleri [Yayına alma](docs/10-yayina-alma.md) belgesinde. Öğrenci, ders programı, yoklama ve not modülleri henüz yok.
+> **Durum:** Faz 3 sürüyor. Kimlik doğrulama (2FA dahil), okul başvurusu ve onayı, çoklu okul üyelikleri, rol/izinler, davetler, tanıtım sitesi ve hesap portalı hazır. Yayın ayarları ve denetimleri [Yayına alma](docs/10-yayina-alma.md) belgesinde. Bütün ekranların tasarımı yenilendi ([durum](docs/11-arayuz-tasarim-plani.md)). Öğrenci, ders programı, yoklama ve not modülleri henüz yok.
 
 ## Hızlı başlangıç
 
@@ -18,7 +18,7 @@ dotnet run --project src/SchoolPlatform -- users create --username admin --email
 dotnet test                      # otomatik testler (SQL Server gerekir)
 ```
 
-Tarayıcıda: <http://localhost:5041/login> · Panel: <http://localhost:5041/dashboard> · Sağlık: <http://localhost:5041/health/live>, <http://localhost:5041/health/ready>
+Tarayıcıda: <http://localhost:5041/login> · Hesap: <http://localhost:5041/hesap> · Sağlık: <http://localhost:5041/health/live>, <http://localhost:5041/health/ready>
 
 ## Teknoloji yığını
 
@@ -45,3 +45,5 @@ Tek bir ASP.NET Core projesinden oluşan **modüler monolit**: sunucu kodu ve st
 8. [Tanıtım sitesi](docs/08-tanitim-sitesi.md)
 9. [Karar kaydı ve yol haritası](docs/09-karar-kaydi.md)
 10. [Yayına alma](docs/10-yayina-alma.md)
+11. [Kullanıcı deneyimi ve arayüz planı](docs/11-arayuz-tasarim-plani.md)
+12. [Tipografi ve düzen planı](docs/12-tipografi-ve-duzen-plani.md)

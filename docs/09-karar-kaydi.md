@@ -95,10 +95,43 @@ Artboard'lara sonradan erişildi ve ekranlar `Account*` artboard'larına göre y
 
 Okul paneli yüklenirken "Çıkış"a basılırsa `/login` yerine `/login?expired=1` açılabiliyor ve "Oturumunuzun süresi doldu" mesajı görünüyor.
 
+### Panel ve hesap tasarımının yenilenmesi
+
+Kapsam: özellik eklenmez veya çıkarılmaz, mevcut ekranların tasarımı yenilenir. Ayrıntı ve kalan iş: [Kullanıcı deneyimi ve arayüz planı](11-arayuz-tasarim-plani.md).
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Kabuk | Okul paneli, yönetici paneli ve hesap aynı başlık ve sol menüyü kullanır | Üç ayrı uygulama gibi görünüyordu |
+| Okul paneli | Üç bölüm, açık olan adreste (`#kullanicilar`, `#davetler`, `#roller`) | Tek uzun sayfada işler birbirine karışıyordu; geri tuşu çalışır |
+| Dar alanda tablo | Satırlar karta dönüşür | İşlem düğmeleri telefonda ekran dışında kalıyordu |
+| Onaylar | Tarayıcının `confirm()` kutusu yerine `confirmAction()` | Sonucu ve eylemi açıkça yazabilmek |
+| Giriş ekranı | "Davet bağlantımla hesap oluştur" düğmesi yerine açıklama satırı | Bağlantısı olmayan herkesi hata ekranına götürüyordu; davet zaten e-postadaki bağlantıyla açılır |
+| Ana sayfa | "Neden" ve "Roller" tek bölüm, modüller ızgara, adımlar bağlı sıra | Sayfa uzun ve tekdüzeydi; metinler korunur |
+| Hesap: iletişim ve genel bakış | Sekme yerine alt alta kartlar | Her sekmede tek ayar vardı; telefonda iki menü üst üste geliyordu |
+
+Hesap, giriş ve tanıtım ekranları bu noktalarda artboard'lardan ayrılır.
+
+### Okul panelinin kaldırılması (2026-12-31)
+
+Önce hesap sistemi tamamlanacak; okul paneli (`/dashboard`) arayüzü bu nedenle kaldırıldı.
+
+- Giriş, davet kabulü ve eski `/dashboard` adresi `/hesap`'a gider. "Okullarım" okulları ve görevleri gösterir, panele geçiş düğmesi yoktur.
+- Okul yönetimi API'leri (`/api/school/*`: kullanıcı, davet, rol) ve testleri duruyor; panel yeniden yapılırken kullanılacak. O zamana kadar arayüzden davet gönderilemez.
+- Yukarıdaki okul paneli kararları geçmiş kaydıdır.
+
+### Tipografi ve düzen
+
+Ayrıntı: [plan 12](12-tipografi-ve-duzen-plani.md).
+
+- Başlıklar Schibsted Grotesk 600 (OFL, sunucudan), metinler Inter. Yazı boyutları yalnızca `app.css` içindeki dokuz `--t-*` değişkeninden gelir; en küçüğü 13 px. Bunu `Text_uses_only_the_type_scale` testi denetler.
+- Hesap sayfalarında sekme yok: bölümler alt alta, eski `#oturumlar` gibi bağlantılar bölüme gider. Telefonda menü tek satırdır.
+- Henüz kullanılamayan modüller sitede "Hazırlanıyor" başlığı altındadır; ekranı olmayan rol ve davet yönetimi de buna dahildir. Bir modül açılınca `home.html` ve `features.html` içinde yeri değiştirilmelidir.
+
 ### Yol haritası
 
 1. ~~Git ve CI~~
 2. ~~Hesap portalı (`/hesap`)~~
 3. ~~Yayına hazırlık~~ (kod tarafı; dışarıdan gelecek bilgiler yukarıda)
-4. **Belgeler:** mimari ve kimlik doğrulama belgelerinin Faz 2 ve 3'e göre güncellenmesi.
-5. **Okul modülleri:** sınıf/şube ve öğrenci kaydı; ardından ders programı, yoklama, not, duyuru. Özellikler sayfası bunların bir bölümünü şimdiden anlatıyor.
+4. ~~Arayüz yenileme~~ (açık kalanlar: [plan 11.0](11-arayuz-tasarim-plani.md))
+5. **Belgeler:** mimari ve kimlik doğrulama belgelerinin Faz 2 ve 3'e göre güncellenmesi.
+6. **Okul modülleri:** sınıf/şube ve öğrenci kaydı; ardından ders programı, yoklama, not, duyuru. Özellikler sayfası bunların bir bölümünü şimdiden anlatıyor.

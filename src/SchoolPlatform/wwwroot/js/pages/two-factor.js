@@ -8,6 +8,8 @@ const recoveryField = document.getElementById('recovery-field');
 const recoveryInput = document.getElementById('recovery-code');
 const toggleRecovery = document.getElementById('toggle-recovery');
 const submit = document.getElementById('submit-button');
+const lead = document.getElementById('code-lead');
+const appLead = lead.textContent;
 let useRecovery = false;
 
 function refresh() {
@@ -57,6 +59,7 @@ toggleRecovery.addEventListener('click', () => {
   recoveryField.hidden = !useRecovery;
   toggleRecovery.setAttribute('aria-expanded', String(useRecovery));
   toggleRecovery.textContent = useRecovery ? 'Uygulamadaki kodu kullan' : 'Telefonuma erişemiyorum';
+  lead.textContent = useRecovery ? 'İki aşamalı doğrulamayı açarken kaydettiğiniz kurtarma kodlarından birini yazın.' : appLead;
   clearErrors(form);
   (useRecovery ? recoveryInput : digits[0]).focus();
 });
@@ -103,6 +106,7 @@ form.addEventListener('submit', async (event) => {
       form.querySelector('[data-form-alert]').appendChild(back);
       return;
     }
+    document.getElementById('lock-note').hidden = false;
     digits.forEach((d) => { d.value = ''; });
     recoveryInput.value = '';
     refresh();

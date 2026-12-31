@@ -1,7 +1,7 @@
 // "Güvenlik": password, two-factor authentication and open sessions.
-import { call, initAccountPage, load, pageError } from '../lib/account.js';
+import { call, initAccountPage, load, pageError, scrollToSection } from '../lib/account.js';
 import { createPager } from '../lib/pager.js';
-import { clearErrors, el, formatAgo, formatDate, formatDay, setBusy, showAlert, showFieldErrors, showOnly, showProblem, NETWORK_ERROR, GENERIC_ERROR } from '../lib/ui.js';
+import { confirmAction, clearErrors, el, formatAgo, formatDate, formatDay, setBusy, showAlert, showFieldErrors, showOnly, showProblem, NETWORK_ERROR, GENERIC_ERROR } from '../lib/ui.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -123,8 +123,9 @@ manageForm.addEventListener('submit', async (event) => {
 });
 
 byId('two-factor-disable').addEventListener('click', async (event) => {
-  if (!window.confirm('İki aşamalı doğrulama kapatılsın mı? Hesabınız yalnızca şifrenizle korunur.')) return;
-  const result = await send(manageForm, event.currentTarget, 'Kapatılıyor…', '/api/account/two-factor/disable',
+  const button = event.currentTarget;
+  if (!(await confirmAction({ title: 'İki aşamalı doğrulama kapatılsın mı?', text: 'Hesabınız yalnızca şifrenizle korunur.', action: 'Doğrulamayı kapat', danger: true }))) return;
+  const result = await send(manageForm, button, 'Kapatılıyor…', '/api/account/two-factor/disable',
     { code: byId('two-factor-manage-code').value });
   if (result) await loadTwoFactor();
 });
@@ -176,9 +177,11 @@ async function loadSessions() {
   byId('end-others').hidden = sessions.length < 2;
 }
 
-byId('end-others').addEventListener('click', (event) => {
-  if (window.confirm('Bu cihaz dışındaki tüm oturumlar kapatılsın mı?')) endSession(event.currentTarget, '/api/account/sessions/end-others', 'POST');
+byId('end-others').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  if (await confirmAction({ title: 'Diğer oturumlar kapatılsın mı?', text: 'Bu cihaz dışındaki tüm cihazlarda yeniden giriş yapmanız gerekir.', action: 'Oturumları kapat' })) endSession(button, '/api/account/sessions/end-others', 'POST');
 });
 
 const [profile] = await Promise.all([initAccountPage(), loadTwoFactor(), loadSessions()]);
 if (profile) byId('password-user').value = profile.userName;
+scrollToSection();

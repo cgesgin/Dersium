@@ -19,13 +19,13 @@ src/SchoolPlatform/
 │   │   └── Migrations/              # InitialAuthentication
 │   ├── Login/LoginService.cs        # Kimlik bilgisi doğrulama ve oturum açma kuralları
 │   ├── Sessions/                    # SessionManager, çerez doğrulaması, süresi dolan oturum temizliği
-│   ├── Endpoints/                   # /api/auth/* uç noktaları, /login ve /dashboard sayfaları
+│   ├── Endpoints/                   # /api/auth/* uç noktaları, /login ve /hesap sayfaları
 │   └── Accounts/                    # Operatör komut satırı aracı (users create/set-active/unlock)
 ├── Infrastructure/Security/         # CSRF, güvenlik başlıkları, yerel yönlendirme kontrolü, Data Protection
-├── Pages/                           # Sunucunun erişim kuralıyla sunduğu sayfalar (login.html, dashboard.html)
+├── Pages/                           # Sunucunun erişim kuralıyla sunduğu sayfalar (login.html, account-home.html)
 └── wwwroot/js/
     ├── lib/api.js                   # fetch sarmalayıcı (CSRF başlığı, aynı köken çerezleri)
-    └── pages/login.js, dashboard.js
+    └── pages/login.js, account-schools.js
 ```
 
 ### Kullanıcı modeli ve okullar
@@ -53,8 +53,8 @@ Bağlantı dizesi, mevcut `ConnectionStrings:PlatformDatabase` ayarıdır; ayrı
 | `POST` | `/api/auth/login` | `{ identifier, password, rememberMe, returnUrl }` → `200 { user, redirectUrl }` | Zorunlu |
 | `POST` | `/api/auth/logout` | Oturumu sunucuda siler, çerezi geçersiz kılar → `204` | Zorunlu |
 | `GET` | `/api/auth/status` | `{ isAuthenticated, user }` (kullanıcı her seferinde veritabanından doğrulanır) | – |
-| `GET` | `/login` | Giriş sayfası (oturum açıksa güvenli `returnUrl`'e veya `/dashboard`'a yönlendirir) | – |
-| `GET` | `/dashboard` | Geçici panel; **oturum yoksa sunucu** `/login?returnUrl=%2Fdashboard` adresine yönlendirir | – |
+| `GET` | `/login` | Giriş sayfası (oturum açıksa güvenli `returnUrl`'e veya `/hesap`'a yönlendirir) | – |
+| `GET` | `/hesap` | Hesap portalı; **oturum yoksa sunucu** `/login?returnUrl=%2Fhesap` adresine yönlendirir | – |
 
 Giriş hata yanıtları (`application/problem+json`, `code` alanı ile):
 
@@ -85,8 +85,8 @@ POST /api/auth/login
                                             7. Hesap aktif mi? → 403 account_inactive
                                             8. Yeni sunucu oturumu (auth.UserSessions) + şifreli çerez
               ◀───────────  200 { user, redirectUrl }  (redirectUrl yalnızca yerel yol olabilir)
-location → /dashboard          ───────────▶  Çerez + oturum kaydı geçerli mi? → sayfa (no-store)
-dashboard.js: GET /api/auth/status ──────▶  Kullanıcı DB'den okunur, aktiflik kontrol edilir
+location → /hesap          ───────────▶  Çerez + oturum kaydı geçerli mi? → sayfa (no-store)
+account-schools.js: GET /api/auth/status ──────▶  Kullanıcı DB'den okunur, aktiflik kontrol edilir
 
 "Çıkış yap": yeni CSRF belirteci alınır (belirteç kullanıcıya bağlıdır)
 POST /api/auth/logout          ───────────▶  Oturum kaydı silinir + çerez süresi geçmiş olarak yazılır
@@ -181,12 +181,12 @@ Komutlar, uygulamanın normal yapılandırmasını (ortam, bağlantı dizesi) ku
 .\scripts\dev.ps1        # veya .\scripts\run.ps1
 ```
 
-1. <http://localhost:5041/dashboard> adresine gidin → `/login?returnUrl=%2Fdashboard` adresine yönlendirilmelisiniz.
+1. <http://localhost:5041/hesap> adresine gidin → `/login?returnUrl=%2Fhesap` adresine yönlendirilmelisiniz.
 2. Boş formu gönderin → alan hataları görünür.
 3. Yanlış parola → "E-posta/kullanıcı adı veya parola hatalı." (olmayan kullanıcıda da aynı mesaj).
 4. Doğru bilgilerle giriş → panel; kullanıcı adı ve e-posta görünür.
 5. Tarayıcı geliştirici araçları → *Application › Cookies*: `SchoolPlatform.Auth` çerezi `HttpOnly`, `SameSite=Lax`; "Beni hatırla" seçilmediyse *Session*.
-6. "Çıkış yap" → giriş sayfası; `/dashboard` tekrar giriş ister.
+6. "Çıkış yap" → giriş sayfası; `/hesap` tekrar giriş ister.
 7. 5 kez yanlış parola → hesap kilitlenir (`users unlock` ile açılır).
 8. `users set-active --active false` → açık paneldeki oturum bir sonraki istekte sonlanır.
 
@@ -215,7 +215,7 @@ Kapsanan senaryolar: kullanıcı adı/e-posta ile başarılı giriş, hatalı pa
 | Hesap tespiti (enumeration) | Olmayan kullanıcı ve yanlış parola aynı yanıtı alır; olmayan kullanıcıda da sahte hash doğrulaması yapılarak süre farkı azaltılır. "Pasif hesap" yalnızca parola doğruysa söylenir. |
 | Kaba kuvvet | 5 hatalı denemede 15 dk hesap kilidi + IP başına dakikada 10 giriş isteği sınırı. |
 | Açık yönlendirme | `returnUrl` sunucuda ve istemcide yalnızca `/` ile başlayan yerel yollar olarak kabul edilir (`//`, `/\`, mutlak URL, kontrol karakterleri reddedilir). |
-| Yetkisiz erişim | `/dashboard` sunucu tarafında korunur; istemci tarafı durumuna güvenilmez. API'ler yönlendirme yerine 401/403 döner. |
+| Yetkisiz erişim | `/hesap` sunucu tarafında korunur; istemci tarafı durumuna güvenilmez. API'ler yönlendirme yerine 401/403 döner. |
 | Önbellek | Kimlik doğrulama yanıtları ve korunan sayfalar `Cache-Control: no-store`. |
 | Güvenlik başlıkları | Sıkı CSP (satır içi script/stil yok), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`. |
 | Loglar | Giriş denemelerinde kullanıcı adı/e-posta loglanmaz (yanlışlıkla parola yazılmış olabilir); yalnızca kullanıcı kimliği (Guid). Development'ta `EnableSensitiveDataLogging` kapatıldı (parola özetleri SQL loglarına düşmesin). |

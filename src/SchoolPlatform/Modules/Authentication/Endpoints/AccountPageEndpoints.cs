@@ -7,12 +7,12 @@ internal static class AccountPageEndpoints
 {
     private static readonly (string Path, string File, string Label, string Group)[] Pages =
     [
-        ("/hesap", "account-home.html", "Genel bakış", "HESABIM"),
-        ("/hesap/okullar", "account-schools.html", "Okullarım", "HESABIM"),
-        ("/hesap/basvurular", "account-applications.html", "Başvurularım", "HESABIM"),
-        ("/hesap/profil", "account-profile.html", "Profil", "AYARLAR"),
-        ("/hesap/guvenlik", "account-security.html", "Güvenlik", "AYARLAR"),
-        ("/hesap/iletisim", "account-contact.html", "İletişim ve bildirimler", "AYARLAR"),
+        ("/hesap", "account-home.html", "Genel bakış", "Hesabım"),
+        ("/hesap/okullar", "account-schools.html", "Okullarım", "Hesabım"),
+        ("/hesap/basvurular", "account-applications.html", "Başvurularım", "Hesabım"),
+        ("/hesap/profil", "account-profile.html", "Profil", "Ayarlar"),
+        ("/hesap/guvenlik", "account-security.html", "Güvenlik", "Ayarlar"),
+        ("/hesap/iletisim", "account-contact.html", "İletişim ve bildirimler", "Ayarlar"),
     ];
 
     public static void Map(IEndpointRouteBuilder endpoints)
@@ -25,7 +25,12 @@ internal static class AccountPageEndpoints
         }
     }
 
+    /// <summary>The button is shown on phones only: it names the current page and opens the list.</summary>
     private static string Navigation(string current) =>
+        $"<button class=\"ds-nav-toggle\" type=\"button\" aria-expanded=\"false\" aria-controls=\"account-menu\">{Pages.First(p => p.Path == current).Label}</button>" +
+        $"<div class=\"ds-nav-list\" id=\"account-menu\">{Groups(current)}</div>";
+
+    private static string Groups(string current) =>
         string.Concat(Pages.GroupBy(p => p.Group).Select(group =>
             $"<div class=\"ds-nav-group\"><span class=\"ds-nav-label\">{group.Key}</span>{string.Concat(group.Select(p => Link(p.Path, p.Label, current)))}</div>"));
 

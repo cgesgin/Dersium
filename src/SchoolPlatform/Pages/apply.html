@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Okul başvurusu — Dersium</title>
   <script src="/js/theme-init.js"></script>
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/app.css">
   <script type="module" src="/js/lib/theme.js"></script>
 </head>
@@ -14,7 +15,7 @@
       <header class="ds-header">
         <a class="ds-wordmark" href="/" aria-label="Dersium ana sayfa">dersium</a>
         <span class="ds-header-aside">
-          <span class="ds-long">Hesabınız var mı? <a href="/login">Giriş yapın</a><button type="button" class="ds-theme-btn" data-theme-toggle>Açık tema</button></span>
+          <span class="ds-long">Hesabınız var mı? <a href="/login">Giriş yapın</a></span><button type="button" class="ds-theme-btn" data-theme-toggle>Açık tema</button>
           <span class="ds-short"><a href="/login">Giriş</a></span>
         </span>
       </header>
@@ -211,58 +212,53 @@
     </main>
 
     <aside class="ds-panel ds-dots" data-panel="1" aria-label="Dersium hakkında">
-      <span class="ds-corner ds-corner--tl" aria-hidden="true">+</span><span class="ds-corner ds-corner--tr" aria-hidden="true">+</span><span class="ds-corner ds-corner--bl" aria-hidden="true">+</span><span class="ds-corner ds-corner--br" aria-hidden="true">+</span>
       <div class="ds-panel-head">
-        <span class="ds-eyebrow">DERSIUM</span><h2>Okulunuza özel bir alan.</h2><p>Başvurunuz onaylandığında okulunuz için ayrı bir çalışma alanı açılır.</p></div>
+        <h2>Okulunuza özel bir alan.</h2><p>Başvurunuz onaylandığında okulunuz için ayrı bir çalışma alanı açılır.</p></div>
       <ul class="ds-panel-grid">
-        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-body"><span class="ds-panel-title">Size ait alan</span><span class="ds-panel-text">Okulunuzun bilgileri ve kullanıcıları yalnızca sizin alanınızda.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-body"><span class="ds-panel-title">Her kademe için</span><span class="ds-panel-text">Okul öncesinden liseye kadar tüm kademeler desteklenir.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-body"><span class="ds-panel-title">İhtiyaca göre modüller</span><span class="ds-panel-text">Kullanacağınız modüller okulunuza göre açılır.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-body"><span class="ds-panel-title">Kolay başlangıç</span><span class="ds-panel-text">Kurulum adımlarıyla okulunuzu hızla hazır hâle getirin.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Size ait alan</span><span class="ds-panel-text">Okulunuzun bilgileri ve kullanıcıları yalnızca sizin alanınızda.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Her kademe için</span><span class="ds-panel-text">Okul öncesinden liseye kadar tüm kademeler desteklenir.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">İhtiyaca göre modüller</span><span class="ds-panel-text">Kullanacağınız modüller okulunuza göre açılır.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Kolay başlangıç</span><span class="ds-panel-text">Kurulum adımlarıyla okulunuzu hızla hazır hâle getirin.</span></span></li>
       </ul>
     </aside>
     <aside class="ds-panel ds-dots" data-panel="2" aria-label="Dersium hakkında" hidden>
-      <span class="ds-corner ds-corner--tl" aria-hidden="true">+</span><span class="ds-corner ds-corner--tr" aria-hidden="true">+</span><span class="ds-corner ds-corner--bl" aria-hidden="true">+</span><span class="ds-corner ds-corner--br" aria-hidden="true">+</span>
       <div class="ds-panel-head">
-        <span class="ds-eyebrow">DERSIUM</span><h2>Sınıflarınızı ve şubelerinizi kurun.</h2><p>Okulunuz açıldığında yapınızı dakikalar içinde oluşturabilirsiniz.</p></div>
+        <h2>Sınıflarınızı ve şubelerinizi kurun.</h2><p>Bu modül hazırlanıyor; açıldığında yapınızı buradan kuracaksınız.</p></div>
       <ul class="ds-panel-grid">
-        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-body"><span class="ds-panel-title">Sınıf ve şube tanımları</span><span class="ds-panel-text">Okulunuzun sınıf ve şube yapısını kurun.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-body"><span class="ds-panel-title">Öğrenci atama</span><span class="ds-panel-text">Öğrencileri şubelerine kolayca yerleştirin.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-body"><span class="ds-panel-title">Ders programı</span><span class="ds-panel-text">Her şube için haftalık programı hazırlayın.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-body"><span class="ds-panel-title">Şube takibi</span><span class="ds-panel-text">Şubelerin durumunu tek ekrandan izleyin.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Sınıf ve şube tanımları</span><span class="ds-panel-text">Okulunuzun sınıf ve şube yapısını kurun.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Öğrenci atama</span><span class="ds-panel-text">Öğrencileri şubelerine kolayca yerleştirin.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Ders programı</span><span class="ds-panel-text">Her şube için haftalık programı hazırlayın.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Şube takibi</span><span class="ds-panel-text">Şubelerin durumunu tek ekrandan izleyin.</span></span></li>
       </ul>
     </aside>
     <aside class="ds-panel ds-dots" data-panel="3" aria-label="Dersium hakkında" hidden>
-      <span class="ds-corner ds-corner--tl" aria-hidden="true">+</span><span class="ds-corner ds-corner--tr" aria-hidden="true">+</span><span class="ds-corner ds-corner--bl" aria-hidden="true">+</span><span class="ds-corner ds-corner--br" aria-hidden="true">+</span>
       <div class="ds-panel-head">
-        <span class="ds-eyebrow">DERSIUM</span><h2>Ana yönetici neler yapar?</h2><p>Yetkili kişi, okulun tüm ayarlarından sorumlu ana yönetici olur.</p></div>
+        <h2>Ana yönetici neler yapar?</h2><p>Yetkili kişi ana yönetici olur. Yönetim ekranları hazırlanıyor.</p></div>
       <ul class="ds-panel-grid">
-        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-body"><span class="ds-panel-title">Rolleri belirler</span><span class="ds-panel-text">Müdür, müdür yardımcısı gibi rolleri oluşturur.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-body"><span class="ds-panel-title">Yetki verir</span><span class="ds-panel-text">Her rolün neleri görüp düzenleyebileceğini seçer.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-body"><span class="ds-panel-title">Kullanıcı ekler</span><span class="ds-panel-text">Öğretmen, öğrenci ve personel hesaplarını açar.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-body"><span class="ds-panel-title">Davet gönderir</span><span class="ds-panel-text">Öğretmen ve personeli e-postayla okula davet eder.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Rolleri belirler</span><span class="ds-panel-text">Müdür, müdür yardımcısı gibi rolleri oluşturur.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Yetki verir</span><span class="ds-panel-text">Her rolün neleri görüp düzenleyebileceğini seçer.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Kullanıcı ekler</span><span class="ds-panel-text">Öğretmen, öğrenci ve personel hesaplarını açar.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Davet gönderir</span><span class="ds-panel-text">Öğretmen ve personeli e-postayla okula davet eder.</span></span></li>
       </ul>
     </aside>
     <aside class="ds-panel ds-dots" data-panel="4" aria-label="Dersium hakkında" hidden>
-      <span class="ds-corner ds-corner--tl" aria-hidden="true">+</span><span class="ds-corner ds-corner--tr" aria-hidden="true">+</span><span class="ds-corner ds-corner--bl" aria-hidden="true">+</span><span class="ds-corner ds-corner--br" aria-hidden="true">+</span>
       <div class="ds-panel-head">
-        <span class="ds-eyebrow">DERSIUM</span><h2>Onaydan sonra sizi neler bekliyor?</h2><p>Başvurunuz onaylandığında şu adımlarla devam edersiniz.</p></div>
-      <ul class="ds-panel-grid">
-        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-body"><span class="ds-panel-title">Okulunuz açılır</span><span class="ds-panel-text">Okulunuza özel alan kullanıma hazır olur.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-body"><span class="ds-panel-title">İlk giriş</span><span class="ds-panel-text">Yetkili kişiye giriş bilgileri iletilir.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-body"><span class="ds-panel-title">Roller ve yetkiler</span><span class="ds-panel-text">Okulunuzun yönetim yapısını ayarlayın.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-body"><span class="ds-panel-title">Kullanıcılar</span><span class="ds-panel-text">Öğretmenleri, öğrencileri ve personeli ekleyin.</span></span></li>
-      </ul>
+        <h2>Onaydan sonra sizi neler bekliyor?</h2><p>Rol ve kullanıcı ekranları hazırlanıyor; açıldıkça bu adımlarla ilerlersiniz.</p></div>
+      <ol class="ds-panel-grid">
+        <li class="ds-panel-item"><span class="ds-panel-num">1</span><span class="ds-panel-body"><span class="ds-panel-title">Okulunuz açılır</span><span class="ds-panel-text">Okulunuza özel alan kullanıma hazır olur.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">2</span><span class="ds-panel-body"><span class="ds-panel-title">İlk giriş</span><span class="ds-panel-text">Yetkili kişiye giriş bilgileri iletilir.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">3</span><span class="ds-panel-body"><span class="ds-panel-title">Roller ve yetkiler</span><span class="ds-panel-text">Okulunuzun yönetim yapısını ayarlayın.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-num">4</span><span class="ds-panel-body"><span class="ds-panel-title">Kullanıcılar</span><span class="ds-panel-text">Öğretmenleri, öğrencileri ve personeli ekleyin.</span></span></li>
+      </ol>
     </aside>
     <aside class="ds-panel ds-dots" data-panel="5" aria-label="Dersium hakkında" hidden>
-      <span class="ds-corner ds-corner--tl" aria-hidden="true">+</span><span class="ds-corner ds-corner--tr" aria-hidden="true">+</span><span class="ds-corner ds-corner--bl" aria-hidden="true">+</span><span class="ds-corner ds-corner--br" aria-hidden="true">+</span>
       <div class="ds-panel-head">
-        <span class="ds-eyebrow">DERSIUM</span><h2>Beklerken hazırlanın.</h2><p>Onay geldiğinde hızlıca başlamak için bunları hazırlayabilirsiniz.</p></div>
+        <h2>Beklerken hazırlanın.</h2><p>Onay geldiğinde hızlıca başlamak için bunları hazırlayabilirsiniz.</p></div>
       <ul class="ds-panel-grid">
-        <li class="ds-panel-item"><span class="ds-panel-num">01</span><span class="ds-panel-body"><span class="ds-panel-title">Öğretmen listesi</span><span class="ds-panel-text">Öğretmenlerinizin ad ve e-posta bilgilerini toplayın.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">02</span><span class="ds-panel-body"><span class="ds-panel-title">Sınıf ve şube yapısı</span><span class="ds-panel-text">Bu dönemki sınıf ve şubelerinizi belirleyin.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">03</span><span class="ds-panel-body"><span class="ds-panel-title">Ders programı</span><span class="ds-panel-text">Haftalık ders dağılımınızı gözden geçirin.</span></span></li>
-        <li class="ds-panel-item"><span class="ds-panel-num">04</span><span class="ds-panel-body"><span class="ds-panel-title">Yönetim rolleri</span><span class="ds-panel-text">Hangi rollerin hangi işleri yapacağına karar verin.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Öğretmen listesi</span><span class="ds-panel-text">Öğretmenlerinizin ad ve e-posta bilgilerini toplayın.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Sınıf ve şube yapısı</span><span class="ds-panel-text">Bu dönemki sınıf ve şubelerinizi belirleyin.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Ders programı</span><span class="ds-panel-text">Haftalık ders dağılımınızı gözden geçirin.</span></span></li>
+        <li class="ds-panel-item"><span class="ds-panel-body"><span class="ds-panel-title">Yönetim rolleri</span><span class="ds-panel-text">Hangi rollerin hangi işleri yapacağına karar verin.</span></span></li>
       </ul>
     </aside>
   </div>

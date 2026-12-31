@@ -10,9 +10,8 @@
 <main id="main">
   <section class="ds-hero">
     <div class="ds-container">
-      <div class="ds-hero-grid ds-hero-grid--end">
+      <div class="ds-hero-grid">
         <div class="ds-hero-main">
-          <span class="ds-eyebrow">ÖZELLİKLER</span>
           <h1 class="ds-h1">Okul yönetiminin her parçası, tek sistemde.</h1>
         </div>
         <p class="ds-hero-lead">Hangi modüllerin açık olacağını okulunuzun ihtiyacı belirler; kullanmadıklarınız sizi yormaz.</p>
@@ -20,36 +19,49 @@
     </div>
   </section>
 
-  <section class="ds-features" aria-label="Modüller">
+  <section class="ds-features" aria-labelledby="hazir-baslik">
+    <div class="ds-features-head"><h2 class="ds-h2" id="hazir-baslik">Şu an kullanımda</h2></div>
+    <div class="ds-features-list">
+      <article class="ds-feature" aria-labelledby="hazir-1">
+        <div class="ds-feature-head"><h3 id="hazir-1">Okul başvurusu</h3><p>Okulunuzu dört kısa adımda ekleyin.</p></div>
+        <ul><li>Çevrim içi başvuru formu</li><li>Başvuru durumunu hesaptan izleme</li><li>Sonucun e-postayla bildirilmesi</li></ul>
+      </article>
+      <article class="ds-feature" aria-labelledby="hazir-2">
+        <div class="ds-feature-head"><h3 id="hazir-2">Tek hesap, çok okul</h3><p>Her okul için ayrı hesap açmanız gerekmez.</p></div>
+        <ul><li>Bütün okullarınız ve görevleriniz tek listede</li><li>Davetleri hesabınızdan kabul etme veya reddetme</li><li>Aynı kişiye farklı okullarda farklı rol</li></ul>
+      </article>
+      <article class="ds-feature" aria-labelledby="hazir-3">
+        <div class="ds-feature-head"><h3 id="hazir-3">Hesap güvenliği</h3><p>Hesabınızı kendiniz koruyun.</p></div>
+        <ul><li>Doğrulama uygulamasıyla iki aşamalı giriş</li><li>Açık oturumları görme ve kapatma</li><li>Şifre ve doğrulama değişikliklerinde e-posta uyarısı</li></ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="ds-features" aria-labelledby="yakinda-baslik">
+    <div class="ds-features-head"><h2 class="ds-h2" id="yakinda-baslik">Hazırlanıyor</h2><p>Bu modüller henüz kullanımda değil.</p></div>
     <div class="ds-features-list">
       <article class="ds-feature" aria-labelledby="ozellik-1">
-        <span class="ds-feature-num">01</span>
-        <div class="ds-feature-head"><h2 id="ozellik-1">Öğrenci ve öğretmen yönetimi</h2><p>Okulunuzdaki herkesin bilgileri düzenli ve tek yerde.</p></div>
+        <div class="ds-feature-head"><h3 id="ozellik-1">Öğrenci ve öğretmen yönetimi</h3><p>Okulunuzdaki herkesin bilgileri düzenli ve tek yerde.</p></div>
         <ul><li>Öğrenci işleri ve öğrenci bilgileri</li><li>Öğretmen ve personel kayıtları</li><li>Öğrenci durumları: aktif, mezun, nakil, izinli</li><li>Öğrenci bazında açıklama ve özet bilgiler</li></ul>
       </article>
       <article class="ds-feature" aria-labelledby="ozellik-2">
-        <span class="ds-feature-num">02</span>
-        <div class="ds-feature-head"><h2 id="ozellik-2">Sınıf ve şube</h2><p>Okulunuzun yapısını dakikalar içinde kurun.</p></div>
+        <div class="ds-feature-head"><h3 id="ozellik-2">Sınıf ve şube</h3><p>Okulunuzun yapısını dakikalar içinde kurun.</p></div>
         <ul><li>Sınıf ve şube tanımları</li><li>Öğrencileri şubelere atama</li><li>Şube bazında haftalık ders programı</li><li>Şubelerin durumunu takip etme</li></ul>
       </article>
       <article class="ds-feature" aria-labelledby="ozellik-3">
-        <span class="ds-feature-num">03</span>
-        <div class="ds-feature-head"><h2 id="ozellik-3">Ders ve sınav</h2><p>Dersleri ve sınavları planlayın, herkes bilgilendirilsin.</p></div>
+        <div class="ds-feature-head"><h3 id="ozellik-3">Ders ve sınav</h3><p>Dersleri ve sınavları planlayın, herkes bilgilendirilsin.</p></div>
         <ul><li>Derslerin tanımlanması</li><li>Ders ve öğretmen eşleşmeleri</li><li>Sınav takvimi ve sınav tarihleri</li><li>Öğrenciler için sınav takvimi görünümü</li></ul>
       </article>
       <article class="ds-feature" aria-labelledby="ozellik-4">
-        <span class="ds-feature-num">04</span>
-        <div class="ds-feature-head"><h2 id="ozellik-4">Devamsızlık ve not</h2><p>Öğretmenler hızlı girsin, öğrenciler anında görsün.</p></div>
+        <div class="ds-feature-head"><h3 id="ozellik-4">Devamsızlık ve not</h3><p>Öğretmenler hızlı girsin, öğrenciler anında görsün.</p></div>
         <ul><li>Günlük ve ders bazında yoklama</li><li>Sınav ve ders notlarının girilmesi</li><li>Öğrenci bazında devamsızlık ve not takibi</li><li>Öğrencinin kendi notlarını görmesi</li></ul>
       </article>
       <article class="ds-feature" aria-labelledby="ozellik-5">
-        <span class="ds-feature-num">05</span>
-        <div class="ds-feature-head"><h2 id="ozellik-5">Rol ve yetki</h2><p>Okulunuzun yönetim yapısını siz belirleyin.</p></div>
+        <div class="ds-feature-head"><h3 id="ozellik-5">Rol ve yetki</h3><p>Okulunuzun yönetim yapısını siz belirleyin.</p></div>
         <ul><li>Müdür, müdür yardımcısı gibi okula özel roller</li><li>Her rol için ayrı yetki seçimi</li><li>Bir okuldaki değişiklik diğer okulları etkilemez</li><li>Aynı kişiye farklı okullarda farklı rol</li></ul>
       </article>
       <article class="ds-feature" aria-labelledby="ozellik-6">
-        <span class="ds-feature-num">06</span>
-        <div class="ds-feature-head"><h2 id="ozellik-6">Davet ve duyuru</h2><p>Okulunuza yeni kişileri kolayca katın.</p></div>
+        <div class="ds-feature-head"><h3 id="ozellik-6">Davet ve duyuru</h3><p>Okulunuza yeni kişileri kolayca katın.</p></div>
         <ul><li>Öğretmen ve personele e-postayla davet</li><li>Davette rolün belirlenmesi</li><li>Hesabı olan kişinin mevcut hesabına eklenmesi</li><li>Okul içi duyurular</li></ul>
       </article>
     </div>
@@ -59,19 +71,18 @@
     <div class="ds-container">
       <div class="ds-sechead">
         <div class="ds-sechead-main">
-          <span class="ds-eyebrow">KİMLER KULLANIR</span>
           <h2 class="ds-h2" id="kimler-baslik">Her kullanıcı için doğru ekran</h2>
         </div>
-        <p class="ds-sublead">Platform ekibinden öğrenciye kadar herkesin işi ayrı tasarlandı.</p>
+        <p class="ds-sublead">Platform ekibinden öğrenciye kadar herkesin işi ayrı tasarlandı. Bu ekranlar hazırlanıyor.</p>
       </div>
-      <ol class="ds-plusgrid ds-plusgrid--3">
-        <li class="ds-plusitem"><span class="ds-plusitem-mark" aria-hidden="true">+</span><span class="ds-plusitem-label">ROL 01</span><span class="ds-plusitem-title">Ana yönetici</span><span class="ds-plusitem-text">Okulun tam yetkili kullanıcısı; rolleri ve yetkileri ayarlar, kullanıcı ekler.</span></li>
-        <li class="ds-plusitem"><span class="ds-plusitem-mark" aria-hidden="true">+</span><span class="ds-plusitem-label">ROL 02</span><span class="ds-plusitem-title">Müdür ve yardımcıları</span><span class="ds-plusitem-text">Ana yöneticinin verdiği yetkilerle okulu yönetir.</span></li>
-        <li class="ds-plusitem"><span class="ds-plusitem-mark" aria-hidden="true">+</span><span class="ds-plusitem-label">ROL 03</span><span class="ds-plusitem-title">Öğretmen</span><span class="ds-plusitem-text">Derslerini ve sınıflarını görür; not ve yoklama girer.</span></li>
-        <li class="ds-plusitem"><span class="ds-plusitem-mark" aria-hidden="true">+</span><span class="ds-plusitem-label">ROL 04</span><span class="ds-plusitem-title">Personel</span><span class="ds-plusitem-text">Atanan role göre öğrenci işleri ve idari işlemler.</span></li>
-        <li class="ds-plusitem"><span class="ds-plusitem-mark" aria-hidden="true">+</span><span class="ds-plusitem-label">ROL 05</span><span class="ds-plusitem-title">Öğrenci</span><span class="ds-plusitem-text">Ders programı, sınav takvimi, notlar ve devamsızlık.</span></li>
-        <li class="ds-plusitem"><span class="ds-plusitem-mark" aria-hidden="true">+</span><span class="ds-plusitem-label">ROL 06</span><span class="ds-plusitem-title">Platform ekibi</span><span class="ds-plusitem-text">Okul başvurularını değerlendirir, sistem duyurularını yapar.</span></li>
-      </ol>
+      <ul class="ds-points">
+        <li class="ds-point"><span class="ds-point-title">Ana yönetici</span><span class="ds-point-text">Okulun tam yetkili kullanıcısı; rolleri ve yetkileri ayarlar, kullanıcı ekler.</span></li>
+        <li class="ds-point"><span class="ds-point-title">Müdür ve yardımcıları</span><span class="ds-point-text">Ana yöneticinin verdiği yetkilerle okulu yönetir.</span></li>
+        <li class="ds-point"><span class="ds-point-title">Öğretmen</span><span class="ds-point-text">Derslerini ve sınıflarını görür; not ve yoklama girer.</span></li>
+        <li class="ds-point"><span class="ds-point-title">Personel</span><span class="ds-point-text">Atanan role göre öğrenci işleri ve idari işlemler.</span></li>
+        <li class="ds-point"><span class="ds-point-title">Öğrenci</span><span class="ds-point-text">Ders programı, sınav takvimi, notlar ve devamsızlık.</span></li>
+        <li class="ds-point"><span class="ds-point-title">Platform ekibi</span><span class="ds-point-text">Okul başvurularını değerlendirir, sistem duyurularını yapar.</span></li>
+      </ul>
     </div>
   </section>
 

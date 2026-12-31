@@ -6,7 +6,7 @@ public static class LocalRedirect
     public const int MaxLength = 2048;
 
     /// <summary>
-    /// True for URLs such as "/dashboard" or "/a/b?x=1". Rejects absolute URLs,
+    /// True for URLs such as "/hesap" or "/a/b?x=1". Rejects absolute URLs,
     /// protocol-relative ("//host"), backslash tricks ("/\host"), control characters
     /// and anything that does not start with a single "/".
     /// </summary>

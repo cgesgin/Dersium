@@ -66,8 +66,8 @@ public sealed class SessionTests(PlatformApiFactory factory)
         using var attacker = factory.CreateBrowser();
         attacker.SetCookie(TestBrowser.AuthCookie, stolenCookie);
         Assert.False((await attacker.GetStatusAsync()).GetProperty("isAuthenticated").GetBoolean());
-        using var dashboard = await attacker.GetAsync("/dashboard");
-        Assert.Equal(HttpStatusCode.Redirect, dashboard.StatusCode);
+        using var portal = await attacker.GetAsync("/hesap");
+        Assert.Equal(HttpStatusCode.Redirect, portal.StatusCode);
     }
 
     [Fact]
@@ -107,8 +107,8 @@ public sealed class SessionTests(PlatformApiFactory factory)
             Assert.True(await services.GetRequiredService<UserAccountAdmin>().SetActiveAsync(userName, false)));
 
         Assert.False((await browser.GetStatusAsync()).GetProperty("isAuthenticated").GetBoolean());
-        using var dashboard = await browser.GetAsync("/dashboard");
-        Assert.Equal(HttpStatusCode.Redirect, dashboard.StatusCode);
+        using var portal = await browser.GetAsync("/hesap");
+        Assert.Equal(HttpStatusCode.Redirect, portal.StatusCode);
     }
 
     [Fact]

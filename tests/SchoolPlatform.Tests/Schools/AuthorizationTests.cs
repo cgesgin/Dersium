@@ -182,7 +182,7 @@ public sealed class AuthorizationTests(PlatformApiFactory factory)
     private async Task<TestBrowser> SignInAsync(TestUser user)
     {
         var browser = factory.CreateBrowser();
-        Assert.Equal("/dashboard", (await browser.SignInAsync(user.UserName)).Str("redirectUrl"));
+        Assert.Equal("/hesap", (await browser.SignInAsync(user.UserName)).Str("redirectUrl"));
         return browser;
     }
 

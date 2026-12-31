@@ -49,7 +49,7 @@ public sealed class InvitationTests(PlatformApiFactory factory)
         using (var accept = await invitee.PostAsync("/api/invitations/accept-new",
                    new { token, fullName = "Mert Kaya", userName, password = Password, passwordConfirm = Password, termsAccepted = true }))
         {
-            Assert.Equal("/dashboard", (await accept.ExpectAsync(HttpStatusCode.OK)).Str("redirectUrl"));
+            Assert.Equal("/hesap", (await accept.ExpectAsync(HttpStatusCode.OK)).Str("redirectUrl"));
         }
 
         // Signed in, inside the school, with exactly the invited role.
@@ -87,7 +87,7 @@ public sealed class InvitationTests(PlatformApiFactory factory)
         await browser.SignInAsync(existing.UserName);
         using (var accept = await browser.PostAsync("/api/invitations/accept", new { token }))
         {
-            Assert.Equal("/dashboard", (await accept.ExpectAsync(HttpStatusCode.OK)).Str("redirectUrl"));
+            Assert.Equal("/hesap", (await accept.ExpectAsync(HttpStatusCode.OK)).Str("redirectUrl"));
         }
 
         var memberships = await browser.GetJsonAsync("/api/schools/memberships");
@@ -226,7 +226,7 @@ public sealed class InvitationTests(PlatformApiFactory factory)
         var owner = await factory.CreateUserWithIdAsync();
         var school = await factory.CreateSchoolAsync(owner);
         var browser = factory.CreateBrowser();
-        Assert.Equal("/dashboard", (await browser.SignInAsync(owner.UserName)).Str("redirectUrl"));
+        Assert.Equal("/hesap", (await browser.SignInAsync(owner.UserName)).Str("redirectUrl"));
         return (school, browser);
     }
 

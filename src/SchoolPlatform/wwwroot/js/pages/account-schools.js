@@ -1,10 +1,9 @@
 // Overview and "Okullarım": own schools, pending invitations and (overview) the latest application.
 import { safeLocalPath } from '../lib/api.js';
-import { call, clearPageError, initAccountPage, load, pageError } from '../lib/account.js';
+import { call, clearPageError, initAccountPage, load, pageError, scrollToSection } from '../lib/account.js';
 import { applicationRow, isOngoing, row, stageOf, stepState } from '../lib/account-rows.js';
 import { createPager } from '../lib/pager.js';
-import { updateTab } from '../lib/tabs.js';
-import { formatDate, el, setBusy } from '../lib/ui.js';
+import { confirmAction, formatDate, el, setBusy } from '../lib/ui.js';
 
 const isOverview = document.getElementById('applications-card') !== null;
 const OVERVIEW_SCHOOLS = 5; // the rest is behind "Tümü"
@@ -27,13 +26,13 @@ function button(text, style, label, onClick) {
 }
 
 /** Runs one action; opens the returned page, otherwise reloads the lists. */
-async function act(node, busyText, path, body) {
+async function act(node, busyText, path) {
   clearPageError();
   setBusy(node, true, busyText);
   try {
-    const result = await call(path, { method: 'POST', body });
+    const result = await call(path, { method: 'POST' });
     if (result.ok && result.data?.redirectUrl) {
-      window.location.assign(safeLocalPath(result.data.redirectUrl, '/dashboard'));
+      window.location.assign(safeLocalPath(result.data.redirectUrl, '/hesap'));
       return;
     }
     if (!result.ok) pageError(result);
@@ -52,8 +51,8 @@ function renderInvitations(data) {
     [
       button('Kabul et', 'ds-btn-primary', `Kabul et: ${invitation.schoolName}`,
         (node) => act(node, 'Kabul ediliyor…', `/api/account/invitations/${invitation.id}/accept`)),
-      button('Reddet', 'ds-btn-ghost', `Reddet: ${invitation.schoolName}`, (node) => {
-        if (window.confirm(`${invitation.schoolName} okulunun davetini reddetmek istiyor musunuz? Katılmak için yeni bir davet gerekir.`)) {
+      button('Reddet', 'ds-btn-ghost', `Reddet: ${invitation.schoolName}`, async (node) => {
+        if (await confirmAction({ title: 'Davet reddedilsin mi?', text: `${invitation.schoolName} okuluna katılmak için yeni bir davet gerekir.`, action: 'Daveti reddet', danger: true })) {
           act(node, 'Reddediliyor…', `/api/account/invitations/${invitation.id}/decline`);
         }
       }),
@@ -62,28 +61,22 @@ function renderInvitations(data) {
   const count = data.invitations.length;
   show('invitations-section', count > 0 || !isOverview);
   show('invitations-empty', count === 0 && data.emailVerified);
-  updateTab('davetler', { label: count ? `Davetler (${count})` : 'Davetler', visible: count > 0 || !isOverview });
   show('unverified-note', !data.emailVerified);
 }
 
 function renderSchools(data) {
   const count = data.schools.length;
   const isEmpty = count === 0 && !data.isPlatformAdmin;
-  showSchools(data.schools.map((school, index) => row(
+  showSchools(data.schools.map((school) => row(
     school.initials,
     school.name,
     [school.roles.join(', '), school.il].filter(Boolean).join(' · '),
-    [button('Panele git', index === 0 ? 'ds-btn-primary' : 'ds-btn-secondary', `Panele git: ${school.name}`,
-      (node) => act(node, 'Açılıyor…', '/api/schools/select', { okulId: school.id }))],
+    [],
   )));
   show('schools-section', count > 0);
   show('empty-state', count === 0 && (isEmpty || !isOverview));
-  if (isOverview) {
-    updateTab('okullar', { label: isEmpty ? 'Başlarken' : 'Okullarım' });
-    if (isEmpty) document.getElementById('page-lead').textContent = 'Hesabınız hazır. Bir okula katıldığınızda her şey burada olacak.';
-  } else {
-    updateTab('okullar', { label: count ? `Okullar (${count})` : 'Okullar' });
-    updateTab('platform', { visible: data.isPlatformAdmin });
+  if (isOverview && isEmpty) {
+    document.getElementById('page-lead').textContent = 'Hesabınız hazır. Bir okula katıldığınızda her şey burada olacak.';
   }
   show('platform-block', data.isPlatformAdmin);
 }
@@ -116,3 +109,4 @@ async function refresh() {
 
 const [profile] = await Promise.all([initAccountPage(), refresh()]);
 if (isOverview && profile) document.getElementById('page-title').textContent = `Hoş geldiniz, ${profile.givenName || profile.displayName}`;
+scrollToSection();

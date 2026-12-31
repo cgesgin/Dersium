@@ -26,7 +26,7 @@ public sealed class ThemeTests(UiServer ui)
 
         Assert.Equal("dark", await ThemeAsync(page));
         Assert.Equal(DarkBackground, await BackgroundAsync(page));
-        await Assertions.Expect(page.Locator("[data-theme-toggle]")).ToHaveTextAsync("Açık tema");
+        await Assertions.Expect(page.Locator("[data-theme-toggle]")).ToHaveAttributeAsync("aria-label", "Açık temaya geç");
         await page.Context.CloseAsync();
     }
 
@@ -38,7 +38,7 @@ public sealed class ThemeTests(UiServer ui)
 
         Assert.Equal("light", await ThemeAsync(page));
         Assert.Equal(LightBackground, await BackgroundAsync(page));
-        await Assertions.Expect(page.Locator("[data-theme-toggle]")).ToHaveTextAsync("Koyu tema");
+        await Assertions.Expect(page.Locator("[data-theme-toggle]")).ToHaveAttributeAsync("aria-label", "Koyu temaya geç");
         await page.Context.CloseAsync();
     }
 
@@ -58,7 +58,7 @@ public sealed class ThemeTests(UiServer ui)
         Assert.Equal("light", await ThemeAsync(page));
         await page.ReloadAsync();
         Assert.Equal("light", await ThemeAsync(page));
-        await Assertions.Expect(page.Locator("[data-theme-toggle]")).ToHaveTextAsync("Koyu tema");
+        await Assertions.Expect(page.Locator("[data-theme-toggle]")).ToHaveAttributeAsync("aria-label", "Koyu temaya geç");
 
         await page.Locator("[data-theme-toggle]").ClickAsync();
         Assert.Equal("dark", await ThemeAsync(page));

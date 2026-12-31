@@ -6,71 +6,83 @@
   <meta name="robots" content="noindex">
   <title>Yönetici Paneli — Dersium</title>
   <script src="/js/theme-init.js"></script>
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/app.css">
   <script type="module" src="/js/lib/theme.js"></script>
 </head>
 <body>
   <div class="ds-app">
+    <a class="ds-skip" href="#content">İçeriğe geç</a>
     <header class="ds-app-header">
       <a class="ds-wordmark" href="/admin" aria-label="Dersium Yönetici Paneli">dersium</a>
-      <nav class="ds-header-aside" aria-label="Hesap">
-        <span>Yönetici Paneli</span> · <a href="/hesap">Hesabım</a> · <button class="ds-linkbtn" type="button" data-logout>Çıkış</button>
-      <button type="button" class="ds-theme-btn" data-theme-toggle>Açık tema</button></nav>
+      <div class="ds-header-aside">
+        <button type="button" class="ds-theme-btn" data-theme-toggle>Açık tema</button>
+        <a class="ds-me" href="/hesap"><span class="ds-avatar" data-user-initials aria-hidden="true"></span>Hesabım</a>
+        <button class="ds-linkbtn ds-wide-only" type="button" data-logout>Çıkış yap</button>
+      </div>
     </header>
 
-    <main class="ds-app-main">
-      <section class="ds-section" aria-labelledby="applications-title">
-        <div class="ds-section-head">
-          <h2 id="applications-title">Okul başvuruları</h2>
-          <div class="ds-tabs" role="group" aria-label="Duruma göre filtrele">
-            <button class="ds-tab" type="button" data-filter="" aria-pressed="false">Tümü</button>
-            <button class="ds-tab" type="button" data-filter="received" aria-pressed="true">Yeni</button>
-            <button class="ds-tab" type="button" data-filter="under_review" aria-pressed="false">İnceleniyor</button>
-            <button class="ds-tab" type="button" data-filter="approved" aria-pressed="false">Onaylandı</button>
-            <button class="ds-tab" type="button" data-filter="active" aria-pressed="false">Aktif</button>
-            <button class="ds-tab" type="button" data-filter="rejected" aria-pressed="false">Reddedildi</button>
-          </div>
+    <div class="ds-account">
+      <div class="ds-account-nav" role="group" aria-label="Duruma göre filtrele">
+        <div class="ds-nav-group">
+          <span class="ds-nav-label">Başvurular</span>
+          <button type="button" data-filter="" aria-pressed="false">Tümü</button>
+          <button type="button" data-filter="received" aria-pressed="true">Yeni</button>
+          <button type="button" data-filter="under_review" aria-pressed="false">İnceleniyor</button>
+          <button type="button" data-filter="approved" aria-pressed="false">Onaylandı</button>
+          <button type="button" data-filter="active" aria-pressed="false">Aktif</button>
+          <button type="button" data-filter="rejected" aria-pressed="false">Reddedildi</button>
         </div>
-        <p class="ds-alert" id="list-alert" role="alert" hidden></p>
-        <p class="ds-hint" id="list-empty" hidden>Bu durumda başvuru yok.</p>
-        <div class="ds-table-wrap">
-          <table class="ds-table">
-            <thead><tr><th scope="col">Başvuru no</th><th scope="col">Okul</th><th scope="col">Kurum kodu</th><th scope="col">İl / İlçe</th><th scope="col">Durum</th><th scope="col">Tarih</th><th scope="col"><span class="ds-sr-only">İşlemler</span></th></tr></thead>
-            <tbody id="applications-body"></tbody>
-          </table>
-        </div>
-      </section>
+      </div>
 
-      <section class="ds-section" id="detail" aria-labelledby="detail-title" hidden>
-        <div class="ds-section-head">
-          <h2 id="detail-title" tabindex="-1"></h2>
-          <button class="ds-btn ds-btn--sm ds-btn-ghost" type="button" id="detail-close">Kapat</button>
+      <main class="ds-account-main ds-account-main--wide" id="content" tabindex="-1">
+        <div class="ds-heading">
+          <h1 class="ds-title" id="applications-title">Okul başvuruları</h1>
+          <p class="ds-lead">Yönetici Paneli</p>
         </div>
-        <div class="ds-review">
-          <section class="ds-review-section" aria-label="Başvuru bilgileri">
-            <dl id="detail-fields"></dl>
+        <p class="ds-alert" id="page-alert" role="alert" hidden></p>
+        <p class="ds-alert" id="list-alert" role="alert" hidden></p>
+        <div class="ds-master">
+          <section class="ds-section ds-section--table" aria-labelledby="applications-title">
+            <p class="ds-empty" id="list-empty" hidden>Bu durumda başvuru yok.</p>
+            <div class="ds-table-wrap ds-table-wrap--wide">
+              <table class="ds-table" role="table" aria-labelledby="applications-title">
+                <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Başvuru no</th><th role="columnheader" scope="col">Okul</th><th role="columnheader" scope="col">Kurum kodu</th><th role="columnheader" scope="col">İl / İlçe</th><th role="columnheader" scope="col">Durum</th><th role="columnheader" scope="col">Tarih</th><th role="columnheader" scope="col"><span class="ds-sr-only">İşlemler</span></th></tr></thead>
+                <tbody role="rowgroup" id="applications-body"></tbody>
+              </table>
+            </div>
           </section>
-          <section class="ds-review-section" aria-labelledby="history-title">
-            <div class="ds-review-head"><h2 id="history-title">Durum geçmişi</h2></div>
-            <ol class="ds-status-list" id="detail-history"></ol>
+
+          <section class="ds-section ds-detail" id="detail" aria-labelledby="detail-title" hidden>
+            <div class="ds-detail-head">
+              <h2 class="ds-view-title" id="detail-title" tabindex="-1"></h2>
+              <button class="ds-btn ds-btn--sm ds-btn-ghost" type="button" id="detail-close">Kapat</button>
+            </div>
+            <p class="ds-success" id="decision-success" role="status" hidden></p>
+            <dl class="ds-facts" id="detail-fields" aria-label="Başvuru bilgileri"></dl>
+            <form class="ds-form ds-detail-block" id="decision-form" novalidate>
+              <p class="ds-alert" data-form-alert role="alert" hidden></p>
+              <div class="ds-field" data-field id="note-field">
+                <label class="ds-label" for="decision-note">Açıklama (isteğe bağlı)</label>
+                <textarea class="ds-textarea" id="decision-note" name="note" rows="3" maxlength="1000" aria-describedby="decision-note-hint"></textarea>
+                <p class="ds-hint" id="decision-note-hint">Ret durumunda yetkili kişiye iletilir.</p>
+              </div>
+              <div class="ds-row-actions">
+                <button class="ds-btn ds-btn--md ds-btn-primary" type="button" data-action="approve">Onayla ve okulu aç</button>
+                <button class="ds-btn ds-btn--md ds-btn-ghost" type="button" data-action="review">İncelemeye al</button>
+                <button class="ds-btn ds-btn--md ds-btn-primary" type="button" data-action="provision">Kurulumu tamamla</button>
+                <button class="ds-btn ds-btn--md ds-btn-ghost ds-btn--danger ds-push" type="button" data-action="reject">Reddet</button>
+              </div>
+            </form>
+            <section class="ds-detail-block" aria-labelledby="history-title">
+              <h3 class="ds-form-title" id="history-title">Durum geçmişi</h3>
+              <ol class="ds-status-list ds-status-list--compact" id="detail-history"></ol>
+            </section>
           </section>
         </div>
-        <form class="ds-form" id="decision-form" novalidate>
-          <p class="ds-alert" data-form-alert role="alert" hidden></p>
-          <p class="ds-success" id="decision-success" role="status" hidden></p>
-          <div class="ds-field" data-field id="note-field">
-            <label class="ds-label" for="decision-note">Açıklama (isteğe bağlı; ret durumunda yetkili kişiye iletilir)</label>
-            <textarea class="ds-textarea" id="decision-note" name="note" rows="3" maxlength="1000"></textarea>
-          </div>
-          <div class="ds-inline-form">
-            <button class="ds-btn ds-btn--sm ds-btn-ghost" type="button" data-action="review">İncelemeye al</button>
-            <button class="ds-btn ds-btn--sm ds-btn-primary" type="button" data-action="approve">Onayla ve okulu aç</button>
-            <button class="ds-btn ds-btn--sm ds-btn-ghost ds-btn--danger" type="button" data-action="reject">Reddet</button>
-            <button class="ds-btn ds-btn--sm ds-btn-primary" type="button" data-action="provision">Kurulumu tamamla</button>
-          </div>
-        </form>
-      </section>
-    </main>
+      </main>
+    </div>
+    <div class="ds-account-bar"><span class="ds-account-name" data-user-name></span><button class="ds-linkbtn" type="button" data-logout>Çıkış yap</button></div>
   </div>
 
   <script type="module" src="/js/pages/admin.js"></script>

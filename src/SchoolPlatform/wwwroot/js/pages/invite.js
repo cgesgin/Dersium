@@ -34,7 +34,8 @@ function showStep(step, focus = true) {
       if (n === step) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
     });
     document.querySelectorAll('#invite-steps-mobile [data-bar]').forEach((bar) => {
-      if (Number(bar.dataset.bar) <= step) bar.setAttribute('data-on', ''); else bar.removeAttribute('data-on');
+      const number = Number(bar.dataset.bar);
+      bar.dataset.on = number < step ? 'done' : number === step ? 'current' : '';
     });
     document.getElementById('step-mobile-text').textContent = `Adım ${step} / 2 · ${step === 1 ? 'Bilgileriniz' : 'Şifre'}`;
   }
@@ -186,7 +187,7 @@ passwordForm.addEventListener('submit', async (event) => {
     if (result.ok) {
       leaving = true;
       resetCsrfToken();
-      window.location.assign(safeLocalPath(result.data?.redirectUrl, '/dashboard'));
+      window.location.assign(safeLocalPath(result.data?.redirectUrl, '/hesap'));
       return;
     }
     const errorsFromServer = result.data?.errors;
@@ -220,7 +221,7 @@ acceptForm.addEventListener('submit', async (event) => {
     const result = await apiRequest('/api/invitations/accept', { method: 'POST', body: { token } });
     if (result.ok) {
       leaving = true;
-      window.location.assign(safeLocalPath(result.data?.redirectUrl, '/dashboard'));
+      window.location.assign(safeLocalPath(result.data?.redirectUrl, '/hesap'));
       return;
     }
     if (result.status === 401) {

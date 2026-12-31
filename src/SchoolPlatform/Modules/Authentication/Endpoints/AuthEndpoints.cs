@@ -15,7 +15,7 @@ namespace SchoolPlatform.Modules.Authentication.Endpoints;
 internal static class AuthEndpoints
 {
     public const string LoginRateLimitPolicy = "auth-login";
-    public const string DefaultRedirect = "/dashboard";
+    public const string DefaultRedirect = "/hesap";
     public const string TwoFactorPage = "/login/verify";
 
     public static void Map(IEndpointRouteBuilder endpoints)

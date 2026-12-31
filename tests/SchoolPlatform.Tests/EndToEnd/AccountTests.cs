@@ -20,13 +20,13 @@ public sealed class AccountTests(UiServer ui)
         await Expect(page.Locator("#password")).ToHaveValueAsync(string.Empty);
 
         await page.SubmitLoginAsync(user.UserName);
-        await page.ExpectPathAsync(ui, "/dashboard");
-        await Expect(page.Locator("#invitations-section")).ToBeVisibleAsync(); // the panel has finished loading
+        await page.ExpectPathAsync(ui, "/hesap");
+        await Expect(page.Locator("#school-list li")).ToHaveCountAsync(1); // the page has finished loading
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        await page.Locator("[data-logout]").ClickAsync();
+        await page.Locator("[data-logout]:visible").ClickAsync();
         await page.ExpectPathAsync(ui, "/login");
-        await page.GotoAsync("/dashboard");
-        await page.ExpectPathAsync(ui, "/login?returnUrl=%2Fdashboard");
+        await page.GotoAsync("/hesap");
+        await page.ExpectPathAsync(ui, "/login?returnUrl=%2Fhesap");
         await page.Context.CloseAsync();
     }
 
@@ -37,6 +37,7 @@ public sealed class AccountTests(UiServer ui)
         var page = await ui.NewPageAsync();
         await page.SignInAsync(admin.User.UserName);
         await page.ExpectPathAsync(ui, "/login/verify");
+        await Expect(page.Locator("#lock-note")).ToBeHiddenAsync();
 
         var valid = new[] { admin.CurrentCode(-1), admin.CurrentCode(), admin.CurrentCode(1), admin.CurrentCode(2) };
         await page.EnterCodeAsync(new[] { "000000", "111111", "222222", "333333", "444444" }.First(c => !valid.Contains(c)));
@@ -44,7 +45,10 @@ public sealed class AccountTests(UiServer ui)
         var status = await page.EvaluateAsync<bool>("async () => (await (await fetch('/api/auth/status')).json()).isAuthenticated");
         Assert.False(status);
 
+        await Expect(page.Locator("#lock-note")).ToBeVisibleAsync();
+
         await page.Locator("#toggle-recovery").ClickAsync();
+        await Expect(page.Locator("#code-lead")).ToContainTextAsync("kurtarma kodlarından birini");
         await page.Locator("#recovery-code").FillAsync(admin.RecoveryCodes[0]);
         await page.Locator("#submit-button").ClickAsync();
         await page.ExpectPathAsync(ui, "/hesap");
@@ -56,7 +60,7 @@ public sealed class AccountTests(UiServer ui)
     {
         var user = await ui.App.CreateUserWithIdAsync();
         await ui.App.CreateSchoolAsync(user);
-        var oldSession = await ui.OpenDashboardAsync(user);
+        var oldSession = await ui.OpenAccountAsync(user);
 
         var page = await ui.NewPageAsync();
         await page.GotoAsync("/forgot-password");
@@ -78,7 +82,7 @@ public sealed class AccountTests(UiServer ui)
         await oldSession.ReloadAsync();
         await Expect(oldSession.Locator("#login-form")).ToBeVisibleAsync();
         await page.SubmitLoginAsync(user.UserName, "Yeni-sifre-123");
-        await page.ExpectPathAsync(ui, "/dashboard");
+        await page.ExpectPathAsync(ui, "/hesap");
 
         var reuse = await ui.NewPageAsync();
         await reuse.GotoAsync(link);
@@ -92,21 +96,15 @@ public sealed class AccountTests(UiServer ui)
     public async Task Signed_in_pages_have_no_horizontal_overflow_on_a_phone()
     {
         var user = await ui.App.CreateUserWithIdAsync();
-        var owned = await ui.App.CreateSchoolAsync(user);
+        await ui.App.CreateSchoolAsync(user);
         var second = await ui.App.CreateSchoolAsync(await ui.App.CreateUserWithIdAsync());
         await ui.App.AddMemberAsync(second.Id, user.Id, "teacher");
         var page = await ui.NewPageAsync(width: 390, height: 844);
         await page.SignInAsync(user.UserName);
         await page.ExpectPathAsync(ui, "/hesap");
-        await Expect(page.Locator("#school-list button")).ToHaveCountAsync(2);
+        await Expect(page.Locator("#school-list li")).ToHaveCountAsync(2);
         await page.AssertFitsAsync();
 
-        // The owner's panel is the widest one: every section and every management column is shown.
-        await page.GetByRole(AriaRole.Button, new() { Name = $"Panele git: {owned.Name}" }).ClickAsync();
-        await page.ExpectPathAsync(ui, "/dashboard");
-        await Expect(page.Locator("#members-body tr").First).ToBeVisibleAsync();
-        await Expect(page.Locator("#invitations-section")).ToBeVisibleAsync();
-        await page.AssertFitsAsync();
         await page.Context.CloseAsync();
     }
 

@@ -76,7 +76,7 @@ internal static class SchoolEndpoints
                 return ApiResults.Problem(StatusCodes.Status403Forbidden, "membership_invalid", "Bu okula erişiminiz yok ya da üyeliğiniz artık etkin değil.");
             }
 
-            return TypedResults.Ok(new SchoolRedirect(PostLoginNavigator.SchoolDashboard));
+            return TypedResults.Ok(new SchoolRedirect(PostLoginNavigator.AccountPortal));
         }).RequireAuthorization().RequireAntiforgeryToken();
 
         group.MapGet("/current", async (HttpContext http, SchoolsDbContext db, MembershipDirectory directory) =>
@@ -143,8 +143,8 @@ internal static class SchoolEndpoints
                 return InvitationProblem(outcome.Error);
             }
 
-            var selected = await selection.SelectAsync(http.GetCurrentSession()!, outcome.OkulId!.Value, "invitation").ConfigureAwait(false);
-            return TypedResults.Ok(new SchoolRedirect(selected ? PostLoginNavigator.SchoolDashboard : PostLoginNavigator.AccountPortal));
+            await selection.SelectAsync(http.GetCurrentSession()!, outcome.OkulId!.Value, "invitation").ConfigureAwait(false);
+            return TypedResults.Ok(new SchoolRedirect(PostLoginNavigator.AccountPortal));
         }).RequireAntiforgeryToken();
 
         group.MapPost("/invitations/{invitationId:guid}/decline", async Task<Results<NoContent, ProblemHttpResult>> (
@@ -212,9 +212,9 @@ internal static class SchoolEndpoints
             // The new account is signed in (a normal, non-persistent session) and lands in the school it joined.
             var userId = outcome.UserId!.Value;
             var sessionId = await accounts.SignInAsync(userId, rememberMe: false).ConfigureAwait(false);
-            var selected = await selection.SelectAsync(new CurrentSession(sessionId, userId, null, false), outcome.OkulId!.Value, "invitation")
+            await selection.SelectAsync(new CurrentSession(sessionId, userId, null, false), outcome.OkulId!.Value, "invitation")
                 .ConfigureAwait(false);
-            return TypedResults.Ok(new SchoolRedirect(selected ? PostLoginNavigator.SchoolDashboard : PostLoginNavigator.AccountPortal));
+            return TypedResults.Ok(new SchoolRedirect(PostLoginNavigator.AccountPortal));
         }).AllowAnonymous().RequireAntiforgeryToken().RequireRateLimiting(SecurityServiceCollectionExtensions.PublicFormRateLimitPolicy);
 
         group.MapPost("/accept", async Task<Results<Ok<SchoolRedirect>, ProblemHttpResult>> (
@@ -227,8 +227,8 @@ internal static class SchoolEndpoints
                 return InvitationProblem(outcome.Error);
             }
 
-            var selected = await selection.SelectAsync(session, outcome.OkulId!.Value, "invitation").ConfigureAwait(false);
-            return TypedResults.Ok(new SchoolRedirect(selected ? PostLoginNavigator.SchoolDashboard : PostLoginNavigator.AccountPortal));
+            await selection.SelectAsync(session, outcome.OkulId!.Value, "invitation").ConfigureAwait(false);
+            return TypedResults.Ok(new SchoolRedirect(PostLoginNavigator.AccountPortal));
         }).RequireAuthorization().RequireAntiforgeryToken();
     }
 

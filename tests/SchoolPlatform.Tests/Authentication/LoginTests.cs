@@ -209,7 +209,7 @@ public sealed class LoginTests(PlatformApiFactory factory)
     [InlineData("//evil.example")]
     [InlineData("/\\evil.example")]
     [InlineData("javascript:alert(1)")]
-    [InlineData("dashboard")]
+    [InlineData("hesap")]
     public async Task External_return_urls_are_replaced_with_default(string returnUrl)
     {
         var (userName, _) = await factory.CreateUserAsync();
@@ -228,10 +228,10 @@ public sealed class LoginTests(PlatformApiFactory factory)
         var (userName, _) = await factory.CreateUserAsync();
         using var browser = factory.CreateBrowser();
 
-        using var response = await browser.LoginAsync(userName, Password, returnUrl: "/dashboard?tab=1");
+        using var response = await browser.LoginAsync(userName, Password, returnUrl: "/hesap/okullar?tab=1");
 
         var json = await HttpAssert.JsonAsync(response, HttpStatusCode.OK);
-        Assert.Equal("/dashboard?tab=1", json.GetProperty("redirectUrl").GetString());
+        Assert.Equal("/hesap/okullar?tab=1", json.GetProperty("redirectUrl").GetString());
     }
 
     [Fact]

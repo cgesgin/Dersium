@@ -184,3 +184,58 @@ export function formatDate(value) {
     return '';
   }
 }
+
+/** Status label; `tone` ("ok", "wait", "off") adds a dot so the state is readable at a glance. */
+export function statusLabel(text, tone) {
+  const node = el('span', 'ds-status', text);
+  if (tone) node.dataset.tone = tone;
+  return node;
+}
+
+/** Table cell; the column name is repeated in the cell because narrow tables are shown as cards without a header row. */
+export function cell(column, content, primary) {
+  const node = el('td');
+  node.setAttribute('role', 'cell');
+  if (column) node.dataset.label = column;
+  if (primary) node.dataset.primary = '';
+  node.append(content ?? '');
+  return node;
+}
+
+let dialogCount = 0;
+
+/** Empty modal dialog with a title. The browser keeps the focus inside, closes it on Escape and gives the focus back. */
+export function createDialog(title) {
+  const dialog = el('dialog', 'ds-dialog');
+  const heading = el('h2', 'ds-view-title', title);
+  heading.id = `dialog-title-${++dialogCount}`;
+  dialog.setAttribute('aria-labelledby', heading.id);
+  dialog.append(heading);
+  return dialog;
+}
+
+/** Asks before an action that is hard to undo. Resolves to true only when the action button is chosen. */
+export function confirmAction({ title, text, action, danger = false }) {
+  return new Promise((resolve) => {
+    const dialog = createDialog(title);
+    const message = el('p', 'ds-section-text', text);
+    message.id = `dialog-text-${dialogCount}`;
+    dialog.setAttribute('aria-describedby', message.id);
+    const buttons = el('div', 'ds-dialog-actions');
+    const cancel = el('button', 'ds-btn ds-btn--md ds-btn-ghost', 'Vazgeç');
+    const accept = el('button', `ds-btn ds-btn--md ${danger ? 'ds-btn-danger' : 'ds-btn-primary'}`, action);
+    cancel.type = accept.type = 'button';
+    cancel.dataset.dialogCancel = '';
+    accept.dataset.dialogConfirm = '';
+    cancel.addEventListener('click', () => dialog.close());
+    accept.addEventListener('click', () => dialog.close('confirm'));
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'confirm');
+    });
+    buttons.append(cancel, accept);
+    dialog.append(message, buttons);
+    document.body.append(dialog);
+    dialog.showModal(); // the first button (Vazgeç) gets the focus
+  });
+}

@@ -43,7 +43,7 @@ Platform tek bir uygulamadır: sunucu (ASP.NET Core) ve arayüz (HTML/JS/CSS) bi
 Adresler:
 
 - Uygulama: <http://localhost:5041> (HTTPS profili: <https://localhost:7029>)
-- Giriş sayfası: <http://localhost:5041/login> · Geçici panel: <http://localhost:5041/dashboard>
+- Giriş sayfası: <http://localhost:5041/login> · Hesap: <http://localhost:5041/hesap>
 - Canlılık: <http://localhost:5041/health/live>
 - Hazırlık (veritabanı dahil): <http://localhost:5041/health/ready>
 
@@ -53,7 +53,7 @@ Adresler:
 
 | Dosya | Açıklama |
 |---|---|
-| `src/SchoolPlatform/Pages/` | Erişim kuralı olan sayfalar (`login.html`, `dashboard.html`); sunucu uç noktalarıyla sunulur |
+| `src/SchoolPlatform/Pages/` | Erişim kuralı olan sayfalar (`login.html`, `account-home.html`); sunucu uç noktalarıyla sunulur |
 | `src/SchoolPlatform/wwwroot/` | Tarayıcıya doğrudan sunulan HTML ve JS dosyaları (kaynak, git'te) |
 | `src/SchoolPlatform/Styles/app.css` | Tailwind giriş dosyası (kaynak, git'te) |
 | `src/SchoolPlatform/wwwroot/css/app.css` | **Üretilen** CSS (git'e eklenmez) |

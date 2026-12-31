@@ -86,7 +86,7 @@ public interface ISessionSchoolStore
     Task SetActiveSchoolAsync(string sessionId, Guid? okulId);
 }
 
-/// <summary>Decides where a freshly signed-in user goes (school dashboard, school selection, …).</summary>
+/// <summary>Decides where a freshly signed-in user goes (account portal or a safe return URL).</summary>
 public interface IPostLoginNavigator
 {
     Task<string> ResolveAsync(Guid userId, string sessionId, bool isPlatformAdmin, string? returnUrl);

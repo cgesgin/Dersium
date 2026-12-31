@@ -87,8 +87,8 @@ function renderIndicator(step) {
     else item.removeAttribute('aria-current');
   });
   document.querySelectorAll('[data-bar]').forEach((bar) => {
-    if (Number(bar.dataset.bar) <= step) bar.setAttribute('data-on', '');
-    else bar.removeAttribute('data-on');
+    const number = Number(bar.dataset.bar);
+    bar.dataset.on = number < step ? 'done' : number === step ? 'current' : '';
   });
   document.getElementById('step-mobile-text').textContent = `Adım ${step} / 4 · ${STEP_NAMES[step]}`;
 }

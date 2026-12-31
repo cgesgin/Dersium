@@ -50,6 +50,71 @@ public sealed class SiteUiTests(UiServer ui)
         await page.Context.CloseAsync();
     }
 
+    /// <summary>Every text uses a size of the type scale (docs/12). The logo, the watermark and the code box are outside it.</summary>
+    [Theory]
+    [InlineData(1440, new[] { 13, 15, 16, 20, 24, 32, 40, 64 })]
+    [InlineData(390, new[] { 13, 15, 16, 18, 22, 28, 30, 42 })]
+    public async Task Text_uses_only_the_type_scale(int width, int[] scale)
+    {
+        var page = await ui.NewPageAsync(width: width, height: 844);
+        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/invite" })
+        {
+            await page.GotoAsync(path);
+            var others = await page.EvaluateAsync<string[]>(
+                """
+                scale => [...document.querySelectorAll('body *')]
+                  .filter(e => !e.closest('.ds-wordmark, .ds-cta-mark, .ds-code-input, script') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+                  .filter(e => !scale.includes(parseFloat(getComputedStyle(e).fontSize)))
+                  .map(e => `${e.tagName}.${e.className} ${getComputedStyle(e).fontSize}`)
+                """, scale);
+            Assert.True(others.Length == 0, $"{path}: {string.Join(", ", others)}");
+        }
+
+        await page.Context.CloseAsync();
+    }
+
+    [Fact]
+    public async Task Standalone_controls_are_at_least_44px_high_on_a_phone()
+    {
+        var page = await ui.NewPageAsync(width: 390, height: 844);
+        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply" })
+        {
+            await page.GotoAsync(path);
+            // Links inside a sentence are exempt.
+            var small = await page.EvaluateAsync<string[]>("""
+                () => [...document.querySelectorAll('a, button, summary, select, input:not([type=checkbox])')]
+                  .filter((e) => e.getClientRects().length && !e.closest('.ds-contact-note'))
+                  .filter((e) => Math.round(e.getBoundingClientRect().height) < 44)
+                  .map((e) => `${e.textContent.trim()}: ${Math.round(e.getBoundingClientRect().height)}px`)
+                """);
+            Assert.True(small.Length == 0, $"{path}: {string.Join("; ", small)}");
+        }
+
+        await page.Context.CloseAsync();
+    }
+
+    [Theory]
+    [InlineData(1440, true)]
+    [InlineData(1100, true)]
+    [InlineData(1024, false)]
+    public async Task Sign_in_panel_stays_beside_the_form_or_is_hidden(int width, bool visible)
+    {
+        var page = await ui.NewPageAsync(width: width, height: 900);
+        await page.GotoAsync("/login");
+
+        var panel = page.Locator(".ds-panel");
+        await Assertions.Expect(panel).ToBeVisibleAsync(new() { Visible = visible });
+        if (visible)
+        {
+            var form = await page.Locator(".ds-formside").BoundingBoxAsync();
+            var box = await panel.BoundingBoxAsync();
+            Assert.True(box!.X >= form!.X + form.Width, "Bilgi paneli formun yanında değil.");
+        }
+
+        Assert.False(await OverflowsAsync(page));
+        await page.Context.CloseAsync();
+    }
+
     [Fact]
     public async Task Desktop_shows_links_and_hides_the_menu_button()
     {

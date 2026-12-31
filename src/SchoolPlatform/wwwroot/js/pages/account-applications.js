@@ -1,8 +1,7 @@
 // "Başvurularım": the signed-in user's own school applications.
-import { initAccountPage, load } from '../lib/account.js';
+import { initAccountPage, load, scrollToSection } from '../lib/account.js';
 import { applicationRow, isOngoing, stageOf, stepState } from '../lib/account-rows.js';
 import { createPager } from '../lib/pager.js';
-import { updateTab } from '../lib/tabs.js';
 import { el } from '../lib/ui.js';
 
 const STEPS = ['Başvuru alındı', 'İnceleniyor', 'Okulun açılması', 'Kurulum'];
@@ -39,6 +38,6 @@ if (applications) {
   byId('ongoing-empty').hidden = ongoing.length > 0;
   showPast(past.map(applicationRow));
   byId('past-empty').hidden = past.length > 0;
-  updateTab('devam-eden', { label: ongoing.length ? `Devam eden (${ongoing.length})` : 'Devam eden' });
 }
 if (profile) byId('unverified-note').hidden = profile.emailVerified;
+scrollToSection();

@@ -90,7 +90,7 @@ app.UseSecurityHeaders();
 app.UseStatusCodePages();
 
 // Public frontend assets (HTML, JS, generated Tailwind CSS) are served from wwwroot.
-// Pages with access rules (e.g. /dashboard) are served by module endpoints instead.
+// Pages with access rules (e.g. /hesap) are served by module endpoints instead.
 app.UseStaticFiles();
 
 app.UseAuthentication();
