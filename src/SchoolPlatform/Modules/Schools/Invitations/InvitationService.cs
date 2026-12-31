@@ -279,7 +279,7 @@ internal sealed partial class InvitationService(
 
         if (!termsAccepted)
         {
-            errors["termsAccepted"] = ["Devam etmek için Kullanım Koşulları’nı ve KVKK Aydınlatma Metni’ni kabul edin."];
+            errors["termsAccepted"] = ["Devam etmek için Kullanım Koşulları’nı kabul edin ve KVKK Aydınlatma Metni’ni okuduğunuzu işaretleyin."];
         }
 
         if (errors.Count > 0)

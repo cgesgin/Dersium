@@ -16,9 +16,6 @@ public sealed class ProductionReadinessTests : IDisposable
     [InlineData("AllowedHosts", "")]
     [InlineData("App:PublicBaseUrl", "")]
     [InlineData("App:PublicBaseUrl", "http://dersium.test")]
-    [InlineData("App:KvkkUrl", "")]
-    [InlineData("App:TermsUrl", "kosullar.html")]
-    [InlineData("App:SupportUrl", "")]
     [InlineData("Security:RequireSecureCookies", "false")]
     [InlineData("Authentication:RequirePlatformAdminTwoFactor", "false")]
     [InlineData("Security:DataProtectionKeysPath", "")]
@@ -56,6 +53,19 @@ public sealed class ProductionReadinessTests : IDisposable
             ProductionReadiness.FindCommandProblems(empty).Select(p => p.Split(' ')[0]));
     }
 
+    [Theory]
+    [InlineData("<mark class=\"ds-fill\">[Tarih]</mark>")]
+    [InlineData("<span data-draft>Taslak</span>")]
+    public void Unfinished_legal_page_is_named(string mark)
+    {
+        var legal = Directory.CreateDirectory(Path.Combine(keys, "Pages", "legal")).FullName;
+        File.WriteAllText(Path.Combine(legal, "destek.html"), "<p>Tamam</p>");
+        Assert.Empty(ProductionReadiness.FindUnfinishedPages(keys));
+
+        File.WriteAllText(Path.Combine(legal, "kvkk.html"), mark);
+        Assert.StartsWith("Pages/legal/kvkk.html", Assert.Single(ProductionReadiness.FindUnfinishedPages(keys)), StringComparison.Ordinal);
+    }
+
     public void Dispose() => Directory.Delete(keys, recursive: true);
 
     private IConfiguration Configuration(params (string Key, string Value)[] overrides)
@@ -78,9 +88,6 @@ internal static class DeploymentSettings
         ["ConnectionStrings:PlatformDatabase"] = connectionString,
         ["AllowedHosts"] = "dersium.test",
         ["App:PublicBaseUrl"] = "https://dersium.test",
-        ["App:KvkkUrl"] = "https://dersium.test/belgeler/kvkk",
-        ["App:TermsUrl"] = "https://dersium.test/belgeler/kosullar",
-        ["App:SupportUrl"] = "https://destek.dersium.test",
         ["Security:RequireSecureCookies"] = "true",
         ["Security:DataProtectionKeysPath"] = keysPath,
         ["Email:Provider"] = "Smtp",

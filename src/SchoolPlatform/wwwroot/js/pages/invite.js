@@ -167,7 +167,7 @@ passwordForm.addEventListener('submit', async (event) => {
   else if (!/\p{L}/u.test(password) || !/\d/.test(password)) errors.password = 'Şifre en az bir harf ve bir rakam içermelidir.';
   if (!passwordConfirm) errors.passwordConfirm = 'Şifreyi tekrar girin.';
   else if (passwordConfirm !== password) errors.passwordConfirm = 'Şifreler eşleşmiyor.';
-  if (!termsAccepted) errors.termsAccepted = 'Devam etmek için Kullanım Koşulları’nı ve KVKK Aydınlatma Metni’ni kabul edin.';
+  if (!termsAccepted) errors.termsAccepted = 'Devam etmek için Kullanım Koşulları’nı kabul edin ve KVKK Aydınlatma Metni’ni okuduğunuzu işaretleyin.';
   if (showFieldErrors(passwordForm, errors)) return;
 
   setBusy(submit, true, 'Hesap oluşturuluyor…');

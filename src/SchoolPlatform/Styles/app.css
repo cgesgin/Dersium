@@ -824,3 +824,62 @@
     .ds-gate-actions .ds-btn { flex: 1; padding: 0 12px; }
   }
 }
+
+/* ---------- uzun metin sayfaları (KVKK, koşullar, çerez, destek) ---------- */
+@layer components {
+  .ds-doc-hero { position: relative; overflow: hidden; display: grid; place-items: center; padding: 88px 20px 72px; border-bottom: 1px solid var(--line); }
+  .ds-doc-hero .ds-gate-content { max-width: 800px; }
+  .ds-doc-hero .ds-gate-actions { margin: 8px 0 0; }
+  .ds-doc-word { font-size: clamp(130px, 30vw, 480px); }
+  .ds-doc-word--long { font-size: clamp(80px, 21vw, 340px); }
+  .ds-doc-meta { margin: 0; font-size: var(--t-ui); line-height: 1.6; color: var(--muted); }
+  .ds-doc h2 { margin: 0 0 12px; font-size: var(--t-h3); line-height: 1.25; font-family: var(--font-head); font-weight: 600; letter-spacing: -0.015em; color: var(--text); }
+  .ds-doc-brief { box-sizing: border-box; max-width: 1056px; margin: 48px auto 0; padding: 28px 32px; border-radius: 16px; background: var(--surf); }
+  .ds-doc-brief ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; margin: 0; padding-left: 20px; list-style: disc; font-size: var(--t-body); line-height: 1.5; color: var(--soft); }
+  .ds-doc-body { max-width: 1056px; margin: 0 auto; padding: 48px 0 96px; display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 64px; }
+  .ds-doc-toc details { position: sticky; top: 104px; max-height: calc(100vh - 128px); overflow: auto; }
+  .ds-doc-toc summary { display: flex; align-items: center; min-height: 44px; font-size: var(--t-body); font-weight: 500; color: var(--text); cursor: pointer; }
+  .ds-doc-toc ol { margin: 0; padding: 0; list-style: none; }
+  .ds-doc-toc a { display: block; padding: 8px 0; font-size: var(--t-ui); line-height: 1.4; color: var(--muted); text-decoration: none; }
+  .ds-doc-toc a:hover { color: var(--text); }
+  .ds-doc section { scroll-margin-top: 104px; }
+  .ds-doc section + section { margin-top: 48px; }
+  .ds-doc article p { margin: 0 0 14px; font-size: var(--t-body); line-height: 1.7; color: var(--soft); }
+  .ds-doc article ul { max-width: 65ch; margin: 0 0 14px; padding-left: 22px; list-style: disc; font-size: var(--t-body); line-height: 1.6; color: var(--soft); }
+  .ds-doc article li { margin: 6px 0; }
+  .ds-doc article strong { font-weight: 500; color: var(--text); }
+  .ds-doc article a { text-decoration: underline; text-underline-offset: 3px; }
+  .ds-doc-table { margin: 16px 0 20px; border: 1px solid var(--line2); border-radius: 12px; overflow-x: auto; }
+  .ds-doc-table table { width: 100%; border-collapse: collapse; font-size: var(--t-ui); line-height: 1.5; text-align: left; }
+  .ds-doc-table th, .ds-doc-table td { padding: 12px 16px; vertical-align: top; }
+  .ds-doc-table thead th { font-weight: 500; color: var(--muted); background: var(--surf); }
+  .ds-doc-table tbody tr { border-top: 1px solid var(--line); }
+  .ds-doc-table tbody th { width: 34%; font-weight: 500; color: var(--text); }
+  .ds-doc-table td { color: var(--soft); }
+  .ds-fill { padding: 0 5px; border-radius: 4px; background: var(--surf2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line2); }
+}
+@media (max-width: 1120px) {
+  @layer components {
+    .ds-doc-brief { margin-inline: 20px; }
+    .ds-doc-body { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-inline: 20px; }
+    .ds-doc-toc details { position: static; max-height: none; border-block: 1px solid var(--line); }
+    .ds-doc-toc a { display: flex; align-items: center; min-height: 44px; box-sizing: border-box; }
+  }
+}
+@media (max-width: 600px) {
+  @layer components {
+    .ds-doc-hero { padding: 72px 20px 48px; }
+    .ds-doc-word { top: 24px; transform: translateX(-50%); font-size: 30vw; }
+    .ds-doc-word--long { font-size: 22vw; }
+    .ds-doc-brief { padding: 20px; }
+    .ds-doc-brief ul { grid-template-columns: minmax(0, 1fr); }
+    .ds-doc-table thead { display: none; }
+    .ds-doc-table tr, .ds-doc-table th, .ds-doc-table td { display: block; }
+    .ds-doc-table tbody th { width: auto; padding-bottom: 0; }
+    .ds-doc-table td { padding-top: 4px; }
+  }
+}
+@media print {
+  .ds-nav, .ds-site-footer, .ds-doc-toc, .ds-doc .ds-gate-actions, .ds-doc-word { display: none !important; }
+  .ds-doc-body { display: block; }
+}

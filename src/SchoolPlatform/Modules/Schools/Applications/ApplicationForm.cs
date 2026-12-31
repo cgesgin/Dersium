@@ -116,7 +116,7 @@ internal static partial class ApplicationValidator
 
         if (step >= ReviewStep && !form.KvkkAccepted)
         {
-            errors["kvkkAccepted"] = ["Devam etmek için KVKK Aydınlatma Metni’ni onaylayın."];
+            errors["kvkkAccepted"] = ["Devam etmek için KVKK Aydınlatma Metni’ni okuduğunuzu işaretleyin."];
         }
 
         return errors;

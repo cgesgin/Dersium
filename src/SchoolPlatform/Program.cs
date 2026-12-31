@@ -57,7 +57,7 @@ if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"
 {
     var problems = isUserAdminCommand
         ? ProductionReadiness.FindCommandProblems(app.Configuration)
-        : ProductionReadiness.FindProblems(app.Configuration);
+        : [.. ProductionReadiness.FindProblems(app.Configuration), .. ProductionReadiness.FindUnfinishedPages(app.Environment.ContentRootPath)];
     if (problems.Count > 0)
     {
         // Written directly: the process ends before a buffered log would be flushed.
@@ -101,7 +101,6 @@ app.UseRateLimiter();
 
 app.MapPlatformHealthChecks();
 app.MapCsrfTokenEndpoint();
-app.MapLegalLinks();
 app.MapModuleEndpoints();
 
 if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString(DatabaseOptions.ConnectionStringName)))

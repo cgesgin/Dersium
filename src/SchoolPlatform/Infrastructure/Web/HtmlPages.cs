@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using Microsoft.Extensions.Options;
 
 namespace SchoolPlatform.Infrastructure.Web;
 
@@ -57,26 +56,4 @@ public static partial class HtmlPages
 
     [GeneratedRegex(@"<!--#slot (?<name>[a-z][a-z0-9-]*) -->", RegexOptions.CultureInvariant)]
     private static partial Regex SlotPattern();
-
-    /// <summary>
-    /// Footer / consent links (KVKK, Koşullar, Destek) point to externally hosted documents
-    /// configured in App:KvkkUrl, App:TermsUrl, App:CookiePolicyUrl and App:SupportUrl.
-    /// </summary>
-    public static IEndpointRouteBuilder MapLegalLinks(this IEndpointRouteBuilder endpoints)
-    {
-        endpoints.MapGet("/kvkk", (IOptions<AppOptions> app) => External(app.Value.KvkkUrl)).AllowAnonymous().ExcludeFromDescription();
-        endpoints.MapGet("/kosullar", (IOptions<AppOptions> app) => External(app.Value.TermsUrl)).AllowAnonymous().ExcludeFromDescription();
-        endpoints.MapGet("/cerez", (IOptions<AppOptions> app) => External(app.Value.CookiePolicyUrl)).AllowAnonymous().ExcludeFromDescription();
-        endpoints.MapGet("/destek", (IOptions<AppOptions> app) => External(app.Value.SupportUrl)).AllowAnonymous().ExcludeFromDescription();
-        return endpoints;
-    }
-
-    /// <summary>True when <paramref name="url"/> is an absolute http(s) address (a legal link can be shown).</summary>
-    public static bool IsExternalLink(string? url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
-
-    private static IResult External(string url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
-            ? Results.Redirect(uri.ToString())
-            : Results.NotFound();
 }

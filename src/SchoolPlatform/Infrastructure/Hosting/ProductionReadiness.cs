@@ -25,9 +25,6 @@ internal static class ProductionReadiness
         Require(isPublicAddressValid, "App:PublicBaseUrl must be the public https:// address; emailed links are built from it.");
         Require(AllowsOnlyNamedHosts(configuration["AllowedHosts"], isPublicAddressValid ? publicAddress!.Host : null),
             "AllowedHosts must list the public host name(s) of App:PublicBaseUrl, not \"*\".");
-        Require(IsHttps(app.KvkkUrl, out _), "App:KvkkUrl must be an https:// address; the forms ask for consent to this text.");
-        Require(IsHttps(app.TermsUrl, out _), "App:TermsUrl must be an https:// address; new accounts accept these terms.");
-        Require(IsHttps(app.SupportUrl, out _), "App:SupportUrl must be an https:// address; every page links to it.");
         Require(security.RequireSecureCookies, "Security:RequireSecureCookies must stay true.");
         Require(configuration.GetValue("Authentication:RequirePlatformAdminTwoFactor", true),
             "Authentication:RequirePlatformAdminTwoFactor must stay true; administrators can reach every school.");
@@ -42,6 +39,20 @@ internal static class ProductionReadiness
                 problems.Add(problem);
             }
         }
+    }
+
+    /// <summary>
+    /// Legal pages that still have a blank to fill in (<c>ds-fill</c>) or the draft mark (<c>data-draft</c>).
+    /// People accept these texts, so an unfinished one must not go live.
+    /// </summary>
+    public static IReadOnlyList<string> FindUnfinishedPages(string contentRootPath)
+    {
+        var folder = Path.Combine(contentRootPath, "Pages", "legal");
+        return [.. Directory.EnumerateFiles(folder, "*.html")
+            .Where(file => File.ReadAllText(file) is var html
+                           && (html.Contains("ds-fill", StringComparison.Ordinal) || html.Contains("data-draft", StringComparison.Ordinal)))
+            .Select(file => $"Pages/legal/{Path.GetFileName(file)} is a draft; fill in the marked blanks and remove the draft mark.")
+            .Order(StringComparer.Ordinal)];
     }
 
     /// <summary>

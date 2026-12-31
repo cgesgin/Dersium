@@ -16,23 +16,26 @@ internal static class SiteEndpoints
 
     public static void Map(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/", (HttpContext context, IOptions<AppOptions> app) =>
-            HtmlPages.RenderAsync(context, "home.html", CommonSlots(app.Value)))
-            .AllowAnonymous().ExcludeFromDescription();
-
-        endpoints.MapGet("/ozellikler", (HttpContext context, IOptions<AppOptions> app) =>
-            HtmlPages.RenderAsync(context, "features.html", CommonSlots(app.Value)))
-            .AllowAnonymous().ExcludeFromDescription();
-
-        endpoints.MapGet("/iletisim", (HttpContext context, IOptions<AppOptions> app, IOptions<SiteOptions> site) =>
+        foreach (var (path, file) in new[]
         {
-            var slots = CommonSlots(app.Value);
-            slots["contact-info"] = ContactInfo(site.Value.Contact);
-            slots["kvkk-consent"] = HtmlPages.IsExternalLink(app.Value.KvkkUrl)
-                ? "<a href=\"/kvkk\" target=\"_blank\" rel=\"noopener\">KVKK Aydınlatma Metni</a>’ni okudum ve kabul ediyorum."
-                : "KVKK Aydınlatma Metni’ni okudum ve kabul ediyorum.";
-            return HtmlPages.RenderAsync(context, "contact.html", slots);
-        }).AllowAnonymous().ExcludeFromDescription();
+            ("/", "home.html"),
+            ("/ozellikler", "features.html"),
+            ("/kvkk", "legal/kvkk.html"),
+            ("/kosullar", "legal/kosullar.html"),
+            ("/cerez", "legal/cerez.html"),
+            ("/destek", "legal/destek.html"),
+        })
+        {
+            endpoints.MapGet(path, Task<IResult> (HttpContext context) => HtmlPages.RenderAsync(context, file))
+                .AllowAnonymous().ExcludeFromDescription();
+        }
+
+        endpoints.MapGet("/iletisim", (HttpContext context, IOptions<SiteOptions> site) =>
+            HtmlPages.RenderAsync(context, "contact.html", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["contact-info"] = ContactInfo(site.Value.Contact),
+            }))
+            .AllowAnonymous().ExcludeFromDescription();
 
         var api = endpoints.MapGroup("/api/site").NoStore();
 
@@ -53,30 +56,6 @@ internal static class SiteEndpoints
                 _ => ApiResults.Validation(outcome.Errors!),
             };
         }).AllowAnonymous().RequireAntiforgeryToken().RequireRateLimiting(SecurityServiceCollectionExtensions.PublicFormRateLimitPolicy);
-    }
-
-    /// <summary>Slots used by every public page (footer legal links).</summary>
-    private static Dictionary<string, string> CommonSlots(AppOptions app)
-    {
-        var legal = new StringBuilder();
-        AppendLink(legal, app.KvkkUrl, "/kvkk", "KVKK Aydınlatma Metni");
-        AppendLink(legal, app.TermsUrl, "/kosullar", "Kullanım Koşulları");
-        AppendLink(legal, app.CookiePolicyUrl, "/cerez", "Çerez Politikası");
-
-        return new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["footer-legal"] = legal.Length == 0
-                ? string.Empty
-                : $"<div class=\"ds-footer-col\"><h2>Yasal</h2><ul>{legal}</ul></div>",
-        };
-    }
-
-    private static void AppendLink(StringBuilder html, string url, string path, string label)
-    {
-        if (HtmlPages.IsExternalLink(url))
-        {
-            html.Append("<li><a href=\"").Append(path).Append("\">").Append(label).Append("</a></li>");
-        }
     }
 
     /// <summary>The contact rows (E-posta, Telefon, Adres, Çalışma saatleri); empty values are left out.</summary>

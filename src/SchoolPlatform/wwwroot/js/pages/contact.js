@@ -39,7 +39,7 @@ function validate(v) {
   if (!v.topic) errors.topic = 'Bir konu seçin.';
   if (v.message.length === 0) errors.message = 'Mesajınızı yazın.';
   else if (v.message.length < 10) errors.message = 'En az 10 karakter girin.';
-  if (!v.kvkkAccepted) errors.kvkkAccepted = 'Devam etmek için KVKK Aydınlatma Metni’ni onaylayın.';
+  if (!v.kvkkAccepted) errors.kvkkAccepted = 'Devam etmek için KVKK Aydınlatma Metni’ni okuduğunuzu işaretleyin.';
   return errors;
 }
 

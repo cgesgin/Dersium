@@ -1,4 +1,4 @@
-// Error pages (and other centred single-purpose pages): back, retry, countdown and copy.
+// Error pages and legal pages: back, print, retry, countdown and copy.
 import { wireLogout } from '../lib/ui.js';
 
 wireLogout();
@@ -9,6 +9,11 @@ document.querySelectorAll('[data-back]').forEach((link) => link.addEventListener
   event.preventDefault();
   window.history.back();
 }));
+
+document.querySelectorAll('[data-print]').forEach((button) => button.addEventListener('click', () => window.print()));
+
+// The table of contents starts closed where it would push the text down.
+if (window.matchMedia('(max-width: 1120px)').matches) document.querySelector('.ds-doc-toc details')?.removeAttribute('open');
 
 // A plain GET of the same address: reload() could send a form again.
 const retry = () => window.location.replace(window.location.href);

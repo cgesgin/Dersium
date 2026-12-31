@@ -41,7 +41,7 @@ public sealed class SiteUiTests(UiServer ui)
     public async Task Public_pages_have_no_horizontal_overflow(int width)
     {
         var page = await ui.NewPageAsync(width: width, height: 900);
-        foreach (var path in new[] { "/", "/ozellikler", "/iletisim" })
+        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/kvkk", "/kosullar", "/cerez", "/destek" })
         {
             await page.GotoAsync(path);
             Assert.False(await OverflowsAsync(page), $"{path} @ {width}px taşıyor.");
@@ -57,7 +57,7 @@ public sealed class SiteUiTests(UiServer ui)
     public async Task Text_uses_only_the_type_scale(int width, int[] scale)
     {
         var page = await ui.NewPageAsync(width: width, height: 844);
-        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/invite", "/olmayan-sayfa" })
+        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/invite", "/olmayan-sayfa", "/kvkk", "/kosullar", "/cerez", "/destek" })
         {
             await page.GotoAsync(path);
             var others = await page.EvaluateAsync<string[]>(
@@ -77,13 +77,13 @@ public sealed class SiteUiTests(UiServer ui)
     public async Task Standalone_controls_are_at_least_44px_high_on_a_phone()
     {
         var page = await ui.NewPageAsync(width: 390, height: 844);
-        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply" })
+        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/kvkk", "/kosullar", "/cerez", "/destek" })
         {
             await page.GotoAsync(path);
             // Links inside a sentence are exempt.
             var small = await page.EvaluateAsync<string[]>("""
                 () => [...document.querySelectorAll('a, button, summary, select, input:not([type=checkbox])')]
-                  .filter((e) => e.getClientRects().length && !e.closest('.ds-contact-note'))
+                  .filter((e) => e.getClientRects().length && !e.closest('.ds-contact-note, .ds-check, .ds-doc article'))
                   .filter((e) => Math.round(e.getBoundingClientRect().height) < 44)
                   .map((e) => `${e.textContent.trim()}: ${Math.round(e.getBoundingClientRect().height)}px`)
                 """);

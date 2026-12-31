@@ -20,8 +20,6 @@ Ayarları ortam değişkeniyle, bir gizli anahtar deposuyla ya da uygulama klas�
 | `ConnectionStrings__PlatformDatabase` | SQL Server bağlantı dizesi |
 | `AllowedHosts` | `App__PublicBaseUrl` içindeki alan adı; birden çoksa `;` ile ayrılır. `*` kabul edilmez |
 | `App__PublicBaseUrl` | Sitenin `https://` adresi. E-postalardaki bağlantılar buradan üretilir |
-| `App__KvkkUrl`, `App__TermsUrl`, `App__SupportUrl` | Yayımlanmış sayfaların `https://` adresleri |
-| `App__CookiePolicyUrl` | İsteğe bağlı |
 | `Security__DataProtectionKeysPath` | Uygulama klasörünün dışında, mutlak yol |
 | `Email__Provider` | `Smtp` |
 | `Email__FromAddress` | Resend’de doğrulanmış alan adından bir adres |
@@ -30,6 +28,16 @@ Ayarları ortam değişkeniyle, bir gizli anahtar deposuyla ya da uygulama klas�
 | `ReverseProxy__KnownProxies__0` | HTTPS'i sonlandıran vekil sunucunun IP adresi (bkz. 10.4) |
 
 `Security:RequireSecureCookies` ve `Email:Smtp:EnableSsl` varsayılan olarak `true`'dur ve öyle kalmalıdır.
+
+### Yasal metinler
+
+`src/SchoolPlatform/Pages/legal` içindeki KVKK, koşullar ve çerez metinleri taslaktır. Yayından önce:
+
+1. `<mark class="ds-fill">[…]</mark>` ile işaretli yerleri gerçek bilgiyle değiştirin.
+2. Metinleri hukukçuya onaylatın, yürürlük tarihini yazın.
+3. `<span data-draft>Taslak</span>` işaretini kaldırın.
+
+İşaretlerden biri kalırsa uygulama başlamaz ve dosyanın adını yazar.
 
 ## 10.3 Data Protection anahtarları
 

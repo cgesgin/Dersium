@@ -13,6 +13,7 @@ namespace SchoolPlatform.Tests.Deployment;
 public sealed class ProductionProcessTests(PlatformApiFactory factory) : IDisposable
 {
     private readonly string keys = Directory.CreateTempSubdirectory("dersium-keys-").FullName;
+    private readonly string site = Directory.CreateTempSubdirectory("dersium-site-").FullName;
 
     [Theory]
     [InlineData("Production")]
@@ -25,7 +26,7 @@ public sealed class ProductionProcessTests(PlatformApiFactory factory) : IDispos
         Assert.Equal(1, app.ExitCode);
         Assert.Contains("ConnectionStrings:PlatformDatabase", app.Output, StringComparison.Ordinal);
         Assert.Contains("Security:DataProtectionKeysPath", app.Output, StringComparison.Ordinal);
-        Assert.Contains("App:KvkkUrl", app.Output, StringComparison.Ordinal);
+        Assert.Contains("App:PublicBaseUrl", app.Output, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -56,7 +57,8 @@ public sealed class ProductionProcessTests(PlatformApiFactory factory) : IDispos
         client.DefaultRequestHeaders.Add("X-Forwarded-For", "198.51.100.1");
         using var browser = new TestBrowser(client);
 
-        using (var first = Start(settings, []))
+        var finished = FinishedSite();
+        using (var first = Start(settings, [], contentRoot: finished))
         {
             await first.ReadyAsync(client);
             await browser.SignInAsync(user.UserName);
@@ -66,7 +68,7 @@ public sealed class ProductionProcessTests(PlatformApiFactory factory) : IDispos
             Assert.True(home.Headers.Contains("Strict-Transport-Security"));
         }
 
-        using var second = Start(settings, []);
+        using var second = Start(settings, [], contentRoot: finished);
         await second.ReadyAsync(client);
         using var again = await browser.GetAsync("/hesap");
         Assert.Equal(HttpStatusCode.OK, again.StatusCode);
@@ -106,10 +108,31 @@ public sealed class ProductionProcessTests(PlatformApiFactory factory) : IDispos
         Assert.Contains("no such user", app.Output, StringComparison.Ordinal);
     }
 
-    public void Dispose() => Directory.Delete(keys, recursive: true);
+    public void Dispose()
+    {
+        Directory.Delete(keys, recursive: true);
+        Directory.Delete(site, recursive: true);
+    }
 
-    private AppProcess Start(Dictionary<string, string?> settings, string[] arguments, string environment = "Production") =>
-        new(factory.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath, settings, arguments, environment);
+    /// <summary>The application's files with the legal texts completed, as on a real server.</summary>
+    private string FinishedSite()
+    {
+        var source = factory.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
+        File.Copy(Path.Combine(source, "appsettings.json"), Path.Combine(site, "appsettings.json"));
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(source, "Pages"), "*.html", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(site, Path.GetRelativePath(source, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.WriteAllText(target, File.ReadAllText(file)
+                .Replace("ds-fill", string.Empty, StringComparison.Ordinal)
+                .Replace("data-draft", string.Empty, StringComparison.Ordinal));
+        }
+
+        return site;
+    }
+
+    private AppProcess Start(Dictionary<string, string?> settings, string[] arguments, string environment = "Production", string? contentRoot = null) =>
+        new(contentRoot ?? factory.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath, settings, arguments, environment);
 
     private static int FreePort()
     {

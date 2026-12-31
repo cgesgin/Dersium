@@ -1,9 +1,10 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using SchoolPlatform.Tests.Infrastructure;
 
 namespace SchoolPlatform.Tests.Site;
 
-public sealed class SitePageTests(PlatformApiFactory factory)
+public sealed partial class SitePageTests(PlatformApiFactory factory)
 {
     [Theory]
     [InlineData("/", "Okulunuzun tüm işleri tek yerde.")]
@@ -64,28 +65,49 @@ public sealed class SitePageTests(PlatformApiFactory factory)
         Assert.DoesNotContain("<dt>E-posta</dt>", html, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task Legal_links_are_shown_only_when_their_address_is_configured()
+    [Theory]
+    [InlineData("/kvkk", "KVKK Aydınlatma Metni")]
+    [InlineData("/kosullar", "Kullanım Koşulları")]
+    [InlineData("/cerez", "Çerez Politikası")]
+    [InlineData("/destek", "Destek")]
+    public async Task Legal_and_support_pages_are_open_to_everyone(string path, string title)
     {
-        using var plain = factory.CreateBrowser();
-        var withoutLinks = await (await plain.GetAsync("/")).Content.ReadAsStringAsync();
+        using var browser = factory.CreateBrowser();
+        using var response = await browser.GetAsync(path);
+        var html = await response.Content.ReadAsStringAsync();
 
-        await using var custom = factory.WithWebHostBuilder(builder =>
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains($"<h1 class=\"ds-gate-title\">{title}</h1>", html, StringComparison.Ordinal);
+        Assert.Contains("data-back", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<!--#", html, StringComparison.Ordinal);
+    }
+
+    /// <summary>No public page may lead to a missing page or a missing section.</summary>
+    [Fact]
+    public async Task Every_internal_link_on_public_pages_works()
+    {
+        using var browser = factory.CreateBrowser();
+        var pages = new Dictionary<string, string>(StringComparer.Ordinal);
+        var links = new List<(string From, string To)>();
+        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/kvkk", "/kosullar", "/cerez", "/destek", "/login", "/forgot-password", "/reset-password", "/apply", "/invite" })
         {
-            builder.UseSetting("App:KvkkUrl", "https://dersium.test/kvkk.pdf");
-            builder.UseSetting("App:CookiePolicyUrl", "https://dersium.test/cerez.pdf");
-        });
-        using var browser = new TestBrowser(custom);
-        var withLinks = await (await browser.GetAsync("/")).Content.ReadAsStringAsync();
-        using var cookieLink = await browser.GetAsync("/cerez");
+            pages[path] = await (await browser.GetAsync(path)).Content.ReadAsStringAsync();
+            links.AddRange(LinkPattern().Matches(pages[path]).Select(m => (path, m.Groups[1].Value)));
+        }
 
-        Assert.DoesNotContain("<h2>Yasal</h2>", withoutLinks, StringComparison.Ordinal);
-        Assert.Contains("<h2>Yasal</h2>", withLinks, StringComparison.Ordinal);
-        Assert.Contains("<a href=\"/kvkk\">KVKK Aydınlatma Metni</a>", withLinks, StringComparison.Ordinal);
-        Assert.Contains("<a href=\"/cerez\">Çerez Politikası</a>", withLinks, StringComparison.Ordinal);
-        Assert.DoesNotContain("Kullanım Koşulları", withLinks, StringComparison.Ordinal);
-        Assert.Equal(HttpStatusCode.Redirect, cookieLink.StatusCode);
-        Assert.Equal("https://dersium.test/cerez.pdf", cookieLink.Headers.Location?.ToString());
+        foreach (var (from, to) in links.Distinct())
+        {
+            var parts = to.Split('#');
+            var target = parts[0].Length == 0 ? from : parts[0];
+            if (!pages.TryGetValue(target, out var html))
+            {
+                using var response = await browser.GetAsync(target);
+                Assert.True((int)response.StatusCode < 400, $"{from} -> {to}: {(int)response.StatusCode}");
+                pages[target] = html = await response.Content.ReadAsStringAsync();
+            }
+
+            Assert.True(parts.Length == 1 || html.Contains($"id=\"{parts[1]}\"", StringComparison.Ordinal), $"{from} -> {to}: bölüm yok");
+        }
     }
 
     [Fact]
@@ -99,4 +121,7 @@ public sealed class SitePageTests(PlatformApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, index.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, script.StatusCode);
     }
+
+    [GeneratedRegex("href=\"([/#][^\"]*)\"", RegexOptions.CultureInvariant)]
+    private static partial Regex LinkPattern();
 }

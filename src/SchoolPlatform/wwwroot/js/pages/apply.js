@@ -214,7 +214,7 @@ document.querySelectorAll('[data-step-form]').forEach((form) => {
 
     // Step 4: submit the application.
     if (!document.getElementById('kvkkAccepted').checked) {
-      showFieldErrors(form, { kvkkAccepted: 'Devam etmek için KVKK Aydınlatma Metni’ni onaylayın.' });
+      showFieldErrors(form, { kvkkAccepted: 'Devam etmek için KVKK Aydınlatma Metni’ni okuduğunuzu işaretleyin.' });
       return;
     }
     setBusy(submit, true, 'Gönderiliyor…');

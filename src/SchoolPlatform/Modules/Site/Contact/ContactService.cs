@@ -77,7 +77,7 @@ internal sealed partial class ContactService(
 
         if (!form.KvkkAccepted)
         {
-            errors["kvkkAccepted"] = ["Devam etmek için KVKK Aydınlatma Metni’ni onaylayın."];
+            errors["kvkkAccepted"] = ["Devam etmek için KVKK Aydınlatma Metni’ni okuduğunuzu işaretleyin."];
         }
 
         if (form.SubmissionKey is not Guid key || key == Guid.Empty)

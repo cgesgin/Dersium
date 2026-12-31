@@ -127,6 +127,15 @@ Ayrıntı: [plan 12](12-tipografi-ve-duzen-plani.md).
 - Hesap sayfalarında sekme yok: bölümler alt alta, eski `#oturumlar` gibi bağlantılar bölüme gider. Telefonda menü tek satırdır.
 - Henüz kullanılamayan modüller sitede "Hazırlanıyor" başlığı altındadır; ekranı olmayan rol ve davet yönetimi de buna dahildir. Bir modül açılınca `home.html` ve `features.html` içinde yeri değiştirilmelidir.
 
+### Hata ve yasal sayfalar (2026-12-31)
+
+Ayrıntı: [plan 13](13-eksik-sayfalar-plani.md).
+
+- Tarayıcı isteklerinde hatalar tasarımlı sayfayla, gerçek durum koduyla gösterilir (`ErrorPages`); API'ler JSON almaya devam eder. 502 ve 503'ü nginx gösterir (`deploy/nginx`).
+- Yetkisiz kişi `/admin`'de yönlendirilmez, 403 sayfasını görür.
+- Yasal metinler dış adres yerine sitenin içindedir. Taslak işareti kaldıkça uygulama yayında başlamaz.
+- Formlarda "okudum ve kabul ediyorum" yerine "okudum" yazar: aydınlatma, açık rıza değildir. Hukukçu onayı bekliyor.
+
 ### Yol haritası
 
 1. ~~Git ve CI~~

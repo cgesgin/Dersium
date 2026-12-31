@@ -1,6 +1,6 @@
 # 13. Eksik sayfalar ve arayüzün tamamlanması
 
-> **Durum:** Öneri, uygulanmadı. **Tarih:** 2026-12-31.
+> **Durum:** 13.2 (hata sayfaları), 13.3 (yasal sayfalar) ve 13.4 içindeki 10. madde uygulandı; 13.4'ün kalanı bekliyor. **Tarih:** 2026-12-31.
 
 Amaç: hesap sistemi ve tanıtım sitesinde yarım, boş veya çıkmaz ekran bırakmamak. Okul modülleri (öğrenci, ders, yoklama, not) ve okul paneli kapsam dışıdır.
 

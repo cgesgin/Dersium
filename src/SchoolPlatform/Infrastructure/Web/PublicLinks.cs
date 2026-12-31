@@ -11,15 +11,6 @@ public sealed class AppOptions
     /// Links are never built from the request's Host header (host header injection).
     /// </summary>
     public string PublicBaseUrl { get; set; } = string.Empty;
-
-    /// <summary>Optional external pages linked from the footer / consent checkboxes.</summary>
-    public string KvkkUrl { get; set; } = string.Empty;
-
-    public string TermsUrl { get; set; } = string.Empty;
-
-    public string CookiePolicyUrl { get; set; } = string.Empty;
-
-    public string SupportUrl { get; set; } = string.Empty;
 }
 
 /// <summary>Builds absolute links for emails. Secrets travel in the URL fragment (#), which browsers never send to servers.</summary>

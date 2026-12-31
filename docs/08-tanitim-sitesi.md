@@ -10,7 +10,8 @@ Giriş yapmadan açılan sayfalar: ana sayfa, Özellikler ve İletişim. Tasarı
 | `/` | `Pages/home.html` | Hero + örnek panel, Neden Dersium, Roller, Modüller, Nasıl çalışır (`#nasil`), Tek hesap, Güven, Sık sorulanlar (`#sss`), son çağrı |
 | `/ozellikler` | `Pages/features.html` | Altı modül ve "Kimler kullanır" |
 | `/iletisim` | `Pages/contact.html` | İletişim bilgileri + mesaj formu |
-| `/kvkk`, `/kosullar`, `/cerez`, `/destek` | — | Yapılandırılmış dış adrese yönlendirir; adres yoksa 404 |
+| `/kvkk`, `/kosullar`, `/cerez` | `Pages/legal/*.html` | Yasal metinler. **Taslak**: boş yerler doldurulmadan uygulama yayında başlamaz (bkz. 10.2) |
+| `/destek` | `Pages/legal/destek.html` | Sık yaşanan sorunlar ve çözümleri |
 
 Eski geliştirme sayfası `wwwroot/index.html` (ve `js/main.js`) kaldırıldı; `/` artık ana sayfadır.
 
@@ -29,9 +30,7 @@ sunarken:
 
 | Slot | İçerik |
 |---|---|
-| `footer-legal` | "Yasal" sütunu: yalnızca adresi yapılandırılmış bağlantılar. Hiçbiri yoksa sütun gösterilmez. |
 | `contact-info` | E-posta, Telefon, Adres, Çalışma saatleri satırları. Boş değer satırıyla birlikte gizlenir. |
-| `kvkk-consent` | KVKK onay metni; `App:KvkkUrl` varsa bağlantılı. |
 
 Böylece sayfalar JavaScript olmadan da doğru içerikle açılır ve ziyaretçi hiçbir zaman `[E-POSTA ADRESİ]`
 gibi ham yer tutucu görmez.
@@ -39,9 +38,6 @@ gibi ham yer tutucu görmez.
 ## 8.3 Yapılandırma
 
 ```json
-"App": {
-  "KvkkUrl": "", "TermsUrl": "", "CookiePolicyUrl": "", "SupportUrl": ""
-},
 "Site": {
   "Contact": {
     "Email": "",        // [E-POSTA ADRESİ]
