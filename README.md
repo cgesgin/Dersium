@@ -47,3 +47,4 @@ Tek bir ASP.NET Core projesinden oluşan **modüler monolit**: sunucu kodu ve st
 10. [Yayına alma](docs/10-yayina-alma.md)
 11. [Kullanıcı deneyimi ve arayüz planı](docs/11-arayuz-tasarim-plani.md)
 12. [Tipografi ve düzen planı](docs/12-tipografi-ve-duzen-plani.md)
+13. [Eksik sayfalar ve arayüzün tamamlanması](docs/13-eksik-sayfalar-plani.md)

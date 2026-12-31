@@ -57,13 +57,13 @@ public sealed class SiteUiTests(UiServer ui)
     public async Task Text_uses_only_the_type_scale(int width, int[] scale)
     {
         var page = await ui.NewPageAsync(width: width, height: 844);
-        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/invite" })
+        foreach (var path in new[] { "/", "/ozellikler", "/iletisim", "/login", "/forgot-password", "/apply", "/invite", "/olmayan-sayfa" })
         {
             await page.GotoAsync(path);
             var others = await page.EvaluateAsync<string[]>(
                 """
                 scale => [...document.querySelectorAll('body *')]
-                  .filter(e => !e.closest('.ds-wordmark, .ds-cta-mark, .ds-code-input, script') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+                  .filter(e => !e.closest('.ds-wordmark, .ds-cta-mark, .ds-code-input, .ds-gate-code, script') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
                   .filter(e => !scale.includes(parseFloat(getComputedStyle(e).fontSize)))
                   .map(e => `${e.tagName}.${e.className} ${getComputedStyle(e).fontSize}`)
                 """, scale);
@@ -112,6 +112,22 @@ public sealed class SiteUiTests(UiServer ui)
         }
 
         Assert.False(await OverflowsAsync(page));
+        await page.Context.CloseAsync();
+    }
+
+    [Theory]
+    [InlineData(390)]
+    [InlineData(1440)]
+    public async Task Missing_page_leads_back_to_where_the_visitor_was(int width)
+    {
+        var page = await ui.NewPageAsync(width: width, height: 844);
+        await page.GotoAsync("/ozellikler");
+        await page.GotoAsync("/olmayan-sayfa");
+
+        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Bu sayfa bulunamadı");
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth"));
+        await page.Locator("[data-back]").ClickAsync();
+        await page.WaitForURLAsync("**/ozellikler");
         await page.Context.CloseAsync();
     }
 

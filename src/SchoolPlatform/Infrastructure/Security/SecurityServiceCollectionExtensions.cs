@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using SchoolPlatform.Infrastructure.Web;
 
 namespace SchoolPlatform.Infrastructure.Security;
 
@@ -49,6 +51,16 @@ public static class SecurityServiceCollectionExtensions
             options.OnRejected = static (context, cancellationToken) =>
             {
                 var response = context.HttpContext.Response;
+                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                {
+                    response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+                }
+
+                if (ErrorPages.IsPageRequest(context.HttpContext.Request))
+                {
+                    return ValueTask.CompletedTask; // left empty: the status code page is shown
+                }
+
                 response.ContentType = "application/problem+json; charset=utf-8";
                 var problem = new
                 {

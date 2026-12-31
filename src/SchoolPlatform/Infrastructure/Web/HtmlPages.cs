@@ -78,8 +78,5 @@ public static partial class HtmlPages
     private static IResult External(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
             ? Results.Redirect(uri.ToString())
-            : Results.Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "not_configured",
-                detail: "Bu sayfa henüz yayımlanmadı.");
+            : Results.NotFound();
 }

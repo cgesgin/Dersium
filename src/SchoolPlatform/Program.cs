@@ -80,14 +80,14 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler();
+    app.UseExceptionHandler(new ExceptionHandlerOptions { ExceptionHandler = ErrorPages.HandleExceptionAsync });
     app.UseHsts();
     // Load balancers and container probes ask for /health over plain http.
     app.UseWhen(static context => !context.Request.Path.StartsWithSegments("/health"), static branch => branch.UseHttpsRedirection());
 }
 
 app.UseSecurityHeaders();
-app.UseStatusCodePages();
+app.UseStatusCodePages(ErrorPages.HandleStatusCodeAsync);
 
 // Public frontend assets (HTML, JS, generated Tailwind CSS) are served from wwwroot.
 // Pages with access rules (e.g. /hesap) are served by module endpoints instead.

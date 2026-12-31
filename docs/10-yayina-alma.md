@@ -56,7 +56,15 @@ location / {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
 }
+
+# Uygulama kapalıyken gösterilen sayfalar: depodaki deploy/nginx klasörünü sunucuya kopyalayın.
+error_page 502 504 /502.html;
+error_page 503 /503.html;
+location = /502.html { root /srv/dersium/hata; internal; }
+location = /503.html { root /srv/dersium/hata; internal; }
 ```
+
+Diğer hataların (400, 403, 404, 429, 500) sayfalarını uygulama gösterir; `proxy_intercept_errors` açmayın. 500 sayfasındaki hata kodu günlükte `Error page shown with code` kaydında bulunur.
 
 `/health/live` ve `/health/ready` HTTP üzerinden de yanıt verir. Yoklama isteğinin `Host` başlığı `AllowedHosts` içinde olmalıdır; aksi halde 400 döner.
 

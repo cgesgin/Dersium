@@ -27,7 +27,7 @@ internal static class SchoolPageEndpoints
         endpoints.MapGet("/admin", async (HttpContext context) =>
             await context.IsPlatformAdminSessionAsync().ConfigureAwait(false)
                 ? HtmlPages.Page(context, "admin.html")
-                : Results.LocalRedirect(PostLoginNavigator.AccountPortal))
+                : Results.StatusCode(StatusCodes.Status403Forbidden))
             .RequireAuthorization().ExcludeFromDescription();
     }
 }
